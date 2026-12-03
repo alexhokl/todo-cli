@@ -74,6 +74,7 @@ class _ItemDetailPageState extends State<ItemDetailPage> {
   bool _isPrioritising = false;
   bool _isDeleting = false;
   bool _updatingDueDate = false;
+  bool _updatingCalendarEvent = false;
 
   /// All known labels (for the add-label picker), loaded alongside the item.
   List<Label>? _allLabels;
@@ -648,6 +649,46 @@ class _ItemDetailPageState extends State<ItemDetailPage> {
             )
           else
             _mutedHint(context, l10n.noDueDate),
+          const SizedBox(height: 16),
+          _sectionLabelWithAction(
+            context,
+            text: l10n.calendarEvent,
+            icon: Icons.event,
+            tooltip: l10n.editCalendarEvent,
+            buttonKey: const Key('edit-calendar-event'),
+            onPressed: _updatingCalendarEvent ? null : _editCalendarEvent,
+          ),
+          if (item.calendarEventUrl.isNotEmpty)
+            Row(
+              children: [
+                Expanded(
+                  child: InkWell(
+                    key: const Key('calendar-event-link'),
+                    onTap: () => _onTapLink(
+                      l10n.calendarEvent,
+                      item.calendarEventUrl,
+                      '',
+                    ),
+                    child: Text(
+                      item.calendarEventUrl,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.primary,
+                        decoration: TextDecoration.underline,
+                      ),
+                    ),
+                  ),
+                ),
+                _removeButton(
+                  key: const ValueKey('clear-calendar-event'),
+                  tooltip: l10n.clearCalendarEvent,
+                  onPressed: _updatingCalendarEvent ? null : _clearCalendarEvent,
+                ),
+              ],
+            )
+          else
+            _mutedHint(context, l10n.noCalendarEvent),
           const SizedBox(height: 16),
           _sectionLabelWithAction(
             context,
@@ -1244,6 +1285,68 @@ class _ItemDetailPageState extends State<ItemDetailPage> {
     }
   }
 
+  /// Opens a dialog to enter the link to the item's Google Calendar event and
+  /// saves it via [ItemService.updateItemCalendarEvent]. The page is not
+  /// updated optimistically because the server may reject the link; an
+  /// empty entry clears it. Failures are shown in a SnackBar.
+  Future<void> _editCalendarEvent() async {
+    final l10n = AppLocalizations.of(context)!;
+    final item = _item;
+    if (item == null) return;
+    final entered = await showDialog<String>(
+      context: context,
+      builder: (_) => _CalendarEventDialog(initialUrl: item.calendarEventUrl),
+    );
+    if (entered == null || !mounted) return;
+    if (entered == item.calendarEventUrl) return;
+    setState(() => _updatingCalendarEvent = true);
+    try {
+      final updated = await _service!.updateItemCalendarEvent(
+        id: widget.itemId,
+        url: entered,
+      );
+      if (mounted) setState(() => _item = updated);
+      _showSnackbar(
+        entered.isEmpty ? l10n.calendarEventCleared : l10n.calendarEventUpdated,
+      );
+      widget.onItemChanged?.call();
+      unawaited(_load());
+    } on ItemException catch (e) {
+      _showSnackbar(l10n.failedToUpdateCalendarEvent(e.message));
+    } catch (e) {
+      _showSnackbar(l10n.failedToUpdateCalendarEvent(e.toString()));
+    } finally {
+      if (mounted) setState(() => _updatingCalendarEvent = false);
+    }
+  }
+
+  /// Clears the link to the item's Google Calendar event via
+  /// [ItemService.updateItemCalendarEvent]. On failure a SnackBar is shown and
+  /// the item is reloaded to revert the optimistic change.
+  Future<void> _clearCalendarEvent() async {
+    final l10n = AppLocalizations.of(context)!;
+    final item = _item;
+    if (item == null) return;
+    setState(() {
+      _updatingCalendarEvent = true;
+      _item = item.deepCopy()..calendarEventUrl = '';
+    });
+    try {
+      await _service!.updateItemCalendarEvent(id: widget.itemId);
+      _showSnackbar(l10n.calendarEventCleared);
+      widget.onItemChanged?.call();
+      unawaited(_load());
+    } on ItemException catch (e) {
+      _showSnackbar(l10n.failedToUpdateCalendarEvent(e.message));
+      await _load();
+    } catch (e) {
+      _showSnackbar(l10n.failedToUpdateCalendarEvent(e.toString()));
+      await _load();
+    } finally {
+      if (mounted) setState(() => _updatingCalendarEvent = false);
+    }
+  }
+
   /// Formats a [Timestamp] as a date-only string (`yyyy-MM-dd`) in local time.
   String _formatDate(Timestamp ts) {
     return formatIsoDate(ts.toDateTime().toLocal());
@@ -1346,6 +1449,63 @@ class _MarkdownBlock extends StatelessWidget {
           data: data,
           styleSheet: MarkdownStyleSheet.fromTheme(theme),
           onTapLink: onTapLink,
+        ),
+      ],
+    );
+  }
+}
+
+/// Dialog with a single text field for the link to a Google Calendar event.
+/// Pops with the trimmed text on save (empty clears the link) or null on
+/// cancel. The server validates the link, so no client-side check is made.
+class _CalendarEventDialog extends StatefulWidget {
+  const _CalendarEventDialog({required this.initialUrl});
+
+  final String initialUrl;
+
+  @override
+  State<_CalendarEventDialog> createState() => _CalendarEventDialogState();
+}
+
+class _CalendarEventDialogState extends State<_CalendarEventDialog> {
+  late final TextEditingController _controller =
+      TextEditingController(text: widget.initialUrl);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _submit() => Navigator.of(context).pop(_controller.text.trim());
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return AlertDialog(
+      title: Text(l10n.editCalendarEvent),
+      content: TextField(
+        key: const Key('calendar-event-field'),
+        controller: _controller,
+        decoration: InputDecoration(
+          labelText: l10n.calendarEventUrl,
+          hintText: l10n.calendarEventUrlHint,
+          border: const OutlineInputBorder(),
+        ),
+        keyboardType: TextInputType.url,
+        autocorrect: false,
+        autofocus: true,
+        onSubmitted: (_) => _submit(),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          key: const Key('save-calendar-event'),
+          onPressed: _submit,
+          child: Text(l10n.save),
         ),
       ],
     );

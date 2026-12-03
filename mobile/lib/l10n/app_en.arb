@@ -452,6 +452,48 @@
       }
     }
   },
+  "calendarEvent": "Calendar event",
+  "@calendarEvent": {
+    "description": "Section label on the item details page for the link to the item's Google Calendar event"
+  },
+  "editCalendarEvent": "Edit calendar event",
+  "@editCalendarEvent": {
+    "description": "Tooltip and dialog title for setting the link to an item's Google Calendar event"
+  },
+  "clearCalendarEvent": "Clear calendar event",
+  "@clearCalendarEvent": {
+    "description": "Tooltip on the button that removes the link to an item's Google Calendar event"
+  },
+  "noCalendarEvent": "No calendar event",
+  "@noCalendarEvent": {
+    "description": "Muted hint shown when an item has no Google Calendar event link"
+  },
+  "calendarEventUrl": "Google Calendar link",
+  "@calendarEventUrl": {
+    "description": "Label of the text field for the link to a Google Calendar event"
+  },
+  "calendarEventUrlHint": "https://calendar.google.com/calendar/event?eid=…",
+  "@calendarEventUrlHint": {
+    "description": "Hint text of the text field for the link to a Google Calendar event"
+  },
+  "calendarEventUpdated": "Calendar event updated",
+  "@calendarEventUpdated": {
+    "description": "Snackbar confirmation after an item's Google Calendar event link is set"
+  },
+  "calendarEventCleared": "Calendar event cleared",
+  "@calendarEventCleared": {
+    "description": "Snackbar confirmation after an item's Google Calendar event link is cleared"
+  },
+  "failedToUpdateCalendarEvent": "Failed to update calendar event: {error}",
+  "@failedToUpdateCalendarEvent": {
+    "description": "SnackBar message shown when setting or clearing an item's Google Calendar event link fails",
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "description": "The underlying error message"
+      }
+    }
+  },
   "priority": "Priority",
   "@priority": {
     "description": "Section label on the item details page for the priority"

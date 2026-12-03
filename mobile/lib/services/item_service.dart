@@ -273,6 +273,25 @@ class ItemService {
     }
   }
 
+  /// Set or clear the link to an item's Google Calendar event. An empty [url]
+  /// clears it. The server trims the value and rejects anything other than a
+  /// Google Calendar https link with `INVALID_ARGUMENT`.
+  Future<Item> updateItemCalendarEvent({
+    required int id,
+    String url = '',
+  }) async {
+    final request = UpdateItemCalendarEventRequest(
+      id: id,
+      calendarEventUrl: url,
+    );
+
+    try {
+      return await _client.updateItemCalendarEvent(request);
+    } on GrpcError catch (e) {
+      throw ItemException('gRPC error: ${e.message}', grpcError: e);
+    }
+  }
+
   /// List every known label ordered by name.
   Future<List<Label>> listLabels() async {
     final request = ListLabelsRequest();

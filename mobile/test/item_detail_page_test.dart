@@ -189,6 +189,25 @@ class _FakeItemService extends ItemService {
     return _item ?? Item(id: id);
   }
 
+  final List<({int id, String url})> updateItemCalendarEventCalls = [];
+  ItemException? updateItemCalendarEventError;
+
+  @override
+  Future<Item> updateItemCalendarEvent({
+    required int id,
+    String url = '',
+  }) async {
+    updateItemCalendarEventCalls.add((id: id, url: url));
+    if (updateItemCalendarEventError != null) {
+      throw updateItemCalendarEventError!;
+    }
+    // Reflect the change so a reload shows the new calendar event state.
+    if (_item != null) {
+      _item = _item!.deepCopy()..calendarEventUrl = url;
+    }
+    return _item ?? Item(id: id, calendarEventUrl: url);
+  }
+
   final List<({int id, List<int> add, List<int> remove})> updateItemLinksCalls =
       [];
   ItemException? updateItemLinksError;
@@ -390,7 +409,7 @@ void main() {
   setUp(() {
     final view =
         TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
-    view.physicalSize = const Size(800, 2900);
+    view.physicalSize = const Size(800, 3200);
     addTearDown(view.resetPhysicalSize);
   });
 
@@ -1315,6 +1334,148 @@ void main() {
       // No request was made and the hint is still shown.
       expect(service.updateItemDueDateCalls, isEmpty);
       expect(find.text('No due date'), findsOneWidget);
+    });
+  });
+
+  group('ItemDetailPage calendar event', () {
+    const eventUrl = 'https://calendar.google.com/calendar/event?eid=abc';
+
+    testWidgets('shows the no-calendar-event hint when the item has no link',
+        (tester) async {
+      final service = _FakeItemService(item: Item(id: 1, title: 'Alpha'));
+
+      await tester.pumpWidget(_harness(service: service, itemId: 1));
+      await tester.pumpAndSettle();
+
+      expect(find.text('No calendar event'), findsOneWidget);
+      expect(find.byTooltip('Edit calendar event'), findsOneWidget);
+      expect(find.byTooltip('Clear calendar event'), findsNothing);
+    });
+
+    testWidgets('shows the link when the item has one', (tester) async {
+      final service = _FakeItemService(
+        item: Item(id: 1, title: 'Alpha', calendarEventUrl: eventUrl),
+      );
+
+      await tester.pumpWidget(_harness(service: service, itemId: 1));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('calendar-event-link')), findsOneWidget);
+      expect(find.text(eventUrl), findsOneWidget);
+      expect(find.text('No calendar event'), findsNothing);
+      expect(find.byTooltip('Clear calendar event'), findsOneWidget);
+    });
+
+    testWidgets('saving the dialog calls updateItemCalendarEvent',
+        (tester) async {
+      final service = _FakeItemService(item: Item(id: 1, title: 'Alpha'));
+
+      await tester.pumpWidget(_harness(service: service, itemId: 1));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Edit calendar event'));
+      await tester.pumpAndSettle();
+
+      // Surrounding whitespace from a paste is trimmed before saving.
+      await tester.enterText(
+        find.byKey(const Key('calendar-event-field')),
+        '  $eventUrl  ',
+      );
+      await tester.tap(find.byKey(const Key('save-calendar-event')));
+      await tester.pumpAndSettle();
+
+      expect(service.updateItemCalendarEventCalls, hasLength(1));
+      expect(service.updateItemCalendarEventCalls.single.id, 1);
+      expect(service.updateItemCalendarEventCalls.single.url, eventUrl);
+      expect(find.text('Calendar event updated'), findsOneWidget);
+      expect(find.text(eventUrl), findsOneWidget);
+      expect(find.byTooltip('Clear calendar event'), findsOneWidget);
+    });
+
+    testWidgets('cancelling the dialog makes no call', (tester) async {
+      final service = _FakeItemService(item: Item(id: 1, title: 'Alpha'));
+
+      await tester.pumpWidget(_harness(service: service, itemId: 1));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Edit calendar event'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('calendar-event-field')),
+        eventUrl,
+      );
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+
+      expect(service.updateItemCalendarEventCalls, isEmpty);
+      expect(find.text('No calendar event'), findsOneWidget);
+    });
+
+    testWidgets('a rejected link shows an error SnackBar and keeps the hint',
+        (tester) async {
+      final service = _FakeItemService(item: Item(id: 1, title: 'Alpha'))
+        ..updateItemCalendarEventError = ItemException(
+          'calendar event url must be a Google Calendar https link',
+        );
+
+      await tester.pumpWidget(_harness(service: service, itemId: 1));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Edit calendar event'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('calendar-event-field')),
+        'https://example.com',
+      );
+      await tester.tap(find.byKey(const Key('save-calendar-event')));
+      await tester.pumpAndSettle();
+
+      expect(service.updateItemCalendarEventCalls, hasLength(1));
+      expect(
+        find.textContaining('Failed to update calendar event'),
+        findsOneWidget,
+      );
+      expect(find.text('No calendar event'), findsOneWidget);
+      expect(find.text('https://example.com'), findsNothing);
+    });
+
+    testWidgets('tapping the clear button calls updateItemCalendarEvent with an '
+        'empty url', (tester) async {
+      final service = _FakeItemService(
+        item: Item(id: 1, title: 'Alpha', calendarEventUrl: eventUrl),
+      );
+
+      await tester.pumpWidget(_harness(service: service, itemId: 1));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Clear calendar event'));
+      await tester.pumpAndSettle();
+
+      expect(service.updateItemCalendarEventCalls, hasLength(1));
+      expect(service.updateItemCalendarEventCalls.single.url, isEmpty);
+      expect(find.text('Calendar event cleared'), findsOneWidget);
+      expect(find.text('No calendar event'), findsOneWidget);
+      expect(find.text(eventUrl), findsNothing);
+    });
+
+    testWidgets('a failed clear shows an error SnackBar and reverts the change',
+        (tester) async {
+      final service = _FakeItemService(
+        item: Item(id: 1, title: 'Alpha', calendarEventUrl: eventUrl),
+      )..updateItemCalendarEventError = ItemException('server says no');
+
+      await tester.pumpWidget(_harness(service: service, itemId: 1));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Clear calendar event'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.textContaining('Failed to update calendar event'),
+        findsOneWidget,
+      );
+      expect(find.text(eventUrl), findsOneWidget);
+      expect(service.getItemCalls, [1, 1]);
     });
   });
 
