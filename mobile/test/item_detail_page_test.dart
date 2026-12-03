@@ -15,11 +15,11 @@ import 'package:todo/widgets/select_linked_items_page.dart';
 /// the gRPC channel.
 class _FakeItemService extends ItemService {
   _FakeItemService({Item? item, this.error})
-      : _item = item,
-        comments = const [],
-        allLabels = const [],
-        allEfforts = const [],
-        allItems = const [];
+    : _item = item,
+      comments = const [],
+      allLabels = const [],
+      allEfforts = const [],
+      allItems = const [];
 
   Item? _item;
   ItemException? error;
@@ -95,7 +95,7 @@ class _FakeItemService extends ItemService {
   ItemException? _commentsError;
 
   final List<({int id, List<String> add, List<String> remove})>
-      updateItemLabelsCalls = [];
+  updateItemLabelsCalls = [];
   ItemException? updateItemLabelsError;
 
   @override
@@ -104,9 +104,11 @@ class _FakeItemService extends ItemService {
     List<String>? add,
     List<String>? remove,
   }) async {
-    updateItemLabelsCalls.add(
-      (id: id, add: add ?? const [], remove: remove ?? const []),
-    );
+    updateItemLabelsCalls.add((
+      id: id,
+      add: add ?? const [],
+      remove: remove ?? const [],
+    ));
     if (updateItemLabelsError != null) {
       throw updateItemLabelsError!;
     }
@@ -233,9 +235,11 @@ class _FakeItemService extends ItemService {
     List<int>? add,
     List<int>? remove,
   }) async {
-    updateItemLinksCalls.add(
-      (id: id, add: add ?? const [], remove: remove ?? const []),
-    );
+    updateItemLinksCalls.add((
+      id: id,
+      add: add ?? const [],
+      remove: remove ?? const [],
+    ));
     if (updateItemLinksError != null) {
       throw updateItemLinksError!;
     }
@@ -254,8 +258,7 @@ class _FakeItemService extends ItemService {
         }
       }
       if (remove != null) {
-        updated.linkedItems
-            .removeWhere((i) => remove.contains(i.id));
+        updated.linkedItems.removeWhere((i) => remove.contains(i.id));
       }
       _item = updated;
     }
@@ -291,7 +294,8 @@ class _FakeItemService extends ItemService {
     if (createBlockerError != null) {
       throw createBlockerError!;
     }
-    final nextId = (_item?.blockers.fold<int>(0, (m, b) => b.id > m ? b.id : m) ?? 0) + 1;
+    final nextId =
+        (_item?.blockers.fold<int>(0, (m, b) => b.id > m ? b.id : m) ?? 0) + 1;
     final created = Blocker(id: nextId, description: description);
     // Reflect the change so a reload shows the new blocker.
     if (_item != null) {
@@ -301,7 +305,10 @@ class _FakeItemService extends ItemService {
   }
 
   @override
-  Future<Comment> createComment({required int itemId, required String body}) async {
+  Future<Comment> createComment({
+    required int itemId,
+    required String body,
+  }) async {
     createCommentCalls.add((itemId: itemId, body: body));
     final nextId = (comments.fold<int>(0, (m, c) => c.id > m ? c.id : m)) + 1;
     // Use a timestamp strictly greater than any existing comment's so the
@@ -414,8 +421,9 @@ void main() {
   });
 
   group('ItemDetailPage', () {
-    testWidgets('shows a spinner while loading then the item title and body',
-        (tester) async {
+    testWidgets('shows a spinner while loading then the item title and body', (
+      tester,
+    ) async {
       final service = _FakeItemService(
         item: Item(id: 5, title: 'Ship it', description: 'Cut a release'),
       );
@@ -433,8 +441,9 @@ void main() {
       expect(service.getItemCalls, [5]);
     });
 
-    testWidgets('shows a muted hint when the description is empty',
-        (tester) async {
+    testWidgets('shows a muted hint when the description is empty', (
+      tester,
+    ) async {
       final service = _FakeItemService(item: Item(id: 1, title: 'No desc'));
 
       await tester.pumpWidget(_harness(service: service, itemId: 1));
@@ -443,8 +452,9 @@ void main() {
       expect(find.text('No description'), findsOneWidget);
     });
 
-    testWidgets('renders labels as chips, effort, blockers, and linked items',
-        (tester) async {
+    testWidgets('renders labels as chips, effort, blockers, and linked items', (
+      tester,
+    ) async {
       final item = Item(
         id: 1,
         title: 'Alpha',
@@ -491,8 +501,9 @@ void main() {
       expect(find.text('Beta'), findsOneWidget);
     });
 
-    testWidgets('shows muted hints when optional collections are empty',
-        (tester) async {
+    testWidgets('shows muted hints when optional collections are empty', (
+      tester,
+    ) async {
       final service = _FakeItemService(item: Item(id: 1, title: 'Bare'));
 
       await tester.pumpWidget(_harness(service: service, itemId: 1));
@@ -521,39 +532,50 @@ void main() {
       expect(find.text('42'), findsNothing);
     });
 
-    testWidgets('shows the triaged status icon next to the title',
-        (tester) async {
-      await tester.pumpWidget(_harness(
-        service: _FakeItemService(
-          item: Item(id: 1, title: 'Triaged', priority: 1.0),
+    testWidgets('shows the triaged status icon next to the title', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _harness(
+          service: _FakeItemService(
+            item: Item(id: 1, title: 'Triaged', priority: 1.0),
+          ),
+          itemId: 1,
         ),
-        itemId: 1,
-      ));
+      );
       await tester.pumpAndSettle();
       expect(find.byIcon(Icons.low_priority), findsOneWidget);
     });
 
-    testWidgets('shows the untriaged status icon next to the title',
-        (tester) async {
-      await tester.pumpWidget(_harness(
-        service: _FakeItemService(item: Item(id: 2, title: 'Untriaged')),
-        itemId: 2,
-      ));
+    testWidgets('shows the untriaged status icon next to the title', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _harness(
+          service: _FakeItemService(item: Item(id: 2, title: 'Untriaged')),
+          itemId: 2,
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.byIcon(Icons.radio_button_unchecked), findsOneWidget);
     });
 
     testWidgets('shows the done status icon next to the title', (tester) async {
-      await tester.pumpWidget(_harness(
-        service: _FakeItemService(item: Item(id: 3, title: 'Done', done: true)),
-        itemId: 3,
-      ));
+      await tester.pumpWidget(
+        _harness(
+          service: _FakeItemService(
+            item: Item(id: 3, title: 'Done', done: true),
+          ),
+          itemId: 3,
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.byIcon(Icons.check_circle_outline), findsOneWidget);
     });
 
-    testWidgets('shows noComments hint when there are no comments',
-        (tester) async {
+    testWidgets('shows noComments hint when there are no comments', (
+      tester,
+    ) async {
       final service = _FakeItemService(item: Item(id: 1, title: 'Quiet'));
 
       await tester.pumpWidget(_harness(service: service, itemId: 1));
@@ -562,8 +584,9 @@ void main() {
       expect(find.text('No comments'), findsOneWidget);
     });
 
-    testWidgets('renders comments in descending create-date order',
-        (tester) async {
+    testWidgets('renders comments in descending create-date order', (
+      tester,
+    ) async {
       final service = _FakeItemService(item: Item(id: 1, title: 'Talk'))
         ..comments = [
           Comment(
@@ -603,8 +626,7 @@ void main() {
       expect(middleRect.top, lessThan(oldestRect.top));
     });
 
-    testWidgets('typing and sending adds a comment at the top',
-        (tester) async {
+    testWidgets('typing and sending adds a comment at the top', (tester) async {
       final service = _FakeItemService(item: Item(id: 1, title: 'Talk'))
         ..comments = [
           Comment(
@@ -627,7 +649,10 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.enterText(find.byKey(const Key('add-comment-field')), 'fresh');
+      await tester.enterText(
+        find.byKey(const Key('add-comment-field')),
+        'fresh',
+      );
       await tester.tap(
         find.descendant(
           of: find.byKey(const Key('add-comment-field')),
@@ -652,8 +677,9 @@ void main() {
       expect(service.listCommentsCalls, [1, 1]);
     });
 
-    testWidgets('submitting an empty body shows an error and does not add',
-        (tester) async {
+    testWidgets('submitting an empty body shows an error and does not add', (
+      tester,
+    ) async {
       final service = _FakeItemService(item: Item(id: 1, title: 'Talk'));
 
       await tester.pumpWidget(_harness(service: service, itemId: 1));
@@ -681,8 +707,9 @@ void main() {
       expect(service.createCommentCalls, isEmpty);
     });
 
-    testWidgets('listComments failure shows an inline error and retry',
-        (tester) async {
+    testWidgets('listComments failure shows an inline error and retry', (
+      tester,
+    ) async {
       final service = _FakeItemService(item: Item(id: 1, title: 'Talk'))
         .._commentsError = ItemException('comments down');
 
@@ -702,10 +729,12 @@ void main() {
       service._commentsError = null;
       await tester.drag(find.byType(ListView), const Offset(0, -500));
       await tester.pumpAndSettle();
-      await tester.tap(find.ancestor(
-        of: find.byIcon(Icons.refresh),
-        matching: find.byType(FilledButton),
-      ));
+      await tester.tap(
+        find.ancestor(
+          of: find.byIcon(Icons.refresh),
+          matching: find.byType(FilledButton),
+        ),
+      );
       await tester.pumpAndSettle();
 
       expect(find.text('comments down'), findsNothing);
@@ -713,8 +742,9 @@ void main() {
       expect(service.listCommentsCalls, [1, 1]);
     });
 
-    testWidgets('error state shows the message and Retry re-fetches',
-        (tester) async {
+    testWidgets('error state shows the message and Retry re-fetches', (
+      tester,
+    ) async {
       final service = _FakeItemService(error: ItemException('boom'));
 
       await tester.pumpWidget(_harness(service: service, itemId: 9));
@@ -737,8 +767,9 @@ void main() {
   });
 
   group('ItemDetailPage markdown rendering', () {
-    testWidgets('renders the description as GitHub-Flavored Markdown',
-        (tester) async {
+    testWidgets('renders the description as GitHub-Flavored Markdown', (
+      tester,
+    ) async {
       final service = _FakeItemService(
         item: Item(id: 1, title: 'Doc', description: '## Heading\n\n**bold**'),
       );
@@ -753,8 +784,9 @@ void main() {
       expect(find.text('Heading'), findsOneWidget);
     });
 
-    testWidgets('renders each comment body as GitHub-Flavored Markdown',
-        (tester) async {
+    testWidgets('renders each comment body as GitHub-Flavored Markdown', (
+      tester,
+    ) async {
       final service = _FakeItemService(item: Item(id: 1, title: 'Talk'))
         ..comments = [
           Comment(
@@ -775,17 +807,21 @@ void main() {
       expect(find.text('item two'), findsOneWidget);
     });
 
-    testWidgets('shows a copy-to-clipboard button on each markdown block',
-        (tester) async {
-      final service = _FakeItemService(item: Item(id: 1, title: 'Doc', description: 'desc'))
-        ..comments = [
-          Comment(
-            id: 1,
-            body: 'remark',
-            createdAt: Timestamp(seconds: Int64(100)),
-            author: 'a',
-          ),
-        ];
+    testWidgets('shows a copy-to-clipboard button on each markdown block', (
+      tester,
+    ) async {
+      final service =
+          _FakeItemService(
+              item: Item(id: 1, title: 'Doc', description: 'desc'),
+            )
+            ..comments = [
+              Comment(
+                id: 1,
+                body: 'remark',
+                createdAt: Timestamp(seconds: Int64(100)),
+                author: 'a',
+              ),
+            ];
 
       await tester.pumpWidget(_harness(service: service, itemId: 1));
       await tester.pumpAndSettle();
@@ -805,8 +841,9 @@ void main() {
       expect(find.byIcon(Icons.copy), findsNWidgets(2));
     });
 
-    testWidgets('tapping a markdown link does not crash the page',
-        (tester) async {
+    testWidgets('tapping a markdown link does not crash the page', (
+      tester,
+    ) async {
       // url_launcher has no platform backing in widget tests, so launching
       // either no-ops or surfaces a failure SnackBar; the page must remain
       // intact in either case.
@@ -833,8 +870,9 @@ void main() {
   });
 
   group('ItemDetailPage label removal', () {
-    testWidgets('tapping the chip delete icon optimistically removes the label',
-        (tester) async {
+    testWidgets('tapping the chip delete icon optimistically removes the label', (
+      tester,
+    ) async {
       final item = Item(
         id: 1,
         title: 'Tagged',
@@ -846,11 +884,13 @@ void main() {
       final service = _FakeItemService(item: item);
       var changedCalls = 0;
 
-      await tester.pumpWidget(_harness(
-        service: service,
-        itemId: 1,
-        onItemChanged: () => changedCalls++,
-      ));
+      await tester.pumpWidget(
+        _harness(
+          service: service,
+          itemId: 1,
+          onItemChanged: () => changedCalls++,
+        ),
+      );
       await tester.pumpAndSettle();
 
       // Both labels are present initially.
@@ -859,7 +899,9 @@ void main() {
 
       // Tap the delete icon on the 'work' chip.
       final workChip = find.widgetWithText(InputChip, 'work');
-      await tester.tap(find.descendant(of: workChip, matching: find.byIcon(Icons.close)));
+      await tester.tap(
+        find.descendant(of: workChip, matching: find.byIcon(Icons.close)),
+      );
       await tester.pumpAndSettle();
 
       // The 'work' chip disappeared immediately (optimistic), 'urgent' remains.
@@ -876,8 +918,9 @@ void main() {
       expect(changedCalls, 1);
     });
 
-    testWidgets('a failed removal shows a SnackBar and reverts the chip',
-        (tester) async {
+    testWidgets('a failed removal shows a SnackBar and reverts the chip', (
+      tester,
+    ) async {
       final item = Item(
         id: 1,
         title: 'Tagged',
@@ -887,15 +930,19 @@ void main() {
         ..updateItemLabelsError = ItemException('server says no');
       var changedCalls = 0;
 
-      await tester.pumpWidget(_harness(
-        service: service,
-        itemId: 1,
-        onItemChanged: () => changedCalls++,
-      ));
+      await tester.pumpWidget(
+        _harness(
+          service: service,
+          itemId: 1,
+          onItemChanged: () => changedCalls++,
+        ),
+      );
       await tester.pumpAndSettle();
 
       final chip = find.widgetWithText(InputChip, 'work');
-      await tester.tap(find.descendant(of: chip, matching: find.byIcon(Icons.close)));
+      await tester.tap(
+        find.descendant(of: chip, matching: find.byIcon(Icons.close)),
+      );
       await tester.pumpAndSettle();
 
       // The failure SnackBar is shown with the localised message.
@@ -914,8 +961,9 @@ void main() {
   });
 
   group('ItemDetailPage add label', () {
-    testWidgets('shows an Add label button in the labels section',
-        (tester) async {
+    testWidgets('shows an Add label button in the labels section', (
+      tester,
+    ) async {
       final service = _FakeItemService(item: Item(id: 1, title: 'Tagged'));
 
       await tester.pumpWidget(_harness(service: service, itemId: 1));
@@ -925,19 +973,22 @@ void main() {
       expect(button, findsOneWidget);
     });
 
-    testWidgets('tapping the button opens a dialog of unattached labels',
-        (tester) async {
-      final service = _FakeItemService(
-        item: Item(
-          id: 1,
-          title: 'Tagged',
-          labels: [Label(id: 1, name: 'work', colour: '#FF0000')],
-        ),
-      )..allLabels = [
-          Label(id: 1, name: 'work', colour: '#FF0000'),
-          Label(id: 2, name: 'urgent'),
-          Label(id: 3, name: 'docs'),
-        ];
+    testWidgets('tapping the button opens a dialog of unattached labels', (
+      tester,
+    ) async {
+      final service =
+          _FakeItemService(
+              item: Item(
+                id: 1,
+                title: 'Tagged',
+                labels: [Label(id: 1, name: 'work', colour: '#FF0000')],
+              ),
+            )
+            ..allLabels = [
+              Label(id: 1, name: 'work', colour: '#FF0000'),
+              Label(id: 2, name: 'urgent'),
+              Label(id: 3, name: 'docs'),
+            ];
 
       await tester.pumpWidget(_harness(service: service, itemId: 1));
       await tester.pumpAndSettle();
@@ -950,33 +1001,44 @@ void main() {
       // page behind the dialog).
       final dialog = find.byType(SimpleDialog);
       expect(dialog, findsOneWidget);
-      expect(find.descendant(of: dialog, matching: find.text('urgent')),
-          findsOneWidget);
-      expect(find.descendant(of: dialog, matching: find.text('docs')),
-          findsOneWidget);
-      expect(find.descendant(of: dialog, matching: find.text('work')),
-          findsNothing);
+      expect(
+        find.descendant(of: dialog, matching: find.text('urgent')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: dialog, matching: find.text('docs')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: dialog, matching: find.text('work')),
+        findsNothing,
+      );
     });
 
-    testWidgets('selecting a label attaches it and shows a confirmation',
-        (tester) async {
-      final service = _FakeItemService(
-        item: Item(
-          id: 1,
-          title: 'Tagged',
-          labels: [Label(id: 1, name: 'work', colour: '#FF0000')],
-        ),
-      )..allLabels = [
-          Label(id: 1, name: 'work', colour: '#FF0000'),
-          Label(id: 2, name: 'urgent'),
-        ];
+    testWidgets('selecting a label attaches it and shows a confirmation', (
+      tester,
+    ) async {
+      final service =
+          _FakeItemService(
+              item: Item(
+                id: 1,
+                title: 'Tagged',
+                labels: [Label(id: 1, name: 'work', colour: '#FF0000')],
+              ),
+            )
+            ..allLabels = [
+              Label(id: 1, name: 'work', colour: '#FF0000'),
+              Label(id: 2, name: 'urgent'),
+            ];
       var changedCalls = 0;
 
-      await tester.pumpWidget(_harness(
-        service: service,
-        itemId: 1,
-        onItemChanged: () => changedCalls++,
-      ));
+      await tester.pumpWidget(
+        _harness(
+          service: service,
+          itemId: 1,
+          onItemChanged: () => changedCalls++,
+        ),
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(find.byTooltip('Add label'));
@@ -998,27 +1060,31 @@ void main() {
       expect(changedCalls, 1);
     });
 
-    testWidgets('a failed add shows a SnackBar and reverts the chip',
-        (tester) async {
-      final service = _FakeItemService(
-        item: Item(
-          id: 1,
-          title: 'Tagged',
-          labels: [Label(id: 1, name: 'work', colour: '#FF0000')],
-        ),
-      )
-        ..allLabels = [
-            Label(id: 1, name: 'work', colour: '#FF0000'),
-            Label(id: 2, name: 'urgent'),
-          ]
-        ..updateItemLabelsError = ItemException('server says no');
+    testWidgets('a failed add shows a SnackBar and reverts the chip', (
+      tester,
+    ) async {
+      final service =
+          _FakeItemService(
+              item: Item(
+                id: 1,
+                title: 'Tagged',
+                labels: [Label(id: 1, name: 'work', colour: '#FF0000')],
+              ),
+            )
+            ..allLabels = [
+              Label(id: 1, name: 'work', colour: '#FF0000'),
+              Label(id: 2, name: 'urgent'),
+            ]
+            ..updateItemLabelsError = ItemException('server says no');
       var changedCalls = 0;
 
-      await tester.pumpWidget(_harness(
-        service: service,
-        itemId: 1,
-        onItemChanged: () => changedCalls++,
-      ));
+      await tester.pumpWidget(
+        _harness(
+          service: service,
+          itemId: 1,
+          onItemChanged: () => changedCalls++,
+        ),
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(find.byTooltip('Add label'));
@@ -1040,8 +1106,9 @@ void main() {
       expect(changedCalls, 0);
     });
 
-    testWidgets('shows noMoreLabels when all known labels are attached',
-        (tester) async {
+    testWidgets('shows noMoreLabels when all known labels are attached', (
+      tester,
+    ) async {
       final service = _FakeItemService(
         item: Item(
           id: 1,
@@ -1063,10 +1130,15 @@ void main() {
   });
 
   group('ItemDetailPage effort', () {
-    testWidgets('renders an Edit effort button next to the effort section',
-        (tester) async {
+    testWidgets('renders an Edit effort button next to the effort section', (
+      tester,
+    ) async {
       final service = _FakeItemService(
-        item: Item(id: 1, title: 'Alpha', effort: Effort(id: 1, name: 'high')),
+        item: Item(
+          id: 1,
+          title: 'Alpha',
+          effort: Effort(id: 1, name: 'high'),
+        ),
       )..allEfforts = [Effort(id: 1, name: 'high'), Effort(id: 2, name: 'low')];
 
       await tester.pumpWidget(_harness(service: service, itemId: 1));
@@ -1078,62 +1150,87 @@ void main() {
       expect(find.byTooltip('Edit effort'), findsOneWidget);
     });
 
-    testWidgets('tapping the button opens a dialog listing all efforts plus No effort',
-        (tester) async {
-      final service = _FakeItemService(
-        item: Item(id: 1, title: 'Alpha', effort: Effort(id: 1, name: 'high')),
-      )..allEfforts = [Effort(id: 1, name: 'high'), Effort(id: 2, name: 'low')];
+    testWidgets(
+      'tapping the button opens a dialog listing all efforts plus No effort',
+      (tester) async {
+        final service =
+            _FakeItemService(
+                item: Item(
+                  id: 1,
+                  title: 'Alpha',
+                  effort: Effort(id: 1, name: 'high'),
+                ),
+              )
+              ..allEfforts = [
+                Effort(id: 1, name: 'high'),
+                Effort(id: 2, name: 'low'),
+              ];
 
-      await tester.pumpWidget(_harness(service: service, itemId: 1));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(_harness(service: service, itemId: 1));
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.byTooltip('Edit effort'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip('Edit effort'));
+        await tester.pumpAndSettle();
 
-      // The dialog lists every effort (including the currently-set one) plus
-      // the leading "No effort" option.
-      final dialog = find.byType(SimpleDialog);
-      expect(dialog, findsOneWidget);
-      expect(find.descendant(of: dialog, matching: find.text('No effort')),
-          findsOneWidget);
-      expect(find.descendant(of: dialog, matching: find.text('high')),
-          findsOneWidget);
-      expect(find.descendant(of: dialog, matching: find.text('low')),
-          findsOneWidget);
-    });
+        // The dialog lists every effort (including the currently-set one) plus
+        // the leading "No effort" option.
+        final dialog = find.byType(SimpleDialog);
+        expect(dialog, findsOneWidget);
+        expect(
+          find.descendant(of: dialog, matching: find.text('No effort')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: dialog, matching: find.text('high')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: dialog, matching: find.text('low')),
+          findsOneWidget,
+        );
+      },
+    );
 
-    testWidgets('selecting an effort calls setEffort, shows a SnackBar, and updates the section',
-        (tester) async {
-      final service = _FakeItemService(
-        item: Item(id: 1, title: 'Alpha'),
-      )..allEfforts = [Effort(id: 1, name: 'high'), Effort(id: 2, name: 'low')];
+    testWidgets(
+      'selecting an effort calls setEffort, shows a SnackBar, and updates the section',
+      (tester) async {
+        final service = _FakeItemService(item: Item(id: 1, title: 'Alpha'))
+          ..allEfforts = [
+            Effort(id: 1, name: 'high'),
+            Effort(id: 2, name: 'low'),
+          ];
 
-      await tester.pumpWidget(_harness(service: service, itemId: 1));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(_harness(service: service, itemId: 1));
+        await tester.pumpAndSettle();
 
-      // Initially no effort is set.
-      expect(find.text('No effort'), findsOneWidget);
+        // Initially no effort is set.
+        expect(find.text('No effort'), findsOneWidget);
 
-      await tester.tap(find.byTooltip('Edit effort'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip('Edit effort'));
+        await tester.pumpAndSettle();
 
-      // Tap the "low" option in the dialog.
-      await tester.tap(find.text('low'));
-      await tester.pumpAndSettle();
+        // Tap the "low" option in the dialog.
+        await tester.tap(find.text('low'));
+        await tester.pumpAndSettle();
 
-      // setEffort was called with the effort name.
-      expect(service.setItemEffortCalls, hasLength(1));
-      expect(service.setItemEffortCalls.single.id, 1);
-      expect(service.setItemEffortCalls.single.effort, 'low');
-      // The confirmation SnackBar is shown.
-      expect(find.text('Effort updated'), findsOneWidget);
-      // The section now shows the new effort name.
-      expect(find.text('low'), findsOneWidget);
-    });
+        // setEffort was called with the effort name.
+        expect(service.setItemEffortCalls, hasLength(1));
+        expect(service.setItemEffortCalls.single.id, 1);
+        expect(service.setItemEffortCalls.single.effort, 'low');
+        // The confirmation SnackBar is shown.
+        expect(find.text('Effort updated'), findsOneWidget);
+        // The section now shows the new effort name.
+        expect(find.text('low'), findsOneWidget);
+      },
+    );
 
     testWidgets('selecting No effort clears the effort', (tester) async {
       final service = _FakeItemService(
-        item: Item(id: 1, title: 'Alpha', effort: Effort(id: 1, name: 'high')),
+        item: Item(
+          id: 1,
+          title: 'Alpha',
+          effort: Effort(id: 1, name: 'high'),
+        ),
       )..allEfforts = [Effort(id: 1, name: 'high')];
 
       await tester.pumpWidget(_harness(service: service, itemId: 1));
@@ -1149,7 +1246,9 @@ void main() {
       // widgets with the text "No effort" (the muted hint on the page behind
       // the dialog and the dialog option); target the one inside the dialog.
       final dialog = find.byType(SimpleDialog);
-      await tester.tap(find.descendant(of: dialog, matching: find.text('No effort')));
+      await tester.tap(
+        find.descendant(of: dialog, matching: find.text('No effort')),
+      );
       await tester.pumpAndSettle();
 
       // setEffort was called with an empty string to clear.
@@ -1159,13 +1258,22 @@ void main() {
       expect(find.text('Effort updated'), findsOneWidget);
     });
 
-    testWidgets('a failed set shows a SnackBar and reverts the effort',
-        (tester) async {
-      final service = _FakeItemService(
-        item: Item(id: 1, title: 'Alpha', effort: Effort(id: 1, name: 'high')),
-      )
-        ..allEfforts = [Effort(id: 1, name: 'high'), Effort(id: 2, name: 'low')]
-        ..setItemEffortError = ItemException('server says no');
+    testWidgets('a failed set shows a SnackBar and reverts the effort', (
+      tester,
+    ) async {
+      final service =
+          _FakeItemService(
+              item: Item(
+                id: 1,
+                title: 'Alpha',
+                effort: Effort(id: 1, name: 'high'),
+              ),
+            )
+            ..allEfforts = [
+              Effort(id: 1, name: 'high'),
+              Effort(id: 2, name: 'low'),
+            ]
+            ..setItemEffortError = ItemException('server says no');
 
       await tester.pumpWidget(_harness(service: service, itemId: 1));
       await tester.pumpAndSettle();
@@ -1187,27 +1295,30 @@ void main() {
       expect(service.getItemCalls, [1, 1]);
     });
 
-    testWidgets('a failed effort-catalogue load surfaces a SnackBar when tapped',
-        (tester) async {
-      final service = _FakeItemService(item: Item(id: 1, title: 'Alpha'))
-        .._listEffortsError = ItemException('efforts unavailable');
+    testWidgets(
+      'a failed effort-catalogue load surfaces a SnackBar when tapped',
+      (tester) async {
+        final service = _FakeItemService(item: Item(id: 1, title: 'Alpha'))
+          .._listEffortsError = ItemException('efforts unavailable');
 
-      await tester.pumpWidget(_harness(service: service, itemId: 1));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(_harness(service: service, itemId: 1));
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.byTooltip('Edit effort'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip('Edit effort'));
+        await tester.pumpAndSettle();
 
-      // The failure is surfaced as a SnackBar rather than opening the dialog.
-      expect(find.byType(SnackBar), findsOneWidget);
-      expect(find.textContaining('Failed to set effort'), findsOneWidget);
-      expect(find.byType(SimpleDialog), findsNothing);
-    });
+        // The failure is surfaced as a SnackBar rather than opening the dialog.
+        expect(find.byType(SnackBar), findsOneWidget);
+        expect(find.textContaining('Failed to set effort'), findsOneWidget);
+        expect(find.byType(SimpleDialog), findsNothing);
+      },
+    );
   });
 
   group('ItemDetailPage due date', () {
-    testWidgets('shows the no-due-date hint when the item has no due date',
-        (tester) async {
+    testWidgets('shows the no-due-date hint when the item has no due date', (
+      tester,
+    ) async {
       final service = _FakeItemService(item: Item(id: 1, title: 'Alpha'));
 
       await tester.pumpWidget(_harness(service: service, itemId: 1));
@@ -1220,48 +1331,51 @@ void main() {
       expect(find.byTooltip('Clear due date'), findsNothing);
     });
 
-    testWidgets('selecting a date calls updateItemDueDate and updates the section',
-        (tester) async {
-      final service = _FakeItemService(item: Item(id: 1, title: 'Alpha'));
+    testWidgets(
+      'selecting a date calls updateItemDueDate and updates the section',
+      (tester) async {
+        final service = _FakeItemService(item: Item(id: 1, title: 'Alpha'));
 
-      await tester.pumpWidget(_harness(service: service, itemId: 1));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(_harness(service: service, itemId: 1));
+        await tester.pumpAndSettle();
 
-      expect(find.text('No due date'), findsOneWidget);
+        expect(find.text('No due date'), findsOneWidget);
 
-      await tester.tap(find.byTooltip('Edit due date'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip('Edit due date'));
+        await tester.pumpAndSettle();
 
-      // A date picker dialog is open. Confirm the default selection to set
-      // the due date to today.
-      await tester.tap(find.text('OK'));
-      await tester.pumpAndSettle();
+        // A date picker dialog is open. Confirm the default selection to set
+        // the due date to today.
+        await tester.tap(find.text('OK'));
+        await tester.pumpAndSettle();
 
-      // updateItemDueDate was called once with today's date (00:00 local).
-      expect(service.updateItemDueDateCalls, hasLength(1));
-      expect(service.updateItemDueDateCalls.single.id, 1);
-      final now = DateTime.now();
-      final dueDate = service.updateItemDueDateCalls.single.dueDate!;
-      expect(dueDate.year, now.year);
-      expect(dueDate.month, now.month);
-      expect(dueDate.day, now.day);
-      expect(dueDate.hour, 0);
-      expect(dueDate.minute, 0);
+        // updateItemDueDate was called once with today's date (00:00 local).
+        expect(service.updateItemDueDateCalls, hasLength(1));
+        expect(service.updateItemDueDateCalls.single.id, 1);
+        final now = DateTime.now();
+        final dueDate = service.updateItemDueDateCalls.single.dueDate!;
+        expect(dueDate.year, now.year);
+        expect(dueDate.month, now.month);
+        expect(dueDate.day, now.day);
+        expect(dueDate.hour, 0);
+        expect(dueDate.minute, 0);
 
-      // The confirmation SnackBar is shown.
-      expect(find.text('Due date updated'), findsOneWidget);
-      // The section now shows the formatted date instead of the hint.
-      expect(find.text('No due date'), findsNothing);
-      final expected =
-          '${now.year}-${now.month.toString().padLeft(2, '0')}'
-          '-${now.day.toString().padLeft(2, '0')}';
-      expect(find.text(expected), findsOneWidget);
-      // The clear button is now shown.
-      expect(find.byTooltip('Clear due date'), findsOneWidget);
-    });
+        // The confirmation SnackBar is shown.
+        expect(find.text('Due date updated'), findsOneWidget);
+        // The section now shows the formatted date instead of the hint.
+        expect(find.text('No due date'), findsNothing);
+        final expected =
+            '${now.year}-${now.month.toString().padLeft(2, '0')}'
+            '-${now.day.toString().padLeft(2, '0')}';
+        expect(find.text(expected), findsOneWidget);
+        // The clear button is now shown.
+        expect(find.byTooltip('Clear due date'), findsOneWidget);
+      },
+    );
 
-    testWidgets('tapping the clear button calls updateItemDueDate with null',
-        (tester) async {
+    testWidgets('tapping the clear button calls updateItemDueDate with null', (
+      tester,
+    ) async {
       final existing = DateTime(2024, 3, 15);
       final service = _FakeItemService(
         item: Item(id: 1, title: 'Alpha')
@@ -1291,32 +1405,37 @@ void main() {
       expect(find.byTooltip('Clear due date'), findsNothing);
     });
 
-    testWidgets('a failed update shows an error SnackBar and reverts the change',
-        (tester) async {
-      final existing = DateTime(2024, 3, 15);
-      final service = _FakeItemService(
-        item: Item(id: 1, title: 'Alpha')
-          ..dueDate = Timestamp.fromDateTime(existing),
-      )..updateItemDueDateError = ItemException('server says no');
+    testWidgets(
+      'a failed update shows an error SnackBar and reverts the change',
+      (tester) async {
+        final existing = DateTime(2024, 3, 15);
+        final service = _FakeItemService(
+          item: Item(id: 1, title: 'Alpha')
+            ..dueDate = Timestamp.fromDateTime(existing),
+        )..updateItemDueDateError = ItemException('server says no');
 
-      await tester.pumpWidget(_harness(service: service, itemId: 1));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(_harness(service: service, itemId: 1));
+        await tester.pumpAndSettle();
 
-      expect(find.text('2024-03-15'), findsOneWidget);
+        expect(find.text('2024-03-15'), findsOneWidget);
 
-      await tester.tap(find.byTooltip('Clear due date'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip('Clear due date'));
+        await tester.pumpAndSettle();
 
-      // The failure SnackBar is shown.
-      expect(find.byType(SnackBar), findsOneWidget);
-      expect(find.textContaining('Failed to update due date'), findsOneWidget);
-      // The optimistic change was reverted by the reload: the original date is
-      // shown again.
-      expect(find.text('2024-03-15'), findsOneWidget);
-      expect(service.updateItemDueDateCalls, hasLength(1));
-      // getItem re-fetched to revert: initial load + reload on failure.
-      expect(service.getItemCalls, [1, 1]);
-    });
+        // The failure SnackBar is shown.
+        expect(find.byType(SnackBar), findsOneWidget);
+        expect(
+          find.textContaining('Failed to update due date'),
+          findsOneWidget,
+        );
+        // The optimistic change was reverted by the reload: the original date is
+        // shown again.
+        expect(find.text('2024-03-15'), findsOneWidget);
+        expect(service.updateItemDueDateCalls, hasLength(1));
+        // getItem re-fetched to revert: initial load + reload on failure.
+        expect(service.getItemCalls, [1, 1]);
+      },
+    );
 
     testWidgets('dismissing the date picker makes no request', (tester) async {
       final service = _FakeItemService(item: Item(id: 1, title: 'Alpha'));
@@ -1340,8 +1459,9 @@ void main() {
   group('ItemDetailPage calendar event', () {
     const eventUrl = 'https://calendar.google.com/calendar/event?eid=abc';
 
-    testWidgets('shows the no-calendar-event hint when the item has no link',
-        (tester) async {
+    testWidgets('shows the no-calendar-event hint when the item has no link', (
+      tester,
+    ) async {
       final service = _FakeItemService(item: Item(id: 1, title: 'Alpha'));
 
       await tester.pumpWidget(_harness(service: service, itemId: 1));
@@ -1366,8 +1486,9 @@ void main() {
       expect(find.byTooltip('Clear calendar event'), findsOneWidget);
     });
 
-    testWidgets('saving the dialog calls updateItemCalendarEvent',
-        (tester) async {
+    testWidgets('saving the dialog calls updateItemCalendarEvent', (
+      tester,
+    ) async {
       final service = _FakeItemService(item: Item(id: 1, title: 'Alpha'));
 
       await tester.pumpWidget(_harness(service: service, itemId: 1));
@@ -1411,8 +1532,9 @@ void main() {
       expect(find.text('No calendar event'), findsOneWidget);
     });
 
-    testWidgets('a rejected link shows an error SnackBar and keeps the hint',
-        (tester) async {
+    testWidgets('a rejected link shows an error SnackBar and keeps the hint', (
+      tester,
+    ) async {
       final service = _FakeItemService(item: Item(id: 1, title: 'Alpha'))
         ..updateItemCalendarEventError = ItemException(
           'calendar event url must be a Google Calendar https link',
@@ -1439,68 +1561,82 @@ void main() {
       expect(find.text('https://example.com'), findsNothing);
     });
 
-    testWidgets('tapping the clear button calls updateItemCalendarEvent with an '
-        'empty url', (tester) async {
-      final service = _FakeItemService(
-        item: Item(id: 1, title: 'Alpha', calendarEventUrl: eventUrl),
-      );
+    testWidgets(
+      'tapping the clear button calls updateItemCalendarEvent with an '
+      'empty url',
+      (tester) async {
+        final service = _FakeItemService(
+          item: Item(id: 1, title: 'Alpha', calendarEventUrl: eventUrl),
+        );
 
-      await tester.pumpWidget(_harness(service: service, itemId: 1));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(_harness(service: service, itemId: 1));
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.byTooltip('Clear calendar event'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip('Clear calendar event'));
+        await tester.pumpAndSettle();
 
-      expect(service.updateItemCalendarEventCalls, hasLength(1));
-      expect(service.updateItemCalendarEventCalls.single.url, isEmpty);
-      expect(find.text('Calendar event cleared'), findsOneWidget);
-      expect(find.text('No calendar event'), findsOneWidget);
-      expect(find.text(eventUrl), findsNothing);
-    });
+        expect(service.updateItemCalendarEventCalls, hasLength(1));
+        expect(service.updateItemCalendarEventCalls.single.url, isEmpty);
+        expect(find.text('Calendar event cleared'), findsOneWidget);
+        expect(find.text('No calendar event'), findsOneWidget);
+        expect(find.text(eventUrl), findsNothing);
+      },
+    );
 
-    testWidgets('a failed clear shows an error SnackBar and reverts the change',
-        (tester) async {
-      final service = _FakeItemService(
-        item: Item(id: 1, title: 'Alpha', calendarEventUrl: eventUrl),
-      )..updateItemCalendarEventError = ItemException('server says no');
+    testWidgets(
+      'a failed clear shows an error SnackBar and reverts the change',
+      (tester) async {
+        final service = _FakeItemService(
+          item: Item(id: 1, title: 'Alpha', calendarEventUrl: eventUrl),
+        )..updateItemCalendarEventError = ItemException('server says no');
 
-      await tester.pumpWidget(_harness(service: service, itemId: 1));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(_harness(service: service, itemId: 1));
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.byTooltip('Clear calendar event'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip('Clear calendar event'));
+        await tester.pumpAndSettle();
 
-      expect(
-        find.textContaining('Failed to update calendar event'),
-        findsOneWidget,
-      );
-      expect(find.text(eventUrl), findsOneWidget);
-      expect(service.getItemCalls, [1, 1]);
-    });
+        expect(
+          find.textContaining('Failed to update calendar event'),
+          findsOneWidget,
+        );
+        expect(find.text(eventUrl), findsOneWidget);
+        expect(service.getItemCalls, [1, 1]);
+      },
+    );
   });
 
   group('ItemDetailPage linked items', () {
-    testWidgets('renders an Add linked items button below the linked items section',
-        (tester) async {
+    testWidgets(
+      'renders an Add linked items button below the linked items section',
+      (tester) async {
+        final service = _FakeItemService(
+          item: Item(
+            id: 1,
+            title: 'Alpha',
+            linkedItems: [Item(id: 2, title: 'Beta')],
+          ),
+        );
+
+        await tester.pumpWidget(_harness(service: service, itemId: 1));
+        await tester.pumpAndSettle();
+
+        // The linked item is rendered and the Add linked items button is present.
+        expect(find.text('Beta'), findsOneWidget);
+        expect(find.byTooltip('Add linked items'), findsOneWidget);
+      },
+    );
+
+    testWidgets('tapping the button pushes SelectLinkedItemsPage', (
+      tester,
+    ) async {
       final service = _FakeItemService(
-        item: Item(id: 1, title: 'Alpha', linkedItems: [Item(id: 2, title: 'Beta')]),
-      );
-
-      await tester.pumpWidget(_harness(service: service, itemId: 1));
-      await tester.pumpAndSettle();
-
-      // The linked item is rendered and the Add linked items button is present.
-      expect(find.text('Beta'), findsOneWidget);
-      expect(find.byTooltip('Add linked items'), findsOneWidget);
-    });
-
-    testWidgets('tapping the button pushes SelectLinkedItemsPage', (tester) async {
-      final service = _FakeItemService(
-        item: Item(id: 1, title: 'Alpha', linkedItems: [Item(id: 2, title: 'Beta')]),
-      )..allItems = [
-          Item(id: 2, title: 'Beta'),
-          Item(id: 3, title: 'Gamma'),
-        ];
+        item: Item(
+          id: 1,
+          title: 'Alpha',
+          linkedItems: [Item(id: 2, title: 'Beta')],
+        ),
+      )..allItems = [Item(id: 2, title: 'Beta'), Item(id: 3, title: 'Gamma')];
 
       await tester.pumpWidget(_harness(service: service, itemId: 1));
       await tester.pumpAndSettle();
@@ -1515,14 +1651,11 @@ void main() {
       expect(find.text('Beta'), findsNothing);
     });
 
-    testWidgets('returning true reloads the detail page with the new links',
-        (tester) async {
-      final service = _FakeItemService(
-        item: Item(id: 1, title: 'Alpha'),
-      )..allItems = [
-          Item(id: 2, title: 'Beta'),
-          Item(id: 3, title: 'Gamma'),
-        ];
+    testWidgets('returning true reloads the detail page with the new links', (
+      tester,
+    ) async {
+      final service = _FakeItemService(item: Item(id: 1, title: 'Alpha'))
+        ..allItems = [Item(id: 2, title: 'Beta'), Item(id: 3, title: 'Gamma')];
 
       await tester.pumpWidget(_harness(service: service, itemId: 1));
       await tester.pumpAndSettle();
@@ -1553,8 +1686,9 @@ void main() {
   });
 
   group('ItemDetailPage blocker removal', () {
-    testWidgets('tapping the remove icon optimistically removes the blocker',
-        (tester) async {
+    testWidgets('tapping the remove icon optimistically removes the blocker', (
+      tester,
+    ) async {
       final item = Item(
         id: 1,
         title: 'Blocked',
@@ -1585,8 +1719,9 @@ void main() {
       expect(find.text('Blocker removed'), findsOneWidget);
     });
 
-    testWidgets('a failed removal shows a SnackBar and reverts the blocker',
-        (tester) async {
+    testWidgets('a failed removal shows a SnackBar and reverts the blocker', (
+      tester,
+    ) async {
       final item = Item(
         id: 1,
         title: 'Blocked',
@@ -1614,8 +1749,9 @@ void main() {
   });
 
   group('ItemDetailPage add blocker', () {
-    testWidgets('typing and sending adds a blocker and refreshes the list',
-        (tester) async {
+    testWidgets('typing and sending adds a blocker and refreshes the list', (
+      tester,
+    ) async {
       final item = Item(
         id: 1,
         title: 'Blocked',
@@ -1643,7 +1779,9 @@ void main() {
       await tester.pumpAndSettle();
 
       // createBlocker was called with the typed description.
-      expect(service.createBlockerCalls, [(itemId: 1, description: 'missing spec')]);
+      expect(service.createBlockerCalls, [
+        (itemId: 1, description: 'missing spec'),
+      ]);
       // The text field was cleared.
       final field = tester.widget<TextField>(
         find.byKey(const Key('add-blocker-field')),
@@ -1658,34 +1796,36 @@ void main() {
       expect(service.getItemCalls, [1, 1]);
     });
 
-    testWidgets('submitting an empty description shows an error and does not add',
-        (tester) async {
-      final service = _FakeItemService(item: Item(id: 1, title: 'Blocked'));
+    testWidgets(
+      'submitting an empty description shows an error and does not add',
+      (tester) async {
+        final service = _FakeItemService(item: Item(id: 1, title: 'Blocked'));
 
-      await tester.pumpWidget(_harness(service: service, itemId: 1));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(_harness(service: service, itemId: 1));
+        await tester.pumpAndSettle();
 
-      // Submit with an empty field. The blockers section may be off-screen
-      // because the page content is taller than the viewport, so scroll it
-      // into view first, then tap the send icon to trigger validation.
-      await tester.drag(find.byType(ListView), const Offset(0, -300));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byKey(const Key('add-blocker-field')), '');
-      await tester.tap(
-        find.descendant(
-          of: find.byKey(const Key('add-blocker-field')),
-          matching: find.byIcon(Icons.send),
-        ),
-      );
-      await tester.pump();
+        // Submit with an empty field. The blockers section may be off-screen
+        // because the page content is taller than the viewport, so scroll it
+        // into view first, then tap the send icon to trigger validation.
+        await tester.drag(find.byType(ListView), const Offset(0, -300));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byKey(const Key('add-blocker-field')), '');
+        await tester.tap(
+          find.descendant(
+            of: find.byKey(const Key('add-blocker-field')),
+            matching: find.byIcon(Icons.send),
+          ),
+        );
+        await tester.pump();
 
-      // The validation error is shown (the field's errorText, not the hint).
-      final field = tester.widget<TextField>(
-        find.byKey(const Key('add-blocker-field')),
-      );
-      expect(field.decoration!.errorText, 'Enter a blocker');
-      expect(service.createBlockerCalls, isEmpty);
-    });
+        // The validation error is shown (the field's errorText, not the hint).
+        final field = tester.widget<TextField>(
+          find.byKey(const Key('add-blocker-field')),
+        );
+        expect(field.decoration!.errorText, 'Enter a blocker');
+        expect(service.createBlockerCalls, isEmpty);
+      },
+    );
 
     testWidgets('a failed create shows a SnackBar', (tester) async {
       final service = _FakeItemService(item: Item(id: 1, title: 'Blocked'))
@@ -1710,106 +1850,113 @@ void main() {
       expect(find.byType(SnackBar), findsOneWidget);
       expect(find.textContaining('Failed to create blocker'), findsOneWidget);
       // createBlocker was attempted.
-      expect(service.createBlockerCalls, [(itemId: 1, description: 'missing spec')]);
+      expect(service.createBlockerCalls, [
+        (itemId: 1, description: 'missing spec'),
+      ]);
     });
   });
 
   group('ItemDetailPage linked item status icons', () {
-    testWidgets('renders a status icon per linked item (done/triaged/untriaged)',
-        (tester) async {
-      final item = Item(
-        id: 1,
-        title: 'Alpha',
-        linkedItems: [
-          Item(id: 2, title: 'triaged', priority: 1.0),
-          Item(id: 3, title: 'untriaged'),
-          Item(id: 4, title: 'done item', done: true),
-        ],
-      );
-      final service = _FakeItemService(item: item);
+    testWidgets(
+      'renders a status icon per linked item (done/triaged/untriaged)',
+      (tester) async {
+        final item = Item(
+          id: 1,
+          title: 'Alpha',
+          linkedItems: [
+            Item(id: 2, title: 'triaged', priority: 1.0),
+            Item(id: 3, title: 'untriaged'),
+            Item(id: 4, title: 'done item', done: true),
+          ],
+        );
+        final service = _FakeItemService(item: item);
 
-      await tester.pumpWidget(_harness(service: service, itemId: 1));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(_harness(service: service, itemId: 1));
+        await tester.pumpAndSettle();
 
-      // Each linked row is a Row containing the status icon, the title, and a
-      // remove button keyed by 'remove-link-<id>'. Scope the icon lookup to the
-      // Row ancestor of that remove button so the title's own status icon (in
-      // the AppBar) and other rows don't match.
+        // Each linked row is a Row containing the status icon, the title, and a
+        // remove button keyed by 'remove-link-<id>'. Scope the icon lookup to the
+        // Row ancestor of that remove button so the title's own status icon (in
+        // the AppBar) and other rows don't match.
 
-      // Done → check_circle_outline.
-      expect(
-        find.descendant(
-          of: find.ancestor(
-            of: find.byKey(const ValueKey('remove-link-4')),
-            matching: find.byType(Row),
+        // Done → check_circle_outline.
+        expect(
+          find.descendant(
+            of: find.ancestor(
+              of: find.byKey(const ValueKey('remove-link-4')),
+              matching: find.byType(Row),
+            ),
+            matching: find.byIcon(Icons.check_circle_outline),
           ),
-          matching: find.byIcon(Icons.check_circle_outline),
-        ),
-        findsOneWidget,
-      );
-      // Triaged (has priority) → low_priority.
-      expect(
-        find.descendant(
-          of: find.ancestor(
-            of: find.byKey(const ValueKey('remove-link-2')),
-            matching: find.byType(Row),
+          findsOneWidget,
+        );
+        // Triaged (has priority) → low_priority.
+        expect(
+          find.descendant(
+            of: find.ancestor(
+              of: find.byKey(const ValueKey('remove-link-2')),
+              matching: find.byType(Row),
+            ),
+            matching: find.byIcon(Icons.low_priority),
           ),
-          matching: find.byIcon(Icons.low_priority),
-        ),
-        findsOneWidget,
-      );
-      // Untriaged (no priority, not done) → radio_button_unchecked.
-      expect(
-        find.descendant(
-          of: find.ancestor(
-            of: find.byKey(const ValueKey('remove-link-3')),
-            matching: find.byType(Row),
+          findsOneWidget,
+        );
+        // Untriaged (no priority, not done) → radio_button_unchecked.
+        expect(
+          find.descendant(
+            of: find.ancestor(
+              of: find.byKey(const ValueKey('remove-link-3')),
+              matching: find.byType(Row),
+            ),
+            matching: find.byIcon(Icons.radio_button_unchecked),
           ),
-          matching: find.byIcon(Icons.radio_button_unchecked),
-        ),
-        findsOneWidget,
-      );
-    });
+          findsOneWidget,
+        );
+      },
+    );
   });
 
   group('ItemDetailPage linked item removal', () {
-    testWidgets('tapping the remove icon optimistically removes the linked item',
-        (tester) async {
-      final item = Item(
-        id: 1,
-        title: 'Alpha',
-        linkedItems: [
-          Item(id: 2, title: 'Beta'),
-          Item(id: 3, title: 'Gamma'),
-        ],
-      );
-      final service = _FakeItemService(item: item);
+    testWidgets(
+      'tapping the remove icon optimistically removes the linked item',
+      (tester) async {
+        final item = Item(
+          id: 1,
+          title: 'Alpha',
+          linkedItems: [
+            Item(id: 2, title: 'Beta'),
+            Item(id: 3, title: 'Gamma'),
+          ],
+        );
+        final service = _FakeItemService(item: item);
 
-      await tester.pumpWidget(_harness(service: service, itemId: 1));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(_harness(service: service, itemId: 1));
+        await tester.pumpAndSettle();
 
-      // Both linked items are present initially.
-      expect(find.text('Beta'), findsOneWidget);
-      expect(find.text('Gamma'), findsOneWidget);
+        // Both linked items are present initially.
+        expect(find.text('Beta'), findsOneWidget);
+        expect(find.text('Gamma'), findsOneWidget);
 
-      // Tap the remove icon on the 'Beta' row (keyed by linked item id).
-      await tester.tap(find.byKey(const ValueKey('remove-link-2')));
-      await tester.pumpAndSettle();
+        // Tap the remove icon on the 'Beta' row (keyed by linked item id).
+        await tester.tap(find.byKey(const ValueKey('remove-link-2')));
+        await tester.pumpAndSettle();
 
-      // The linked row disappeared immediately (optimistic); Gamma stays.
-      expect(find.text('Beta'), findsNothing);
-      expect(find.text('Gamma'), findsOneWidget);
-      // updateItemLinks was called to remove Beta (id 2).
-      expect(service.updateItemLinksCalls, hasLength(1));
-      expect(service.updateItemLinksCalls.single.id, 1);
-      expect(service.updateItemLinksCalls.single.add, isEmpty);
-      expect(service.updateItemLinksCalls.single.remove, [2]);
-      // A success SnackBar was shown.
-      expect(find.text('Linked item removed'), findsOneWidget);
-    });
+        // The linked row disappeared immediately (optimistic); Gamma stays.
+        expect(find.text('Beta'), findsNothing);
+        expect(find.text('Gamma'), findsOneWidget);
+        // updateItemLinks was called to remove Beta (id 2).
+        expect(service.updateItemLinksCalls, hasLength(1));
+        expect(service.updateItemLinksCalls.single.id, 1);
+        expect(service.updateItemLinksCalls.single.add, isEmpty);
+        expect(service.updateItemLinksCalls.single.remove, [2]);
+        // A success SnackBar was shown.
+        expect(find.text('Linked item removed'), findsOneWidget);
+      },
+    );
 
-    testWidgets('a failed removal shows a SnackBar and reverts the linked item',
-        (tester) async {
+    testWidgets('a failed removal shows a SnackBar and reverts the linked item', (
+      tester,
+    ) async {
       final item = Item(
         id: 1,
         title: 'Alpha',
@@ -1826,7 +1973,10 @@ void main() {
 
       // The failure SnackBar is shown with the localised message.
       expect(find.byType(SnackBar), findsOneWidget);
-      expect(find.textContaining('Failed to remove linked item'), findsOneWidget);
+      expect(
+        find.textContaining('Failed to remove linked item'),
+        findsOneWidget,
+      );
       // The linked item reappeared after the reload reverted the optimistic removal.
       expect(find.text('Beta'), findsOneWidget);
       // updateItemLinks was attempted.
@@ -1837,32 +1987,43 @@ void main() {
   });
 
   group('ItemDetailPage edit item', () {
-    testWidgets('has no FloatingActionButton and shows title and description edit buttons',
-        (tester) async {
-      final service = _FakeItemService(
-        item: Item(id: 1, title: 'Editable', description: 'Some text'),
-      );
+    testWidgets(
+      'has no FloatingActionButton and shows title and description edit buttons',
+      (tester) async {
+        final service = _FakeItemService(
+          item: Item(id: 1, title: 'Editable', description: 'Some text'),
+        );
 
-      await tester.pumpWidget(_harness(service: service, itemId: 1));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(_harness(service: service, itemId: 1));
+        await tester.pumpAndSettle();
 
-      expect(find.byType(FloatingActionButton), findsNothing);
-      expect(find.byKey(const Key('edit-title-button')), findsOneWidget);
-      expect(find.byKey(const Key('edit-description-button')), findsOneWidget);
-    });
+        expect(find.byType(FloatingActionButton), findsNothing);
+        expect(find.byKey(const Key('edit-title-button')), findsOneWidget);
+        expect(
+          find.byKey(const Key('edit-description-button')),
+          findsOneWidget,
+        );
+      },
+    );
 
-    testWidgets('shows the description edit button when the description is empty',
-        (tester) async {
-      final service = _FakeItemService(item: Item(id: 1, title: 'Editable'));
+    testWidgets(
+      'shows the description edit button when the description is empty',
+      (tester) async {
+        final service = _FakeItemService(item: Item(id: 1, title: 'Editable'));
 
-      await tester.pumpWidget(_harness(service: service, itemId: 1));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(_harness(service: service, itemId: 1));
+        await tester.pumpAndSettle();
 
-      expect(find.byKey(const Key('edit-description-button')), findsOneWidget);
-    });
+        expect(
+          find.byKey(const Key('edit-description-button')),
+          findsOneWidget,
+        );
+      },
+    );
 
-    testWidgets('tapping the description edit button pushes EditItemPage',
-        (tester) async {
+    testWidgets('tapping the description edit button pushes EditItemPage', (
+      tester,
+    ) async {
       final service = _FakeItemService(
         item: Item(id: 1, title: 'Old title', description: 'Old description'),
       );
@@ -1876,224 +2037,258 @@ void main() {
       expect(find.byType(EditItemPage), findsOneWidget);
     });
 
-    testWidgets('tapping the title edit button pushes EditItemPage pre-populated',
-        (tester) async {
-      final service = _FakeItemService(
-        item: Item(id: 1, title: 'Old title', description: 'Old description'),
-      );
+    testWidgets(
+      'tapping the title edit button pushes EditItemPage pre-populated',
+      (tester) async {
+        final service = _FakeItemService(
+          item: Item(id: 1, title: 'Old title', description: 'Old description'),
+        );
 
-      await tester.pumpWidget(_harness(service: service, itemId: 1));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(_harness(service: service, itemId: 1));
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.byKey(const Key('edit-title-button')));
-      await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('edit-title-button')));
+        await tester.pumpAndSettle();
 
-      // The edit page is on stage with the current values pre-populated.
-      expect(find.byType(EditItemPage), findsOneWidget);
-      expect(find.text('Old title'), findsOneWidget);
-      expect(find.text('Old description'), findsOneWidget);
-    });
+        // The edit page is on stage with the current values pre-populated.
+        expect(find.byType(EditItemPage), findsOneWidget);
+        expect(find.text('Old title'), findsOneWidget);
+        expect(find.text('Old description'), findsOneWidget);
+      },
+    );
 
-    testWidgets('saving on the edit page reloads the detail page with the new title',
-        (tester) async {
-      final service = _FakeItemService(
-        item: Item(id: 1, title: 'Old title', description: 'Old description'),
-      );
+    testWidgets(
+      'saving on the edit page reloads the detail page with the new title',
+      (tester) async {
+        final service = _FakeItemService(
+          item: Item(id: 1, title: 'Old title', description: 'Old description'),
+        );
 
-      await tester.pumpWidget(_harness(service: service, itemId: 1));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(_harness(service: service, itemId: 1));
+        await tester.pumpAndSettle();
 
-      // Open the edit page.
-      await tester.tap(find.byKey(const Key('edit-title-button')));
-      await tester.pumpAndSettle();
+        // Open the edit page.
+        await tester.tap(find.byKey(const Key('edit-title-button')));
+        await tester.pumpAndSettle();
 
-      // Replace the title and save.
-      await tester.enterText(find.byType(TextField).first, 'New title');
-      await tester.pump();
-      await tester.tap(find.byType(FilledButton));
-      await tester.pumpAndSettle();
+        // Replace the title and save.
+        await tester.enterText(find.byType(TextField).first, 'New title');
+        await tester.pump();
+        await tester.tap(find.byType(FilledButton));
+        await tester.pumpAndSettle();
 
-      // The edit page popped and the detail page reloaded with the new title
-      // in its AppBar.
-      expect(find.byType(EditItemPage), findsNothing);
-      expect(find.widgetWithText(AppBar, 'New title'), findsOneWidget);
-      expect(service.updateItemCalls, hasLength(1));
-      expect(service.updateItemCalls.single.title, 'New title');
-    });
+        // The edit page popped and the detail page reloaded with the new title
+        // in its AppBar.
+        expect(find.byType(EditItemPage), findsNothing);
+        expect(find.widgetWithText(AppBar, 'New title'), findsOneWidget);
+        expect(service.updateItemCalls, hasLength(1));
+        expect(service.updateItemCalls.single.title, 'New title');
+      },
+    );
   });
 
   group('ItemDetailPage completion', () {
     testWidgets(
-        'shows a green Complete and an orange Return-to-untriaged button for a triaged item',
-        (tester) async {
-      final service = _FakeItemService(
-        item: Item(id: 1, title: 'Triaged', priority: 10),
-      );
+      'shows a green Complete and an orange Return-to-untriaged button for a triaged item',
+      (tester) async {
+        final service = _FakeItemService(
+          item: Item(id: 1, title: 'Triaged', priority: 10),
+        );
 
-      await tester.pumpWidget(_harness(service: service, itemId: 1));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(_harness(service: service, itemId: 1));
+        await tester.pumpAndSettle();
 
-      final complete = find.byKey(const ValueKey('complete-item-button'));
-      expect(complete, findsOneWidget);
-      // The Complete button is filled and green.
-      final completeFilled = tester.widget<FilledButton>(complete);
-      expect(
-        completeFilled.style?.backgroundColor?.resolve(<WidgetState>{}),
-        Colors.green,
-      );
-      expect(find.text('Complete'), findsOneWidget);
+        final complete = find.byKey(const ValueKey('complete-item-button'));
+        expect(complete, findsOneWidget);
+        // The Complete button is filled and green.
+        final completeFilled = tester.widget<FilledButton>(complete);
+        expect(
+          completeFilled.style?.backgroundColor?.resolve(<WidgetState>{}),
+          Colors.green,
+        );
+        expect(find.text('Complete'), findsOneWidget);
 
-      // A triaged item also shows the orange Return-to-untriaged button
-      // stacked beneath the Complete button.
-      final untriage = find.byKey(const ValueKey('return-to-untriaged-button'));
-      expect(untriage, findsOneWidget);
-      final untriageFilled = tester.widget<FilledButton>(untriage);
-      expect(
-        untriageFilled.style?.backgroundColor?.resolve(<WidgetState>{}),
-        Colors.orange,
-      );
-      expect(find.text('Return to untriaged'), findsOneWidget);
-    });
+        // A triaged item also shows the orange Return-to-untriaged button
+        // stacked beneath the Complete button.
+        final untriage = find.byKey(
+          const ValueKey('return-to-untriaged-button'),
+        );
+        expect(untriage, findsOneWidget);
+        final untriageFilled = tester.widget<FilledButton>(untriage);
+        expect(
+          untriageFilled.style?.backgroundColor?.resolve(<WidgetState>{}),
+          Colors.orange,
+        );
+        expect(find.text('Return to untriaged'), findsOneWidget);
+      },
+    );
 
-    testWidgets('does not show the Complete button for an untriaged item',
-        (tester) async {
+    testWidgets('does not show the Complete button for an untriaged item', (
+      tester,
+    ) async {
       final service = _FakeItemService(item: Item(id: 1, title: 'Untriaged'));
 
       await tester.pumpWidget(_harness(service: service, itemId: 1));
       await tester.pumpAndSettle();
 
       expect(find.byKey(const ValueKey('complete-item-button')), findsNothing);
-      expect(find.byKey(const ValueKey('return-to-untriaged-button')),
-          findsNothing);
+      expect(
+        find.byKey(const ValueKey('return-to-untriaged-button')),
+        findsNothing,
+      );
       // No bottom navigation bar at all for an untriaged item.
       expect(find.byType(BottomAppBar), findsNothing);
     });
 
     testWidgets(
-        'shows an orange Return to untriaged button for a completed (done) item',
-        (tester) async {
-      final service = _FakeItemService(
-        item: Item(id: 1, title: 'Done', done: true),
-      );
+      'shows an orange Return to untriaged button for a completed (done) item',
+      (tester) async {
+        final service = _FakeItemService(
+          item: Item(id: 1, title: 'Done', done: true),
+        );
 
-      await tester.pumpWidget(_harness(service: service, itemId: 1));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(_harness(service: service, itemId: 1));
+        await tester.pumpAndSettle();
 
-      final button = find.byKey(const ValueKey('return-to-untriaged-button'));
-      expect(button, findsOneWidget);
-      // The Return-to-untriaged button is orange for done items too.
-      final filled = tester.widget<FilledButton>(button);
-      expect(
-        filled.style?.backgroundColor?.resolve(<WidgetState>{}),
-        Colors.orange,
-      );
-      expect(find.text('Return to untriaged'), findsOneWidget);
-      // The Complete button is not shown for a done item.
-      expect(find.byKey(const ValueKey('complete-item-button')), findsNothing);
-    });
-
-    testWidgets(
-        'tapping Complete calls setItemDone(id, true) and shows a confirmation',
-        (tester) async {
-      final service = _FakeItemService(
-        item: Item(id: 7, title: 'Triaged', priority: 5),
-      );
-
-      await tester.pumpWidget(_harness(service: service, itemId: 7));
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.byKey(const ValueKey('complete-item-button')));
-      await tester.pumpAndSettle();
-
-      expect(service.setItemDoneCalls, [
-        (id: 7, done: true),
-      ]);
-      // A confirmation SnackBar is shown.
-      expect(find.byType(SnackBar), findsOneWidget);
-      expect(find.textContaining('Item completed'), findsOneWidget);
-      // After the optimistic update plus reload, the item is done so the
-      // Return-to-untriaged button replaces the Complete button.
-      expect(find.byKey(const ValueKey('complete-item-button')), findsNothing);
-      expect(find.byKey(const ValueKey('return-to-untriaged-button')),
-          findsOneWidget);
-    });
+        final button = find.byKey(const ValueKey('return-to-untriaged-button'));
+        expect(button, findsOneWidget);
+        // The Return-to-untriaged button is orange for done items too.
+        final filled = tester.widget<FilledButton>(button);
+        expect(
+          filled.style?.backgroundColor?.resolve(<WidgetState>{}),
+          Colors.orange,
+        );
+        expect(find.text('Return to untriaged'), findsOneWidget);
+        // The Complete button is not shown for a done item.
+        expect(
+          find.byKey(const ValueKey('complete-item-button')),
+          findsNothing,
+        );
+      },
+    );
 
     testWidgets(
-        'tapping Complete invokes onItemChanged once on a successful completion',
-        (tester) async {
-      final service = _FakeItemService(
-        item: Item(id: 7, title: 'Triaged', priority: 5),
-      );
-      var changedCalls = 0;
+      'tapping Complete calls setItemDone(id, true) and shows a confirmation',
+      (tester) async {
+        final service = _FakeItemService(
+          item: Item(id: 7, title: 'Triaged', priority: 5),
+        );
 
-      await tester.pumpWidget(_harness(
-        service: service,
-        itemId: 7,
-        onItemChanged: () => changedCalls++,
-      ));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(_harness(service: service, itemId: 7));
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.byKey(const ValueKey('complete-item-button')));
-      await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('complete-item-button')));
+        await tester.pumpAndSettle();
 
-      // The parent-list refresh callback fires exactly once after success.
-      expect(changedCalls, 1);
-    });
-
-    testWidgets(
-        'tapping Return to untriaged calls setItemDone(id, false) and shows a confirmation',
-        (tester) async {
-      final service = _FakeItemService(
-        item: Item(id: 7, title: 'Done', done: true),
-      );
-
-      await tester.pumpWidget(_harness(service: service, itemId: 7));
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.byKey(const ValueKey('return-to-untriaged-button')));
-      await tester.pumpAndSettle();
-
-      expect(service.setItemDoneCalls, [
-        (id: 7, done: false),
-      ]);
-      expect(find.byType(SnackBar), findsOneWidget);
-      expect(find.textContaining('Returned to untriaged'), findsOneWidget);
-      // After the optimistic update plus reload, the item is no longer done
-      // and has no priority, so no bottom button is shown.
-      expect(find.byKey(const ValueKey('return-to-untriaged-button')),
-          findsNothing);
-      expect(find.byKey(const ValueKey('complete-item-button')), findsNothing);
-    });
+        expect(service.setItemDoneCalls, [(id: 7, done: true)]);
+        // A confirmation SnackBar is shown.
+        expect(find.byType(SnackBar), findsOneWidget);
+        expect(find.textContaining('Item completed'), findsOneWidget);
+        // After the optimistic update plus reload, the item is done so the
+        // Return-to-untriaged button replaces the Complete button.
+        expect(
+          find.byKey(const ValueKey('complete-item-button')),
+          findsNothing,
+        );
+        expect(
+          find.byKey(const ValueKey('return-to-untriaged-button')),
+          findsOneWidget,
+        );
+      },
+    );
 
     testWidgets(
-        'tapping Return to untriaged on a triaged item calls setItemDone(id, false) and drops it from the bottom bar',
-        (tester) async {
-      final service = _FakeItemService(
-        item: Item(id: 7, title: 'Triaged', priority: 5),
-      );
+      'tapping Complete invokes onItemChanged once on a successful completion',
+      (tester) async {
+        final service = _FakeItemService(
+          item: Item(id: 7, title: 'Triaged', priority: 5),
+        );
+        var changedCalls = 0;
 
-      await tester.pumpWidget(_harness(service: service, itemId: 7));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          _harness(
+            service: service,
+            itemId: 7,
+            onItemChanged: () => changedCalls++,
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.byKey(const ValueKey('return-to-untriaged-button')));
-      await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('complete-item-button')));
+        await tester.pumpAndSettle();
 
-      // The untriage action reuses setItemDone(id, false); the server clears
-      // the priority as a side effect.
-      expect(service.setItemDoneCalls, [
-        (id: 7, done: false),
-      ]);
-      expect(find.byType(SnackBar), findsOneWidget);
-      expect(find.textContaining('Returned to untriaged'), findsOneWidget);
-      // After the optimistic update plus reload, the item is no longer done
-      // and has no priority, so neither bottom button is shown.
-      expect(find.byKey(const ValueKey('return-to-untriaged-button')),
-          findsNothing);
-      expect(find.byKey(const ValueKey('complete-item-button')), findsNothing);
-    });
+        // The parent-list refresh callback fires exactly once after success.
+        expect(changedCalls, 1);
+      },
+    );
 
-    testWidgets('shows an error SnackBar and reverts when completing fails',
-        (tester) async {
+    testWidgets(
+      'tapping Return to untriaged calls setItemDone(id, false) and shows a confirmation',
+      (tester) async {
+        final service = _FakeItemService(
+          item: Item(id: 7, title: 'Done', done: true),
+        );
+
+        await tester.pumpWidget(_harness(service: service, itemId: 7));
+        await tester.pumpAndSettle();
+
+        await tester.tap(
+          find.byKey(const ValueKey('return-to-untriaged-button')),
+        );
+        await tester.pumpAndSettle();
+
+        expect(service.setItemDoneCalls, [(id: 7, done: false)]);
+        expect(find.byType(SnackBar), findsOneWidget);
+        expect(find.textContaining('Returned to untriaged'), findsOneWidget);
+        // After the optimistic update plus reload, the item is no longer done
+        // and has no priority, so no bottom button is shown.
+        expect(
+          find.byKey(const ValueKey('return-to-untriaged-button')),
+          findsNothing,
+        );
+        expect(
+          find.byKey(const ValueKey('complete-item-button')),
+          findsNothing,
+        );
+      },
+    );
+
+    testWidgets(
+      'tapping Return to untriaged on a triaged item calls setItemDone(id, false) and drops it from the bottom bar',
+      (tester) async {
+        final service = _FakeItemService(
+          item: Item(id: 7, title: 'Triaged', priority: 5),
+        );
+
+        await tester.pumpWidget(_harness(service: service, itemId: 7));
+        await tester.pumpAndSettle();
+
+        await tester.tap(
+          find.byKey(const ValueKey('return-to-untriaged-button')),
+        );
+        await tester.pumpAndSettle();
+
+        // The untriage action reuses setItemDone(id, false); the server clears
+        // the priority as a side effect.
+        expect(service.setItemDoneCalls, [(id: 7, done: false)]);
+        expect(find.byType(SnackBar), findsOneWidget);
+        expect(find.textContaining('Returned to untriaged'), findsOneWidget);
+        // After the optimistic update plus reload, the item is no longer done
+        // and has no priority, so neither bottom button is shown.
+        expect(
+          find.byKey(const ValueKey('return-to-untriaged-button')),
+          findsNothing,
+        );
+        expect(
+          find.byKey(const ValueKey('complete-item-button')),
+          findsNothing,
+        );
+      },
+    );
+
+    testWidgets('shows an error SnackBar and reverts when completing fails', (
+      tester,
+    ) async {
       final service = _FakeItemService(
         item: Item(id: 7, title: 'Triaged', priority: 5),
       );
@@ -2112,23 +2307,28 @@ void main() {
       expect(find.textContaining('Failed to complete item'), findsOneWidget);
       // After the reload reverts the optimistic change, the Complete button
       // is shown again (the fake did not flip done because it threw).
-      expect(find.byKey(const ValueKey('complete-item-button')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('complete-item-button')),
+        findsOneWidget,
+      );
     });
 
-    testWidgets(
-        'a failed setItemDone does not invoke onItemChanged',
-        (tester) async {
+    testWidgets('a failed setItemDone does not invoke onItemChanged', (
+      tester,
+    ) async {
       final service = _FakeItemService(
         item: Item(id: 7, title: 'Triaged', priority: 5),
       );
       service.setItemDoneError = ItemException('server explosion');
       var changedCalls = 0;
 
-      await tester.pumpWidget(_harness(
-        service: service,
-        itemId: 7,
-        onItemChanged: () => changedCalls++,
-      ));
+      await tester.pumpWidget(
+        _harness(
+          service: service,
+          itemId: 7,
+          onItemChanged: () => changedCalls++,
+        ),
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(find.byKey(const ValueKey('complete-item-button')));
@@ -2143,40 +2343,47 @@ void main() {
 
   group('ItemDetailPage triage', () {
     testWidgets(
-        'shows a green Make-top-priority and a grey-green Make-low-priority button for an untriaged item',
-        (tester) async {
-      final service = _FakeItemService(item: Item(id: 1, title: 'Untriaged'));
+      'shows a green Make-top-priority and a grey-green Make-low-priority button for an untriaged item',
+      (tester) async {
+        final service = _FakeItemService(item: Item(id: 1, title: 'Untriaged'));
 
-      await tester.pumpWidget(_harness(service: service, itemId: 1));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(_harness(service: service, itemId: 1));
+        await tester.pumpAndSettle();
 
-      final top = find.byKey(const ValueKey('make-top-priority-button'));
-      expect(top, findsOneWidget);
-      final topFilled = tester.widget<FilledButton>(top);
-      expect(
-        topFilled.style?.backgroundColor?.resolve(<WidgetState>{}),
-        Colors.green,
-      );
-      expect(find.text('Make top priority'), findsOneWidget);
+        final top = find.byKey(const ValueKey('make-top-priority-button'));
+        expect(top, findsOneWidget);
+        final topFilled = tester.widget<FilledButton>(top);
+        expect(
+          topFilled.style?.backgroundColor?.resolve(<WidgetState>{}),
+          Colors.green,
+        );
+        expect(find.text('Make top priority'), findsOneWidget);
 
-      final low = find.byKey(const ValueKey('make-low-priority-button'));
-      expect(low, findsOneWidget);
-      final lowFilled = tester.widget<FilledButton>(low);
-      expect(
-        lowFilled.style?.backgroundColor?.resolve(<WidgetState>{}),
-        const Color(0xFF8FBC8F),
-      );
-      expect(find.text('Make low priority'), findsOneWidget);
+        final low = find.byKey(const ValueKey('make-low-priority-button'));
+        expect(low, findsOneWidget);
+        final lowFilled = tester.widget<FilledButton>(low);
+        expect(
+          lowFilled.style?.backgroundColor?.resolve(<WidgetState>{}),
+          const Color(0xFF8FBC8F),
+        );
+        expect(find.text('Make low priority'), findsOneWidget);
 
-      // The complete / return-to-untriaged buttons are not shown for an
-      // untriaged item.
-      expect(find.byKey(const ValueKey('complete-item-button')), findsNothing);
-      expect(find.byKey(const ValueKey('return-to-untriaged-button')),
-          findsNothing);
-    });
+        // The complete / return-to-untriaged buttons are not shown for an
+        // untriaged item.
+        expect(
+          find.byKey(const ValueKey('complete-item-button')),
+          findsNothing,
+        );
+        expect(
+          find.byKey(const ValueKey('return-to-untriaged-button')),
+          findsNothing,
+        );
+      },
+    );
 
-    testWidgets('does not show triage buttons for a triaged item',
-        (tester) async {
+    testWidgets('does not show triage buttons for a triaged item', (
+      tester,
+    ) async {
       final service = _FakeItemService(
         item: Item(id: 1, title: 'Triaged', priority: 10),
       );
@@ -2184,108 +2391,148 @@ void main() {
       await tester.pumpWidget(_harness(service: service, itemId: 1));
       await tester.pumpAndSettle();
 
-      expect(find.byKey(const ValueKey('make-top-priority-button')),
-          findsNothing);
-      expect(find.byKey(const ValueKey('make-low-priority-button')),
-          findsNothing);
+      expect(
+        find.byKey(const ValueKey('make-top-priority-button')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey('make-low-priority-button')),
+        findsNothing,
+      );
     });
 
     testWidgets(
-        'tapping Make top priority calls moveItem(id, top: true) and shows a confirmation',
-        (tester) async {
-      final service = _FakeItemService(item: Item(id: 7, title: 'Untriaged'));
+      'tapping Make top priority calls moveItem(id, top: true) and shows a confirmation',
+      (tester) async {
+        final service = _FakeItemService(item: Item(id: 7, title: 'Untriaged'));
 
-      await tester.pumpWidget(_harness(service: service, itemId: 7));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(_harness(service: service, itemId: 7));
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.byKey(const ValueKey('make-top-priority-button')));
-      await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(const ValueKey('make-top-priority-button')),
+        );
+        await tester.pumpAndSettle();
 
-      expect(service.moveItemCalls, [(id: 7, top: true, bottom: false)]);
-      expect(find.byType(SnackBar), findsOneWidget);
-      expect(find.textContaining('top of the priority list'), findsOneWidget);
-      // After the reload the item is triaged (has priority), so the triage
-      // buttons are replaced by the complete / return-to-untriaged buttons.
-      expect(find.byKey(const ValueKey('make-top-priority-button')),
-          findsNothing);
-      expect(find.byKey(const ValueKey('make-low-priority-button')),
-          findsNothing);
-      expect(find.byKey(const ValueKey('complete-item-button')), findsOneWidget);
-    });
+        expect(service.moveItemCalls, [(id: 7, top: true, bottom: false)]);
+        expect(find.byType(SnackBar), findsOneWidget);
+        expect(find.textContaining('top of the priority list'), findsOneWidget);
+        // After the reload the item is triaged (has priority), so the triage
+        // buttons are replaced by the complete / return-to-untriaged buttons.
+        expect(
+          find.byKey(const ValueKey('make-top-priority-button')),
+          findsNothing,
+        );
+        expect(
+          find.byKey(const ValueKey('make-low-priority-button')),
+          findsNothing,
+        );
+        expect(
+          find.byKey(const ValueKey('complete-item-button')),
+          findsOneWidget,
+        );
+      },
+    );
 
     testWidgets(
-        'tapping Make low priority calls moveItem(id, bottom: true) and shows a confirmation',
-        (tester) async {
-      final service = _FakeItemService(item: Item(id: 7, title: 'Untriaged'));
+      'tapping Make low priority calls moveItem(id, bottom: true) and shows a confirmation',
+      (tester) async {
+        final service = _FakeItemService(item: Item(id: 7, title: 'Untriaged'));
 
-      await tester.pumpWidget(_harness(service: service, itemId: 7));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(_harness(service: service, itemId: 7));
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.byKey(const ValueKey('make-low-priority-button')));
-      await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(const ValueKey('make-low-priority-button')),
+        );
+        await tester.pumpAndSettle();
 
-      expect(service.moveItemCalls, [(id: 7, top: false, bottom: true)]);
-      expect(find.byType(SnackBar), findsOneWidget);
-      expect(find.textContaining('bottom of the priority list'), findsOneWidget);
-      // After the reload the item is triaged, so the triage buttons are gone.
-      expect(find.byKey(const ValueKey('make-low-priority-button')),
-          findsNothing);
-      expect(find.byKey(const ValueKey('make-top-priority-button')),
-          findsNothing);
-    });
+        expect(service.moveItemCalls, [(id: 7, top: false, bottom: true)]);
+        expect(find.byType(SnackBar), findsOneWidget);
+        expect(
+          find.textContaining('bottom of the priority list'),
+          findsOneWidget,
+        );
+        // After the reload the item is triaged, so the triage buttons are gone.
+        expect(
+          find.byKey(const ValueKey('make-low-priority-button')),
+          findsNothing,
+        );
+        expect(
+          find.byKey(const ValueKey('make-top-priority-button')),
+          findsNothing,
+        );
+      },
+    );
 
-    testWidgets('shows an error SnackBar and keeps the buttons when triage fails',
-        (tester) async {
+    testWidgets(
+      'shows an error SnackBar and keeps the buttons when triage fails',
+      (tester) async {
+        final service = _FakeItemService(item: Item(id: 7, title: 'Untriaged'));
+        service.moveItemError = ItemException('server explosion');
+
+        await tester.pumpWidget(_harness(service: service, itemId: 7));
+        await tester.pumpAndSettle();
+
+        await tester.tap(
+          find.byKey(const ValueKey('make-top-priority-button')),
+        );
+        await tester.pumpAndSettle();
+
+        expect(service.moveItemCalls, [(id: 7, top: true, bottom: false)]);
+        expect(find.byType(SnackBar), findsOneWidget);
+        expect(
+          find.textContaining('Failed to make top priority'),
+          findsOneWidget,
+        );
+        // The triage buttons remain after the failure (the fake did not flip
+        // priority because it threw).
+        expect(
+          find.byKey(const ValueKey('make-top-priority-button')),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets(
+      'tapping Make top priority invokes onItemChanged once on success',
+      (tester) async {
+        final service = _FakeItemService(item: Item(id: 7, title: 'Untriaged'));
+        var changedCalls = 0;
+
+        await tester.pumpWidget(
+          _harness(
+            service: service,
+            itemId: 7,
+            onItemChanged: () => changedCalls++,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(
+          find.byKey(const ValueKey('make-top-priority-button')),
+        );
+        await tester.pumpAndSettle();
+
+        expect(service.moveItemCalls, [(id: 7, top: true, bottom: false)]);
+        expect(changedCalls, 1);
+      },
+    );
+
+    testWidgets('a failed triage does not invoke onItemChanged', (
+      tester,
+    ) async {
       final service = _FakeItemService(item: Item(id: 7, title: 'Untriaged'));
       service.moveItemError = ItemException('server explosion');
-
-      await tester.pumpWidget(_harness(service: service, itemId: 7));
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.byKey(const ValueKey('make-top-priority-button')));
-      await tester.pumpAndSettle();
-
-      expect(service.moveItemCalls, [(id: 7, top: true, bottom: false)]);
-      expect(find.byType(SnackBar), findsOneWidget);
-      expect(find.textContaining('Failed to make top priority'), findsOneWidget);
-      // The triage buttons remain after the failure (the fake did not flip
-      // priority because it threw).
-      expect(find.byKey(const ValueKey('make-top-priority-button')),
-          findsOneWidget);
-    });
-
-    testWidgets(
-        'tapping Make top priority invokes onItemChanged once on success',
-        (tester) async {
-      final service = _FakeItemService(item: Item(id: 7, title: 'Untriaged'));
       var changedCalls = 0;
 
-      await tester.pumpWidget(_harness(
-        service: service,
-        itemId: 7,
-        onItemChanged: () => changedCalls++,
-      ));
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.byKey(const ValueKey('make-top-priority-button')));
-      await tester.pumpAndSettle();
-
-      expect(service.moveItemCalls, [(id: 7, top: true, bottom: false)]);
-      expect(changedCalls, 1);
-    });
-
-    testWidgets(
-        'a failed triage does not invoke onItemChanged',
-        (tester) async {
-      final service = _FakeItemService(item: Item(id: 7, title: 'Untriaged'));
-      service.moveItemError = ItemException('server explosion');
-      var changedCalls = 0;
-
-      await tester.pumpWidget(_harness(
-        service: service,
-        itemId: 7,
-        onItemChanged: () => changedCalls++,
-      ));
+      await tester.pumpWidget(
+        _harness(
+          service: service,
+          itemId: 7,
+          onItemChanged: () => changedCalls++,
+        ),
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(find.byKey(const ValueKey('make-top-priority-button')));
@@ -2298,25 +2545,27 @@ void main() {
 
   group('ItemDetailPage delete', () {
     testWidgets(
-        'shows a red Delete button for an untriaged item alongside the triage buttons',
-        (tester) async {
-      final service = _FakeItemService(item: Item(id: 1, title: 'Untriaged'));
+      'shows a red Delete button for an untriaged item alongside the triage buttons',
+      (tester) async {
+        final service = _FakeItemService(item: Item(id: 1, title: 'Untriaged'));
 
-      await tester.pumpWidget(_harness(service: service, itemId: 1));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(_harness(service: service, itemId: 1));
+        await tester.pumpAndSettle();
 
-      final delete = find.byKey(const ValueKey('delete-item-button'));
-      expect(delete, findsOneWidget);
-      final filled = tester.widget<FilledButton>(delete);
-      expect(
-        filled.style?.backgroundColor?.resolve(<WidgetState>{}),
-        Theme.of(tester.element(delete)).colorScheme.error,
-      );
-      expect(find.text('Delete'), findsWidgets);
-    });
+        final delete = find.byKey(const ValueKey('delete-item-button'));
+        expect(delete, findsOneWidget);
+        final filled = tester.widget<FilledButton>(delete);
+        expect(
+          filled.style?.backgroundColor?.resolve(<WidgetState>{}),
+          Theme.of(tester.element(delete)).colorScheme.error,
+        );
+        expect(find.text('Delete'), findsWidgets);
+      },
+    );
 
-    testWidgets('does not show the Delete button for a triaged item',
-        (tester) async {
+    testWidgets('does not show the Delete button for a triaged item', (
+      tester,
+    ) async {
       final service = _FakeItemService(
         item: Item(id: 1, title: 'Triaged', priority: 10),
       );
@@ -2327,8 +2576,9 @@ void main() {
       expect(find.byKey(const ValueKey('delete-item-button')), findsNothing);
     });
 
-    testWidgets('does not show the Delete button for a done item',
-        (tester) async {
+    testWidgets('does not show the Delete button for a done item', (
+      tester,
+    ) async {
       final service = _FakeItemService(
         item: Item(id: 1, title: 'Done', done: true),
       );
@@ -2354,34 +2604,39 @@ void main() {
     });
 
     testWidgets(
-        'confirming the dialog calls deleteItem, invokes onItemChanged, and pops',
-        (tester) async {
-      final service = _FakeItemService(item: Item(id: 7, title: 'Untriaged'));
-      var changedCalls = 0;
+      'confirming the dialog calls deleteItem, invokes onItemChanged, and pops',
+      (tester) async {
+        final service = _FakeItemService(item: Item(id: 7, title: 'Untriaged'));
+        var changedCalls = 0;
 
-      await tester.pumpWidget(_harness(
-        service: service,
-        itemId: 7,
-        onItemChanged: () => changedCalls++,
-      ));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          _harness(
+            service: service,
+            itemId: 7,
+            onItemChanged: () => changedCalls++,
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.byKey(const ValueKey('delete-item-button')));
-      await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('delete-item-button')));
+        await tester.pumpAndSettle();
 
-      // Confirm the dialog. The dialog's confirm button is the second action
-      // (a FilledButton labelled Delete) inside the AlertDialog.
-      await tester.tap(find.widgetWithText(FilledButton, 'Delete').last);
-      await tester.pump();
-      await tester.pumpAndSettle();
+        // Confirm the dialog. The dialog's confirm button is the second action
+        // (a FilledButton labelled Delete) inside the AlertDialog.
+        await tester.tap(find.widgetWithText(FilledButton, 'Delete').last);
+        await tester.pump();
+        await tester.pumpAndSettle();
 
-      expect(service.deleteItemCalls, [7]);
-      expect(changedCalls, 1);
-      // The page has popped back to the caller.
-      expect(find.byType(ItemDetailPage), findsNothing);
-    });
+        expect(service.deleteItemCalls, [7]);
+        expect(changedCalls, 1);
+        // The page has popped back to the caller.
+        expect(find.byType(ItemDetailPage), findsNothing);
+      },
+    );
 
-    testWidgets('cancelling the dialog does not call deleteItem', (tester) async {
+    testWidgets('cancelling the dialog does not call deleteItem', (
+      tester,
+    ) async {
       final service = _FakeItemService(item: Item(id: 7, title: 'Untriaged'));
 
       await tester.pumpWidget(_harness(service: service, itemId: 7));
@@ -2398,25 +2653,27 @@ void main() {
       expect(find.byType(ItemDetailPage), findsOneWidget);
     });
 
-    testWidgets('a failed delete shows an error SnackBar and stays on the page',
-        (tester) async {
-      final service = _FakeItemService(item: Item(id: 7, title: 'Untriaged'));
-      service.deleteItemError = ItemException('item has linked items');
+    testWidgets(
+      'a failed delete shows an error SnackBar and stays on the page',
+      (tester) async {
+        final service = _FakeItemService(item: Item(id: 7, title: 'Untriaged'));
+        service.deleteItemError = ItemException('item has linked items');
 
-      await tester.pumpWidget(_harness(service: service, itemId: 7));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(_harness(service: service, itemId: 7));
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.byKey(const ValueKey('delete-item-button')));
-      await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('delete-item-button')));
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.widgetWithText(FilledButton, 'Delete').last);
-      await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(FilledButton, 'Delete').last);
+        await tester.pumpAndSettle();
 
-      expect(service.deleteItemCalls, [7]);
-      expect(find.byType(SnackBar), findsOneWidget);
-      expect(find.textContaining('Failed to delete item'), findsOneWidget);
-      // The page is still visible because the delete was rejected.
-      expect(find.byType(ItemDetailPage), findsOneWidget);
-    });
+        expect(service.deleteItemCalls, [7]);
+        expect(find.byType(SnackBar), findsOneWidget);
+        expect(find.textContaining('Failed to delete item'), findsOneWidget);
+        // The page is still visible because the delete was rejected.
+        expect(find.byType(ItemDetailPage), findsOneWidget);
+      },
+    );
   });
 }

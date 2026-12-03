@@ -44,8 +44,7 @@ class _SettingsPageState extends State<SettingsPage> {
     final savedUrl = await _prefs.getString(SettingsPage.backendUrlKey);
     final savedShowLabels = await _prefs.getBool(SettingsPage.showLabelsKey);
     setState(() {
-      _backendUrlController.text =
-          savedUrl ?? SettingsPage.defaultBackendUrl;
+      _backendUrlController.text = savedUrl ?? SettingsPage.defaultBackendUrl;
       _showLabels = savedShowLabels ?? SettingsPage.defaultShowLabels;
       _isLoading = false;
     });
@@ -73,9 +72,7 @@ class _SettingsPageState extends State<SettingsPage> {
     }
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(AppLocalizations.of(context)!.settings),
-      ),
+      appBar: AppBar(title: Text(AppLocalizations.of(context)!.settings)),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(

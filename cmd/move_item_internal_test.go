@@ -46,25 +46,25 @@ func TestParseID(t *testing.T) {
 
 func TestItemCommandsRequireService(t *testing.T) {
 	commands := map[string]bool{
-		"update priority":   requiresService(moveItemCmd),
-		"list items":        requiresService(listItemsCmd),
-		"get item":          requiresService(getItemCmd),
-		"create item":       requiresService(createItemCmd),
-		"update done":       requiresService(completeItemCmd),
-		"update item":       requiresService(updateItemCmd),
+		"update priority":    requiresService(moveItemCmd),
+		"list items":         requiresService(listItemsCmd),
+		"get item":           requiresService(getItemCmd),
+		"create item":        requiresService(createItemCmd),
+		"update done":        requiresService(completeItemCmd),
+		"update item":        requiresService(updateItemCmd),
 		"update todo effort": requiresService(setItemEffortCmd),
-		"list labels":       requiresService(listLabelsCmd),
-		"create label":      requiresService(createLabelCmd),
-		"update label":      requiresService(renameLabelCmd),
-		"delete label":      requiresService(deleteLabelCmd),
-		"list efforts":      requiresService(listEffortsCmd),
-		"create effort":     requiresService(createEffortCmd),
-		"update effort":     requiresService(renameEffortCmd),
-		"delete effort":     requiresService(deleteEffortCmd),
-		"list blockers":     requiresService(listBlockersCmd),
-		"create blocker":    requiresService(createBlockerCmd),
-		"update blocker":    requiresService(updateBlockerCmd),
-		"delete blocker":    requiresService(deleteBlockerCmd),
+		"list labels":        requiresService(listLabelsCmd),
+		"create label":       requiresService(createLabelCmd),
+		"update label":       requiresService(renameLabelCmd),
+		"delete label":       requiresService(deleteLabelCmd),
+		"list efforts":       requiresService(listEffortsCmd),
+		"create effort":      requiresService(createEffortCmd),
+		"update effort":      requiresService(renameEffortCmd),
+		"delete effort":      requiresService(deleteEffortCmd),
+		"list blockers":      requiresService(listBlockersCmd),
+		"create blocker":     requiresService(createBlockerCmd),
+		"update blocker":     requiresService(updateBlockerCmd),
+		"delete blocker":     requiresService(deleteBlockerCmd),
 	}
 
 	for name, required := range commands {
@@ -77,9 +77,9 @@ func TestItemCommandsRequireService(t *testing.T) {
 }
 func TestToUint32Slice(t *testing.T) {
 	tests := []struct {
-		name    string
-		ids     []uint
-		expected []uint32
+		name      string
+		ids       []uint
+		expected  []uint32
 		wantError bool
 	}{
 		{"empty", []uint{}, []uint32{}, false},

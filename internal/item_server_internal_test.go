@@ -214,11 +214,11 @@ func TestMoveItem(t *testing.T) {
 
 func TestMoveItemErrorCodes(t *testing.T) {
 	tests := []struct {
-		name           string
-		request        func(ids map[string]uint32) *proto.MoveItemRequest
-		complete       string
+		name            string
+		request         func(ids map[string]uint32) *proto.MoveItemRequest
+		complete        string
 		createUntriaged bool
-		expected       codes.Code
+		expected        codes.Code
 	}{
 		{
 			name: "missing id",
@@ -287,7 +287,7 @@ func TestMoveItemErrorCodes(t *testing.T) {
 				}
 			},
 			createUntriaged: true,
-			expected:       codes.InvalidArgument,
+			expected:        codes.InvalidArgument,
 		},
 	}
 
@@ -741,9 +741,9 @@ func TestGetItemErrorCodes(t *testing.T) {
 			expected: codes.NotFound,
 		},
 		{
-			name: "unauthenticated",
-			request: &proto.GetItemRequest{Id: ids["a"]},
-			ctxFunc: func() context.Context { return context.Background() },
+			name:     "unauthenticated",
+			request:  &proto.GetItemRequest{Id: ids["a"]},
+			ctxFunc:  func() context.Context { return context.Background() },
 			expected: codes.Unauthenticated,
 		},
 	}

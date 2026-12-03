@@ -269,8 +269,9 @@ class _LabelDialogState extends State<_LabelDialog> {
   void initState() {
     super.initState();
     _nameController = TextEditingController(text: widget.initialName ?? '');
-    _colourController =
-        TextEditingController(text: widget.initialColour ?? widget.defaultColour);
+    _colourController = TextEditingController(
+      text: widget.initialColour ?? widget.defaultColour,
+    );
   }
 
   @override

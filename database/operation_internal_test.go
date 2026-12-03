@@ -89,9 +89,9 @@ func TestOpen(t *testing.T) {
 			if err != nil {
 				t.Fatalf("expected no error, got %v", err)
 			}
-		if !db.Migrator().HasTable(&Item{}) {
-			t.Errorf("expected Item table to exist after Open")
-		}
+			if !db.Migrator().HasTable(&Item{}) {
+				t.Errorf("expected Item table to exist after Open")
+			}
 		})
 	}
 }

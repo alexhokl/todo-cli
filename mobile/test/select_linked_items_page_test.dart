@@ -39,9 +39,11 @@ class _FakeItemService extends ItemService {
     List<int>? add,
     List<int>? remove,
   }) async {
-    updateItemLinksCalls.add(
-      (id: id, add: add ?? const [], remove: remove ?? const []),
-    );
+    updateItemLinksCalls.add((
+      id: id,
+      add: add ?? const [],
+      remove: remove ?? const [],
+    ));
     if (updateItemLinksError != null) {
       throw updateItemLinksError!;
     }
@@ -70,47 +72,55 @@ Widget _harness({
 
 void main() {
   group('SelectLinkedItemsPage', () {
-    testWidgets('renders candidates excluding the current and already-linked items',
-        (tester) async {
-      final service = _FakeItemService(
-        active: [
-          Item(id: 1, title: 'current'),
-          Item(id: 2, title: 'alpha'),
-          Item(id: 3, title: 'beta'),
-        ],
-        completed: [Item(id: 4, title: 'done item')],
-      );
+    testWidgets(
+      'renders candidates excluding the current and already-linked items',
+      (tester) async {
+        final service = _FakeItemService(
+          active: [
+            Item(id: 1, title: 'current'),
+            Item(id: 2, title: 'alpha'),
+            Item(id: 3, title: 'beta'),
+          ],
+          completed: [Item(id: 4, title: 'done item')],
+        );
 
-      await tester.pumpWidget(_harness(
-        service: service,
-        itemId: 1,
-        alreadyLinked: [Item(id: 3, title: 'beta')],
-      ));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          _harness(
+            service: service,
+            itemId: 1,
+            alreadyLinked: [Item(id: 3, title: 'beta')],
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      // The current item (id 1) and the already-linked item (id 3) are
-      // excluded; the completed item (id 4) is included.
-      expect(find.text('alpha'), findsOneWidget);
-      expect(find.text('done item'), findsOneWidget);
-      expect(find.text('current'), findsNothing);
-      expect(find.text('beta'), findsNothing);
-      expect(find.byType(CheckboxListTile), findsNWidgets(2));
-    });
+        // The current item (id 1) and the already-linked item (id 3) are
+        // excluded; the completed item (id 4) is included.
+        expect(find.text('alpha'), findsOneWidget);
+        expect(find.text('done item'), findsOneWidget);
+        expect(find.text('current'), findsNothing);
+        expect(find.text('beta'), findsNothing);
+        expect(find.byType(CheckboxListTile), findsNWidgets(2));
+      },
+    );
 
     testWidgets('tapping a checkbox toggles the selection', (tester) async {
       final service = _FakeItemService(
-        active: [Item(id: 2, title: 'alpha'), Item(id: 3, title: 'beta')],
+        active: [
+          Item(id: 2, title: 'alpha'),
+          Item(id: 3, title: 'beta'),
+        ],
       );
 
       await tester.pumpWidget(_harness(service: service, itemId: 1));
       await tester.pumpAndSettle();
 
       // Initially no checkbox is checked.
-      Checkbox checkbox(int id) =>
-          tester.widget<Checkbox>(find.descendant(
-            of: find.widgetWithText(CheckboxListTile, id == 2 ? 'alpha' : 'beta'),
-            matching: find.byType(Checkbox),
-          ));
+      Checkbox checkbox(int id) => tester.widget<Checkbox>(
+        find.descendant(
+          of: find.widgetWithText(CheckboxListTile, id == 2 ? 'alpha' : 'beta'),
+          matching: find.byType(Checkbox),
+        ),
+      );
       expect(checkbox(2).value, false);
       expect(checkbox(3).value, false);
 
@@ -126,10 +136,14 @@ void main() {
       expect(checkbox(2).value, false);
     });
 
-    testWidgets('save with selections calls updateItemLinks and pops',
-        (tester) async {
+    testWidgets('save with selections calls updateItemLinks and pops', (
+      tester,
+    ) async {
       final service = _FakeItemService(
-        active: [Item(id: 2, title: 'alpha'), Item(id: 3, title: 'beta')],
+        active: [
+          Item(id: 2, title: 'alpha'),
+          Item(id: 3, title: 'beta'),
+        ],
       );
 
       await tester.pumpWidget(_harness(service: service, itemId: 1));
@@ -150,28 +164,29 @@ void main() {
       expect(find.byType(SelectLinkedItemsPage), findsNothing);
     });
 
-    testWidgets('save with no selections pops without calling updateItemLinks',
-        (tester) async {
-      final service = _FakeItemService(
-        active: [Item(id: 2, title: 'alpha')],
-      );
+    testWidgets(
+      'save with no selections pops without calling updateItemLinks',
+      (tester) async {
+        final service = _FakeItemService(active: [Item(id: 2, title: 'alpha')]);
 
-      await tester.pumpWidget(_harness(service: service, itemId: 1));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(_harness(service: service, itemId: 1));
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.byType(FilledButton));
-      await tester.pumpAndSettle();
+        await tester.tap(find.byType(FilledButton));
+        await tester.pumpAndSettle();
 
-      // No server call was made.
-      expect(service.updateItemLinksCalls, isEmpty);
-      // The page popped without error.
-      expect(find.byType(SelectLinkedItemsPage), findsNothing);
-    });
+        // No server call was made.
+        expect(service.updateItemLinksCalls, isEmpty);
+        // The page popped without error.
+        expect(find.byType(SelectLinkedItemsPage), findsNothing);
+      },
+    );
 
-    testWidgets('a failed save shows a SnackBar and stays open', (tester) async {
-      final service = _FakeItemService(
-        active: [Item(id: 2, title: 'alpha')],
-      )..updateItemLinksError = ItemException('server says no');
+    testWidgets('a failed save shows a SnackBar and stays open', (
+      tester,
+    ) async {
+      final service = _FakeItemService(active: [Item(id: 2, title: 'alpha')])
+        ..updateItemLinksError = ItemException('server says no');
 
       await tester.pumpWidget(_harness(service: service, itemId: 1));
       await tester.pumpAndSettle();
@@ -188,7 +203,9 @@ void main() {
       expect(find.byType(SelectLinkedItemsPage), findsOneWidget);
     });
 
-    testWidgets('a listItems failure shows an error with retry', (tester) async {
+    testWidgets('a listItems failure shows an error with retry', (
+      tester,
+    ) async {
       final service = _FakeItemService()
         ..listItemsError = ItemException('items unavailable');
 
@@ -207,11 +224,10 @@ void main() {
       expect(find.text('alpha'), findsOneWidget);
     });
 
-    testWidgets('shows the noItems empty state when there are no candidates',
-        (tester) async {
-      final service = _FakeItemService(
-        active: [Item(id: 1, title: 'current')],
-      );
+    testWidgets('shows the noItems empty state when there are no candidates', (
+      tester,
+    ) async {
+      final service = _FakeItemService(active: [Item(id: 1, title: 'current')]);
 
       await tester.pumpWidget(_harness(service: service, itemId: 1));
       await tester.pumpAndSettle();
@@ -221,8 +237,9 @@ void main() {
       expect(find.byType(CheckboxListTile), findsNothing);
     });
 
-    testWidgets('renders a status icon per item (done/triaged/untriaged)',
-        (tester) async {
+    testWidgets('renders a status icon per item (done/triaged/untriaged)', (
+      tester,
+    ) async {
       final service = _FakeItemService(
         active: [
           Item(id: 2, title: 'triaged', priority: 1.0),
@@ -263,9 +280,7 @@ void main() {
 
   group('SelectLinkedItemsPage search', () {
     testWidgets('renders a search box with the localised hint', (tester) async {
-      final service = _FakeItemService(
-        active: [Item(id: 2, title: 'alpha')],
-      );
+      final service = _FakeItemService(active: [Item(id: 2, title: 'alpha')]);
 
       await tester.pumpWidget(_harness(service: service, itemId: 1));
       await tester.pumpAndSettle();
@@ -274,8 +289,9 @@ void main() {
       expect(find.text('Search items'), findsOneWidget);
     });
 
-    testWidgets('filters candidates by title as the query is typed',
-        (tester) async {
+    testWidgets('filters candidates by title as the query is typed', (
+      tester,
+    ) async {
       final service = _FakeItemService(
         active: [
           Item(id: 2, title: 'ship release'),
@@ -299,9 +315,7 @@ void main() {
     });
 
     testWidgets('matching is case-insensitive', (tester) async {
-      final service = _FakeItemService(
-        active: [Item(id: 2, title: 'Ship It')],
-      );
+      final service = _FakeItemService(active: [Item(id: 2, title: 'Ship It')]);
 
       await tester.pumpWidget(_harness(service: service, itemId: 1));
       await tester.pumpAndSettle();
@@ -312,22 +326,24 @@ void main() {
       expect(find.text('Ship It'), findsOneWidget);
     });
 
-    testWidgets('shows the no-matching-items empty state when the query yields nothing',
-        (tester) async {
-      final service = _FakeItemService(
-        active: [Item(id: 2, title: 'ship it')],
-      );
+    testWidgets(
+      'shows the no-matching-items empty state when the query yields nothing',
+      (tester) async {
+        final service = _FakeItemService(
+          active: [Item(id: 2, title: 'ship it')],
+        );
 
-      await tester.pumpWidget(_harness(service: service, itemId: 1));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(_harness(service: service, itemId: 1));
+        await tester.pumpAndSettle();
 
-      await tester.enterText(find.byType(TextField), 'zzz');
-      await tester.pump();
+        await tester.enterText(find.byType(TextField), 'zzz');
+        await tester.pump();
 
-      expect(find.text('No matching items'), findsOneWidget);
-      expect(find.text('ship it'), findsNothing);
-      expect(find.byType(CheckboxListTile), findsNothing);
-    });
+        expect(find.text('No matching items'), findsOneWidget);
+        expect(find.text('ship it'), findsNothing);
+        expect(find.byType(CheckboxListTile), findsNothing);
+      },
+    );
 
     testWidgets('clearing the query restores all candidates', (tester) async {
       final service = _FakeItemService(
@@ -366,10 +382,12 @@ void main() {
       // Select 'alpha'.
       await tester.tap(find.text('alpha'));
       await tester.pump();
-      final alphaCheckbox = tester.widget<Checkbox>(find.descendant(
-        of: find.widgetWithText(CheckboxListTile, 'alpha'),
-        matching: find.byType(Checkbox),
-      ));
+      final alphaCheckbox = tester.widget<Checkbox>(
+        find.descendant(
+          of: find.widgetWithText(CheckboxListTile, 'alpha'),
+          matching: find.byType(Checkbox),
+        ),
+      );
       expect(alphaCheckbox.value, true);
 
       // Search for 'beta' so 'alpha' is filtered out of the visible list.
@@ -381,10 +399,12 @@ void main() {
       // Clear the search; 'alpha' reappears and is still selected.
       await tester.tap(find.byIcon(Icons.clear));
       await tester.pump();
-      final alphaCheckboxAfter = tester.widget<Checkbox>(find.descendant(
-        of: find.widgetWithText(CheckboxListTile, 'alpha'),
-        matching: find.byType(Checkbox),
-      ));
+      final alphaCheckboxAfter = tester.widget<Checkbox>(
+        find.descendant(
+          of: find.widgetWithText(CheckboxListTile, 'alpha'),
+          matching: find.byType(Checkbox),
+        ),
+      );
       expect(alphaCheckboxAfter.value, true);
     });
   });

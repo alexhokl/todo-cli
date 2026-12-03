@@ -16,19 +16,16 @@ class _FakeItemService extends ItemService {
     this.listLabelsError,
     List<Effort> efforts = const [],
     this.listEffortsError,
-  })  : _labels = labels,
-        _efforts = efforts;
+  }) : _labels = labels,
+       _efforts = efforts;
 
   final List<({int id, String title, String description})> updateItemCalls = [];
   final ItemException? updateItemError;
 
   final List<
-      ({
-        String title,
-        String description,
-        List<String> labels,
-        String effort
-      })> createItemCalls = [];
+    ({String title, String description, List<String> labels, String effort})
+  >
+  createItemCalls = [];
   final ItemException? createItemError;
 
   final List<Label> _labels;
@@ -111,17 +108,20 @@ Widget _harness({
 
 void main() {
   group('EditItemPage', () {
-    testWidgets('initialLabels are pre-selected and passed to createItem',
-        (tester) async {
+    testWidgets('initialLabels are pre-selected and passed to createItem', (
+      tester,
+    ) async {
       final service = _FakeItemService(
         labels: [Label(id: 1, name: 'home', colour: '#ff0000')],
       );
 
-      await tester.pumpWidget(_harness(
-        service: service,
-        initialTitle: 'Buy milk',
-        initialLabels: const ['home', 'errand'],
-      ));
+      await tester.pumpWidget(
+        _harness(
+          service: service,
+          initialTitle: 'Buy milk',
+          initialLabels: const ['home', 'errand'],
+        ),
+      );
       await tester.pumpAndSettle();
 
       expect(find.widgetWithText(InputChip, 'home'), findsOneWidget);
@@ -143,31 +143,37 @@ void main() {
       expect(service.createItemCalls.single.labels, ['home', 'errand']);
     });
 
-    testWidgets('pre-populates the title and description fields',
-        (tester) async {
+    testWidgets('pre-populates the title and description fields', (
+      tester,
+    ) async {
       final service = _FakeItemService();
 
-      await tester.pumpWidget(_harness(
-        service: service,
-        itemId: 1,
-        initialTitle: 'current title',
-        initialDescription: 'current description',
-      ));
+      await tester.pumpWidget(
+        _harness(
+          service: service,
+          itemId: 1,
+          initialTitle: 'current title',
+          initialDescription: 'current description',
+        ),
+      );
 
       expect(find.text('current title'), findsOneWidget);
       expect(find.text('current description'), findsOneWidget);
     });
 
-    testWidgets('submitting with a valid title calls updateItem and pops',
-        (tester) async {
+    testWidgets('submitting with a valid title calls updateItem and pops', (
+      tester,
+    ) async {
       final service = _FakeItemService();
 
-      await tester.pumpWidget(_harness(
-        service: service,
-        itemId: 7,
-        initialTitle: 'old',
-        initialDescription: 'old desc',
-      ));
+      await tester.pumpWidget(
+        _harness(
+          service: service,
+          itemId: 7,
+          initialTitle: 'old',
+          initialDescription: 'old desc',
+        ),
+      );
 
       await tester.enterText(
         find.widgetWithText(TextField, 'old').first,
@@ -190,15 +196,14 @@ void main() {
       expect(find.byType(EditItemPage), findsNothing);
     });
 
-    testWidgets('submitting an empty title shows an error and does not save',
-        (tester) async {
+    testWidgets('submitting an empty title shows an error and does not save', (
+      tester,
+    ) async {
       final service = _FakeItemService();
 
-      await tester.pumpWidget(_harness(
-        service: service,
-        itemId: 1,
-        initialTitle: 'old',
-      ));
+      await tester.pumpWidget(
+        _harness(service: service, itemId: 1, initialTitle: 'old'),
+      );
 
       await tester.enterText(find.byType(TextField).first, '   ');
       await tester.pump();
@@ -212,16 +217,16 @@ void main() {
       expect(find.byType(EditItemPage), findsOneWidget);
     });
 
-    testWidgets('a failed update shows a SnackBar and stays open',
-        (tester) async {
-      final service =
-          _FakeItemService(updateItemError: ItemException('server says no'));
+    testWidgets('a failed update shows a SnackBar and stays open', (
+      tester,
+    ) async {
+      final service = _FakeItemService(
+        updateItemError: ItemException('server says no'),
+      );
 
-      await tester.pumpWidget(_harness(
-        service: service,
-        itemId: 1,
-        initialTitle: 'old',
-      ));
+      await tester.pumpWidget(
+        _harness(service: service, itemId: 1, initialTitle: 'old'),
+      );
 
       await tester.tap(find.byType(FilledButton));
       await tester.pumpAndSettle();
@@ -247,8 +252,9 @@ void main() {
       expect(fields.last.controller!.text, isEmpty);
     });
 
-    testWidgets('submitting with a valid title calls createItem and pops',
-        (tester) async {
+    testWidgets('submitting with a valid title calls createItem and pops', (
+      tester,
+    ) async {
       final service = _FakeItemService();
 
       await tester.pumpWidget(_harness(service: service));
@@ -271,28 +277,32 @@ void main() {
       expect(find.byType(EditItemPage), findsNothing);
     });
 
-    testWidgets('submitting an empty title shows an error and does not create',
-        (tester) async {
-      final service = _FakeItemService();
+    testWidgets(
+      'submitting an empty title shows an error and does not create',
+      (tester) async {
+        final service = _FakeItemService();
 
-      await tester.pumpWidget(_harness(service: service));
+        await tester.pumpWidget(_harness(service: service));
 
-      await tester.enterText(find.byType(TextField).first, '   ');
-      await tester.pump();
+        await tester.enterText(find.byType(TextField).first, '   ');
+        await tester.pump();
 
-      await tester.tap(find.byType(FilledButton));
-      await tester.pump();
+        await tester.tap(find.byType(FilledButton));
+        await tester.pump();
 
-      expect(find.text('Title is required'), findsOneWidget);
-      expect(service.createItemCalls, isEmpty);
-      // The page is still on stage.
-      expect(find.byType(EditItemPage), findsOneWidget);
-    });
+        expect(find.text('Title is required'), findsOneWidget);
+        expect(service.createItemCalls, isEmpty);
+        // The page is still on stage.
+        expect(find.byType(EditItemPage), findsOneWidget);
+      },
+    );
 
-    testWidgets('a failed create shows a SnackBar and stays open',
-        (tester) async {
-      final service =
-          _FakeItemService(createItemError: ItemException('server says no'));
+    testWidgets('a failed create shows a SnackBar and stays open', (
+      tester,
+    ) async {
+      final service = _FakeItemService(
+        createItemError: ItemException('server says no'),
+      );
 
       await tester.pumpWidget(_harness(service: service));
 
@@ -310,8 +320,9 @@ void main() {
   });
 
   group('EditItemPage (create mode labels)', () {
-    testWidgets('shows the labels section with an Add label button',
-        (tester) async {
+    testWidgets('shows the labels section with an Add label button', (
+      tester,
+    ) async {
       final service = _FakeItemService();
 
       await tester.pumpWidget(_harness(service: service));
@@ -324,96 +335,106 @@ void main() {
     });
 
     testWidgets(
-        'tapping Add label opens a dialog of known labels and selecting one '
-        'adds a chip and submits the label name', (tester) async {
-      final service = _FakeItemService(labels: [
-        Label(id: 1, name: 'work', colour: '#FF0000'),
-        Label(id: 2, name: 'urgent'),
-      ]);
+      'tapping Add label opens a dialog of known labels and selecting one '
+      'adds a chip and submits the label name',
+      (tester) async {
+        final service = _FakeItemService(
+          labels: [
+            Label(id: 1, name: 'work', colour: '#FF0000'),
+            Label(id: 2, name: 'urgent'),
+          ],
+        );
+
+        await tester.pumpWidget(_harness(service: service));
+        await tester.pumpAndSettle();
+
+        await tester.ensureVisible(
+          find.widgetWithText(TextButton, 'Add label'),
+        );
+        await tester.tap(find.widgetWithText(TextButton, 'Add label'));
+        await tester.pumpAndSettle();
+
+        final dialog = find.byType(SimpleDialog);
+        expect(dialog, findsOneWidget);
+        expect(
+          find.descendant(of: dialog, matching: find.text('work')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: dialog, matching: find.text('urgent')),
+          findsOneWidget,
+        );
+
+        await tester.tap(find.text('urgent'));
+        await tester.pumpAndSettle();
+
+        // A chip for the selected label appears.
+        expect(find.widgetWithText(InputChip, 'urgent'), findsOneWidget);
+
+        await tester.enterText(find.byType(TextField).first, 'new item');
+        await tester.tap(find.byType(FilledButton));
+        await tester.pumpAndSettle();
+
+        expect(service.createItemCalls, hasLength(1));
+        expect(service.createItemCalls.single.labels, ['urgent']);
+      },
+    );
+
+    testWidgets('already-selected labels are excluded from the picker', (
+      tester,
+    ) async {
+      final service = _FakeItemService(
+        labels: [
+          Label(id: 1, name: 'work', colour: '#FF0000'),
+          Label(id: 2, name: 'urgent'),
+        ],
+      );
 
       await tester.pumpWidget(_harness(service: service));
       await tester.pumpAndSettle();
 
-      await tester.ensureVisible(
-        find.widgetWithText(TextButton, 'Add label'),
-      );
-      await tester.tap(find.widgetWithText(TextButton, 'Add label'));
-      await tester.pumpAndSettle();
-
-      final dialog = find.byType(SimpleDialog);
-      expect(dialog, findsOneWidget);
-      expect(find.descendant(of: dialog, matching: find.text('work')),
-          findsOneWidget);
-      expect(find.descendant(of: dialog, matching: find.text('urgent')),
-          findsOneWidget);
-
-      await tester.tap(find.text('urgent'));
-      await tester.pumpAndSettle();
-
-      // A chip for the selected label appears.
-      expect(find.widgetWithText(InputChip, 'urgent'), findsOneWidget);
-
-      await tester.enterText(find.byType(TextField).first, 'new item');
-      await tester.tap(find.byType(FilledButton));
-      await tester.pumpAndSettle();
-
-      expect(service.createItemCalls, hasLength(1));
-      expect(service.createItemCalls.single.labels, ['urgent']);
-    });
-
-    testWidgets('already-selected labels are excluded from the picker',
-        (tester) async {
-      final service = _FakeItemService(labels: [
-        Label(id: 1, name: 'work', colour: '#FF0000'),
-        Label(id: 2, name: 'urgent'),
-      ]);
-
-      await tester.pumpWidget(_harness(service: service));
-      await tester.pumpAndSettle();
-
-      await tester.ensureVisible(
-        find.widgetWithText(TextButton, 'Add label'),
-      );
+      await tester.ensureVisible(find.widgetWithText(TextButton, 'Add label'));
       await tester.tap(find.widgetWithText(TextButton, 'Add label'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('work'));
       await tester.pumpAndSettle();
 
       // Open the picker again: 'work' is excluded, only 'urgent' remains.
-      await tester.ensureVisible(
-        find.widgetWithText(TextButton, 'Add label'),
-      );
+      await tester.ensureVisible(find.widgetWithText(TextButton, 'Add label'));
       await tester.tap(find.widgetWithText(TextButton, 'Add label'));
       await tester.pumpAndSettle();
 
       final dialog = find.byType(SimpleDialog);
-      expect(find.descendant(of: dialog, matching: find.text('work')),
-          findsNothing);
-      expect(find.descendant(of: dialog, matching: find.text('urgent')),
-          findsOneWidget);
+      expect(
+        find.descendant(of: dialog, matching: find.text('work')),
+        findsNothing,
+      );
+      expect(
+        find.descendant(of: dialog, matching: find.text('urgent')),
+        findsOneWidget,
+      );
     });
 
-    testWidgets('deleting a chip removes the label from the submission',
-        (tester) async {
-      final service = _FakeItemService(labels: [
-        Label(id: 1, name: 'work', colour: '#FF0000'),
-        Label(id: 2, name: 'urgent'),
-      ]);
+    testWidgets('deleting a chip removes the label from the submission', (
+      tester,
+    ) async {
+      final service = _FakeItemService(
+        labels: [
+          Label(id: 1, name: 'work', colour: '#FF0000'),
+          Label(id: 2, name: 'urgent'),
+        ],
+      );
 
       await tester.pumpWidget(_harness(service: service));
       await tester.pumpAndSettle();
 
-      await tester.ensureVisible(
-        find.widgetWithText(TextButton, 'Add label'),
-      );
+      await tester.ensureVisible(find.widgetWithText(TextButton, 'Add label'));
       await tester.tap(find.widgetWithText(TextButton, 'Add label'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('work'));
       await tester.pumpAndSettle();
 
-      await tester.ensureVisible(
-        find.widgetWithText(TextButton, 'Add label'),
-      );
+      await tester.ensureVisible(find.widgetWithText(TextButton, 'Add label'));
       await tester.tap(find.widgetWithText(TextButton, 'Add label'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('urgent'));
@@ -441,17 +462,15 @@ void main() {
       expect(service.createItemCalls.single.labels, ['urgent']);
     });
 
-    testWidgets('a failed listLabels surfaces an error when Add label tapped',
-        (tester) async {
-      final service =
-          _FakeItemService(listLabelsError: ItemException('boom'));
+    testWidgets('a failed listLabels surfaces an error when Add label tapped', (
+      tester,
+    ) async {
+      final service = _FakeItemService(listLabelsError: ItemException('boom'));
 
       await tester.pumpWidget(_harness(service: service));
       await tester.pumpAndSettle();
 
-      await tester.ensureVisible(
-        find.widgetWithText(TextButton, 'Add label'),
-      );
+      await tester.ensureVisible(find.widgetWithText(TextButton, 'Add label'));
       await tester.tap(find.widgetWithText(TextButton, 'Add label'));
       await tester.pumpAndSettle();
 
@@ -461,26 +480,22 @@ void main() {
       expect(find.textContaining('Failed to add label'), findsOneWidget);
     });
 
-    testWidgets('no more labels shows the noMoreLabels message', (tester) async {
-      final service = _FakeItemService(labels: [
-        Label(id: 1, name: 'work'),
-      ]);
+    testWidgets('no more labels shows the noMoreLabels message', (
+      tester,
+    ) async {
+      final service = _FakeItemService(labels: [Label(id: 1, name: 'work')]);
 
       await tester.pumpWidget(_harness(service: service));
       await tester.pumpAndSettle();
 
       // Pick the only label, then reopen the picker.
-      await tester.ensureVisible(
-        find.widgetWithText(TextButton, 'Add label'),
-      );
+      await tester.ensureVisible(find.widgetWithText(TextButton, 'Add label'));
       await tester.tap(find.widgetWithText(TextButton, 'Add label'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('work'));
       await tester.pumpAndSettle();
 
-      await tester.ensureVisible(
-        find.widgetWithText(TextButton, 'Add label'),
-      );
+      await tester.ensureVisible(find.widgetWithText(TextButton, 'Add label'));
       await tester.tap(find.widgetWithText(TextButton, 'Add label'));
       await tester.pumpAndSettle();
 
@@ -490,8 +505,9 @@ void main() {
   });
 
   group('EditItemPage (create mode effort)', () {
-    testWidgets('shows the effort section with an Edit effort button',
-        (tester) async {
+    testWidgets('shows the effort section with an Edit effort button', (
+      tester,
+    ) async {
       final service = _FakeItemService();
 
       await tester.pumpWidget(_harness(service: service));
@@ -505,52 +521,61 @@ void main() {
     });
 
     testWidgets(
-        'tapping Edit effort opens a dialog of known efforts and selecting '
-        'one updates the section and submits the effort name', (tester) async {
-      final service = _FakeItemService(efforts: [
-        Effort(id: 1, name: 'high'),
-        Effort(id: 2, name: 'low'),
-      ]);
+      'tapping Edit effort opens a dialog of known efforts and selecting '
+      'one updates the section and submits the effort name',
+      (tester) async {
+        final service = _FakeItemService(
+          efforts: [
+            Effort(id: 1, name: 'high'),
+            Effort(id: 2, name: 'low'),
+          ],
+        );
 
-      await tester.pumpWidget(_harness(service: service));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(_harness(service: service));
+        await tester.pumpAndSettle();
 
-      await tester.ensureVisible(
-        find.widgetWithText(TextButton, 'Edit effort'),
-      );
-      await tester.tap(find.widgetWithText(TextButton, 'Edit effort'));
-      await tester.pumpAndSettle();
+        await tester.ensureVisible(
+          find.widgetWithText(TextButton, 'Edit effort'),
+        );
+        await tester.tap(find.widgetWithText(TextButton, 'Edit effort'));
+        await tester.pumpAndSettle();
 
-      final dialog = find.byType(SimpleDialog);
-      expect(dialog, findsOneWidget);
-      // The dialog lists "No effort" plus every known effort.
-      expect(find.descendant(of: dialog, matching: find.text('No effort')),
-          findsOneWidget);
-      expect(find.descendant(of: dialog, matching: find.text('high')),
-          findsOneWidget);
-      expect(find.descendant(of: dialog, matching: find.text('low')),
-          findsOneWidget);
+        final dialog = find.byType(SimpleDialog);
+        expect(dialog, findsOneWidget);
+        // The dialog lists "No effort" plus every known effort.
+        expect(
+          find.descendant(of: dialog, matching: find.text('No effort')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: dialog, matching: find.text('high')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: dialog, matching: find.text('low')),
+          findsOneWidget,
+        );
 
-      await tester.tap(find.text('low'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('low'));
+        await tester.pumpAndSettle();
 
-      // The section now shows the selected effort name (the muted "No
-      // effort" hint is gone).
-      expect(find.text('low'), findsOneWidget);
+        // The section now shows the selected effort name (the muted "No
+        // effort" hint is gone).
+        expect(find.text('low'), findsOneWidget);
 
-      await tester.enterText(find.byType(TextField).first, 'new item');
-      await tester.tap(find.byType(FilledButton));
-      await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField).first, 'new item');
+        await tester.tap(find.byType(FilledButton));
+        await tester.pumpAndSettle();
 
-      expect(service.createItemCalls, hasLength(1));
-      expect(service.createItemCalls.single.effort, 'low');
-    });
+        expect(service.createItemCalls, hasLength(1));
+        expect(service.createItemCalls.single.effort, 'low');
+      },
+    );
 
-    testWidgets('selecting No effort in the dialog submits an empty effort',
-        (tester) async {
-      final service = _FakeItemService(efforts: [
-        Effort(id: 1, name: 'high'),
-      ]);
+    testWidgets('selecting No effort in the dialog submits an empty effort', (
+      tester,
+    ) async {
+      final service = _FakeItemService(efforts: [Effort(id: 1, name: 'high')]);
 
       await tester.pumpWidget(_harness(service: service));
       await tester.pumpAndSettle();
@@ -588,24 +613,27 @@ void main() {
       expect(service.createItemCalls.single.effort, isEmpty);
     });
 
-    testWidgets('a failed listEfforts surfaces an error when Edit effort tapped',
-        (tester) async {
-      final service =
-          _FakeItemService(listEffortsError: ItemException('boom'));
+    testWidgets(
+      'a failed listEfforts surfaces an error when Edit effort tapped',
+      (tester) async {
+        final service = _FakeItemService(
+          listEffortsError: ItemException('boom'),
+        );
 
-      await tester.pumpWidget(_harness(service: service));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(_harness(service: service));
+        await tester.pumpAndSettle();
 
-      await tester.ensureVisible(
-        find.widgetWithText(TextButton, 'Edit effort'),
-      );
-      await tester.tap(find.widgetWithText(TextButton, 'Edit effort'));
-      await tester.pumpAndSettle();
+        await tester.ensureVisible(
+          find.widgetWithText(TextButton, 'Edit effort'),
+        );
+        await tester.tap(find.widgetWithText(TextButton, 'Edit effort'));
+        await tester.pumpAndSettle();
 
-      // The dialog is aborted and a SnackBar surfaces the error.
-      expect(find.byType(SimpleDialog), findsNothing);
-      expect(find.byType(SnackBar), findsOneWidget);
-      expect(find.textContaining('Failed to set effort'), findsOneWidget);
-    });
+        // The dialog is aborted and a SnackBar surfaces the error.
+        expect(find.byType(SimpleDialog), findsNothing);
+        expect(find.byType(SnackBar), findsOneWidget);
+        expect(find.textContaining('Failed to set effort'), findsOneWidget);
+      },
+    );
   });
 }

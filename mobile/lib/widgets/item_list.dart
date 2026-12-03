@@ -287,9 +287,7 @@ class ItemListState extends State<ItemList> {
                   tooltip: l10n.clearSearch,
                   onPressed: _clearSearch,
                 ),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(24),
-          ),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(24)),
           contentPadding: const EdgeInsets.symmetric(horizontal: 12),
           isDense: true,
         ),
@@ -357,16 +355,19 @@ class ItemListState extends State<ItemList> {
     final items = _query.isEmpty
         ? all
         : all
-            .where((i) =>
-                i.title.toLowerCase().contains(_query.toLowerCase()) ||
-                i.description.toLowerCase().contains(_query.toLowerCase()))
-            .toList();
+              .where(
+                (i) =>
+                    i.title.toLowerCase().contains(_query.toLowerCase()) ||
+                    i.description.toLowerCase().contains(_query.toLowerCase()),
+              )
+              .toList();
     final l10n = AppLocalizations.of(context)!;
     // Reordering is only meaningful for the triaged view and only when no
     // search or label filter is active: anchors sent to the server reference
     // items that must be adjacent in the full ordering, which a filtered list
     // cannot guarantee.
-    final canReorder = _view == ItemView.ITEM_VIEW_TRIAGED &&
+    final canReorder =
+        _view == ItemView.ITEM_VIEW_TRIAGED &&
         _query.isEmpty &&
         _selectedLabels.isEmpty;
     return Column(
@@ -462,13 +463,13 @@ class ItemListState extends State<ItemList> {
     final Widget? effortIndicator = effortName.isEmpty
         ? null
         : effortName.toLowerCase() == 'epic'
-            ? const Icon(Icons.all_inclusive)
-            : Text(
-                effortName,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-              );
+        ? const Icon(Icons.all_inclusive)
+        : Text(
+            effortName,
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          );
     final trailing = (effortIndicator != null || dueDateIcon != null)
         ? Row(
             mainAxisSize: MainAxisSize.min,
@@ -550,13 +551,17 @@ class ItemListState extends State<ItemList> {
     }
 
     try {
-      await _service!.moveItem(id: moved.id, beforeId: beforeId, afterId: afterId);
+      await _service!.moveItem(
+        id: moved.id,
+        beforeId: beforeId,
+        afterId: afterId,
+      );
     } on ItemException catch (e) {
       if (mounted) {
         final l10n = AppLocalizations.of(context)!;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.reorderFailed(e.message))),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l10n.reorderFailed(e.message))));
       }
       await _load();
     }

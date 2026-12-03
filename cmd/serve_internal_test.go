@@ -106,35 +106,35 @@ func TestBindEnvironmentVariablesToServeOptions(t *testing.T) {
 
 func TestBindEnvironmentVariablesAppliesTailscaleOptions(t *testing.T) {
 	tests := []struct {
-		name           string
-		args           []string
-		viperValues    map[string]any
-		expectedHost   string
-		expectedKey    string
-		expectedState  string
+		name          string
+		args          []string
+		viperValues   map[string]any
+		expectedHost  string
+		expectedKey   string
+		expectedState string
 	}{
 		{
-			name:         "defaults when nothing set",
-			args:         []string{},
-			viperValues:  map[string]any{},
-			expectedHost: "",
-			expectedKey:  "",
+			name:          "defaults when nothing set",
+			args:          []string{},
+			viperValues:   map[string]any{},
+			expectedHost:  "",
+			expectedKey:   "",
 			expectedState: "./tailscale-state",
 		},
 		{
-			name:         "flag takes precedence over viper",
-			args:         []string{"--hostname", "todo", "--ts-auth-key", "tskey-flag", "--ts-state-dir", "/flag-state"},
-			viperValues:  map[string]any{"hostname": "viper", "ts_auth_key": "tskey-viper", "ts_state_dir": "/viper-state"},
-			expectedHost: "todo",
-			expectedKey:  "tskey-flag",
+			name:          "flag takes precedence over viper",
+			args:          []string{"--hostname", "todo", "--ts-auth-key", "tskey-flag", "--ts-state-dir", "/flag-state"},
+			viperValues:   map[string]any{"hostname": "viper", "ts_auth_key": "tskey-viper", "ts_state_dir": "/viper-state"},
+			expectedHost:  "todo",
+			expectedKey:   "tskey-flag",
 			expectedState: "/flag-state",
 		},
 		{
-			name:         "viper fills in unchanged flags",
-			args:         []string{},
-			viperValues:  map[string]any{"hostname": "todo", "ts_auth_key": "tskey-viper", "ts_state_dir": "/viper-state"},
-			expectedHost: "todo",
-			expectedKey:  "tskey-viper",
+			name:          "viper fills in unchanged flags",
+			args:          []string{},
+			viperValues:   map[string]any{"hostname": "todo", "ts_auth_key": "tskey-viper", "ts_state_dir": "/viper-state"},
+			expectedHost:  "todo",
+			expectedKey:   "tskey-viper",
 			expectedState: "/viper-state",
 		},
 	}

@@ -27,18 +27,13 @@ void main() {
       // The SwitchListTile for the label-visibility setting is present and on.
       final switchFinder = find.byType(SwitchListTile);
       expect(switchFinder, findsOneWidget);
-      expect(
-        find.text('Show labels in item list'),
-        findsOneWidget,
-      );
-      expect(
-        tester.widget<SwitchListTile>(switchFinder).value,
-        isTrue,
-      );
+      expect(find.text('Show labels in item list'), findsOneWidget);
+      expect(tester.widget<SwitchListTile>(switchFinder).value, isTrue);
     });
 
-    testWidgets('toggling off persists and reflects the change',
-        (tester) async {
+    testWidgets('toggling off persists and reflects the change', (
+      tester,
+    ) async {
       await tester.pumpWidget(_harness());
       await tester.pumpAndSettle();
 
@@ -54,10 +49,7 @@ void main() {
 
       // The persisted value now reads back as false.
       final prefs = SharedPreferencesAsync();
-      expect(
-        await prefs.getBool(SettingsPage.showLabelsKey),
-        isFalse,
-      );
+      expect(await prefs.getBool(SettingsPage.showLabelsKey), isFalse);
     });
 
     test('loadShowLabels returns the default when unset', () async {

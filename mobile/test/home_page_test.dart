@@ -28,9 +28,15 @@ class _FakeItemService extends ItemService {
     viewsCalled.add(view ?? ItemView.ITEM_VIEW_UNSPECIFIED);
     switch (view) {
       case ItemView.ITEM_VIEW_UNTRIAGED:
-        return ListItemsResult(active: List<Item>.from(untriaged), completed: const []);
+        return ListItemsResult(
+          active: List<Item>.from(untriaged),
+          completed: const [],
+        );
       default:
-        return ListItemsResult(active: List<Item>.from(triaged), completed: const []);
+        return ListItemsResult(
+          active: List<Item>.from(triaged),
+          completed: const [],
+        );
     }
   }
 
@@ -92,8 +98,9 @@ void main() {
   setUp(setUpInMemoryPrefs);
 
   group('HomePage FAB', () {
-    testWidgets('renders a floating action button with the add icon',
-        (tester) async {
+    testWidgets('renders a floating action button with the add icon', (
+      tester,
+    ) async {
       final service = _FakeItemService(triaged: [Item(id: 1, title: 'alpha')]);
 
       await tester.pumpWidget(_harness(service: service));
@@ -103,8 +110,9 @@ void main() {
       expect(find.byIcon(Icons.add), findsOneWidget);
     });
 
-    testWidgets('tapping the FAB pushes EditItemPage in create mode',
-        (tester) async {
+    testWidgets('tapping the FAB pushes EditItemPage in create mode', (
+      tester,
+    ) async {
       final service = _FakeItemService(triaged: [Item(id: 1, title: 'alpha')]);
 
       await tester.pumpWidget(_harness(service: service));
@@ -119,57 +127,56 @@ void main() {
     });
 
     testWidgets(
-        'after a successful create, the list switches to the untriaged view',
-        (tester) async {
-      final service = _FakeItemService(
-        triaged: [Item(id: 1, title: 'old')],
-        untriaged: [Item(id: 2, title: 'just created')],
-      );
+      'after a successful create, the list switches to the untriaged view',
+      (tester) async {
+        final service = _FakeItemService(
+          triaged: [Item(id: 1, title: 'old')],
+          untriaged: [Item(id: 2, title: 'just created')],
+        );
 
-      await tester.pumpWidget(_harness(service: service));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(_harness(service: service));
+        await tester.pumpAndSettle();
 
-      // Initially the triaged view is shown.
-      expect(service.viewsCalled, [ItemView.ITEM_VIEW_TRIAGED]);
-      expect(find.text('old'), findsOneWidget);
+        // Initially the triaged view is shown.
+        expect(service.viewsCalled, [ItemView.ITEM_VIEW_TRIAGED]);
+        expect(find.text('old'), findsOneWidget);
 
-      // Open the create page and submit.
-      await tester.tap(find.byType(FloatingActionButton));
-      await tester.pumpAndSettle();
+        // Open the create page and submit.
+        await tester.tap(find.byType(FloatingActionButton));
+        await tester.pumpAndSettle();
 
-      await tester.enterText(find.byType(TextField).first, 'just created');
-      await tester.pump();
-      await tester.tap(find.byType(FilledButton));
-      await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField).first, 'just created');
+        await tester.pump();
+        await tester.tap(find.byType(FilledButton));
+        await tester.pumpAndSettle();
 
-      // createItem was called once with the entered title.
-      expect(service.createItemCalls, hasLength(1));
-      expect(service.createItemCalls.single.title, 'just created');
+        // createItem was called once with the entered title.
+        expect(service.createItemCalls, hasLength(1));
+        expect(service.createItemCalls.single.title, 'just created');
 
-      // The list reloaded against the untriaged view, which now shows the
-      // freshly created item.
-      expect(
-        service.viewsCalled,
-        [ItemView.ITEM_VIEW_TRIAGED, ItemView.ITEM_VIEW_UNTRIAGED],
-      );
-      expect(find.text('just created'), findsOneWidget);
-      expect(find.text('old'), findsNothing);
-      // The collapsed chip reflects the untriaged view.
-      final actionChip = tester.widget<ActionChip>(find.byType(ActionChip));
-      final label = actionChip.label as Text;
-      expect(label.data, 'Untriaged');
-    });
+        // The list reloaded against the untriaged view, which now shows the
+        // freshly created item.
+        expect(service.viewsCalled, [
+          ItemView.ITEM_VIEW_TRIAGED,
+          ItemView.ITEM_VIEW_UNTRIAGED,
+        ]);
+        expect(find.text('just created'), findsOneWidget);
+        expect(find.text('old'), findsNothing);
+        // The collapsed chip reflects the untriaged view.
+        final actionChip = tester.widget<ActionChip>(find.byType(ActionChip));
+        final label = actionChip.label as Text;
+        expect(label.data, 'Untriaged');
+      },
+    );
   });
 
   group('HomePage intents', () {
-    testWidgets('a create-item launch intent opens a pre-filled EditItemPage',
-        (tester) async {
+    testWidgets('a create-item launch intent opens a pre-filled EditItemPage', (
+      tester,
+    ) async {
       final service = _FakeItemService();
       final intents = _FakeIntentService(
-        initial: const CreateItemIntent(
-          title: 'Buy milk',
-          description: '2L',
-        ),
+        initial: const CreateItemIntent(title: 'Buy milk', description: '2L'),
       );
 
       await tester.pumpWidget(
@@ -196,10 +203,10 @@ void main() {
       intents.deliver(const OpenViewIntent(ItemView.ITEM_VIEW_UNTRIAGED));
       await tester.pumpAndSettle();
 
-      expect(
-        service.viewsCalled,
-        [ItemView.ITEM_VIEW_TRIAGED, ItemView.ITEM_VIEW_UNTRIAGED],
-      );
+      expect(service.viewsCalled, [
+        ItemView.ITEM_VIEW_TRIAGED,
+        ItemView.ITEM_VIEW_UNTRIAGED,
+      ]);
       expect(find.text('inbox item'), findsOneWidget);
     });
   });
@@ -217,8 +224,10 @@ void main() {
         matching: find.byIcon(Icons.refresh),
       );
       expect(refreshIcon, findsOneWidget);
-      expect(find.ancestor(of: refreshIcon, matching: find.byType(IconButton)),
-          findsOneWidget);
+      expect(
+        find.ancestor(of: refreshIcon, matching: find.byType(IconButton)),
+        findsOneWidget,
+      );
     });
 
     testWidgets('tapping the refresh button reloads the list', (tester) async {
@@ -234,10 +243,10 @@ void main() {
       await tester.pumpAndSettle();
 
       // retryLoading re-fetched the default triaged view.
-      expect(
-        service.viewsCalled,
-        [ItemView.ITEM_VIEW_TRIAGED, ItemView.ITEM_VIEW_TRIAGED],
-      );
+      expect(service.viewsCalled, [
+        ItemView.ITEM_VIEW_TRIAGED,
+        ItemView.ITEM_VIEW_TRIAGED,
+      ]);
     });
   });
 }

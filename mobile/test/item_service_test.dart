@@ -89,19 +89,31 @@ void main() {
     });
 
     test('throws when hash prefix is missing', () {
-      expect(() => ItemService.normaliseColour('FF0000'), throwsA(isA<ItemException>()));
+      expect(
+        () => ItemService.normaliseColour('FF0000'),
+        throwsA(isA<ItemException>()),
+      );
     });
 
     test('throws when too short', () {
-      expect(() => ItemService.normaliseColour('#FF0'), throwsA(isA<ItemException>()));
+      expect(
+        () => ItemService.normaliseColour('#FF0'),
+        throwsA(isA<ItemException>()),
+      );
     });
 
     test('throws when too long', () {
-      expect(() => ItemService.normaliseColour('#FF00000'), throwsA(isA<ItemException>()));
+      expect(
+        () => ItemService.normaliseColour('#FF00000'),
+        throwsA(isA<ItemException>()),
+      );
     });
 
     test('throws on non-hex characters', () {
-      expect(() => ItemService.normaliseColour('#GGGGGG'), throwsA(isA<ItemException>()));
+      expect(
+        () => ItemService.normaliseColour('#GGGGGG'),
+        throwsA(isA<ItemException>()),
+      );
     });
   });
 }

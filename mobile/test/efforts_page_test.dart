@@ -47,7 +47,8 @@ class _FakeItemService extends ItemService {
     _createCalls.add(name);
     if (createEffortResult != null) {
       final created = await createEffortResult!(name);
-      _efforts = [..._efforts, created]..sort((a, b) => a.name.compareTo(b.name));
+      _efforts = [..._efforts, created]
+        ..sort((a, b) => a.name.compareTo(b.name));
       return created;
     }
     final created = Effort(id: _efforts.length + 1, name: name);
@@ -92,10 +93,7 @@ Widget _harness({required _FakeItemService service}) {
 void main() {
   group('EffortsPage', () {
     testWidgets('shows loading indicator then populated list', (tester) async {
-      final efforts = [
-        Effort(id: 1, name: 'high'),
-        Effort(id: 2, name: 'low'),
-      ];
+      final efforts = [Effort(id: 1, name: 'high'), Effort(id: 2, name: 'low')];
       final service = _FakeItemService(efforts: efforts);
 
       await tester.pumpWidget(_harness(service: service));
@@ -114,8 +112,9 @@ void main() {
       expect(find.text('No efforts'), findsOneWidget);
     });
 
-    testWidgets('shows error and retry button when listing fails',
-        (tester) async {
+    testWidgets('shows error and retry button when listing fails', (
+      tester,
+    ) async {
       final service = _FakeItemService(listEffortsError: ItemException('boom'));
       await tester.pumpWidget(_harness(service: service));
       await tester.pumpAndSettle();
@@ -130,55 +129,10 @@ void main() {
       expect(find.text('No efforts'), findsOneWidget);
     });
 
-    testWidgets('create dialog creates an effort and refreshes the list',
-        (tester) async {
+    testWidgets('create dialog creates an effort and refreshes the list', (
+      tester,
+    ) async {
       final service = _FakeItemService(efforts: const []);
-      await tester.pumpWidget(_harness(service: service));
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.byType(FloatingActionButton));
-      await tester.pumpAndSettle();
-
-      await tester.enterText(
-        find.widgetWithText(TextField, 'Name'),
-        'high',
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Add effort'));
-      await tester.pumpAndSettle();
-
-      expect(service.createCalls, hasLength(1));
-      expect(service.createCalls.single, equals('high'));
-      expect(find.text('high'), findsOneWidget);
-      expect(find.text('Effort created'), findsOneWidget);
-    });
-
-    testWidgets('create dialog rejects empty name without calling the service',
-        (tester) async {
-      final service = _FakeItemService(efforts: const []);
-      await tester.pumpWidget(_harness(service: service));
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.byType(FloatingActionButton));
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.widgetWithText(FilledButton, 'Add effort'));
-      await tester.pumpAndSettle();
-
-      expect(service.createCallCount, equals(0));
-      final nameField = tester.widget<TextField>(
-        find.widgetWithText(TextField, 'Name'),
-      );
-      expect(nameField.decoration!.errorText, equals('Enter a name'));
-      expect(find.byType(AlertDialog), findsOneWidget);
-    });
-
-    testWidgets('create surfaces a server error via SnackBar and keeps the list',
-        (tester) async {
-      final service = _FakeItemService(
-        efforts: const [],
-        createEffortResult: (_) async => throw ItemException('name already taken'),
-      );
       await tester.pumpWidget(_harness(service: service));
       await tester.pumpAndSettle();
 
@@ -190,11 +144,59 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, 'Add effort'));
       await tester.pumpAndSettle();
 
-      expect(service.createCallCount, equals(1));
-      expect(find.textContaining('name already taken'), findsOneWidget);
-      // The dialog stays open so the user can retry.
-      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(service.createCalls, hasLength(1));
+      expect(service.createCalls.single, equals('high'));
+      expect(find.text('high'), findsOneWidget);
+      expect(find.text('Effort created'), findsOneWidget);
     });
+
+    testWidgets(
+      'create dialog rejects empty name without calling the service',
+      (tester) async {
+        final service = _FakeItemService(efforts: const []);
+        await tester.pumpWidget(_harness(service: service));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byType(FloatingActionButton));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.widgetWithText(FilledButton, 'Add effort'));
+        await tester.pumpAndSettle();
+
+        expect(service.createCallCount, equals(0));
+        final nameField = tester.widget<TextField>(
+          find.widgetWithText(TextField, 'Name'),
+        );
+        expect(nameField.decoration!.errorText, equals('Enter a name'));
+        expect(find.byType(AlertDialog), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'create surfaces a server error via SnackBar and keeps the list',
+      (tester) async {
+        final service = _FakeItemService(
+          efforts: const [],
+          createEffortResult: (_) async =>
+              throw ItemException('name already taken'),
+        );
+        await tester.pumpWidget(_harness(service: service));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byType(FloatingActionButton));
+        await tester.pumpAndSettle();
+
+        await tester.enterText(find.widgetWithText(TextField, 'Name'), 'high');
+        await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(FilledButton, 'Add effort'));
+        await tester.pumpAndSettle();
+
+        expect(service.createCallCount, equals(1));
+        expect(find.textContaining('name already taken'), findsOneWidget);
+        // The dialog stays open so the user can retry.
+        expect(find.byType(AlertDialog), findsOneWidget);
+      },
+    );
 
     testWidgets('edit dialog pre-populates name and renames', (tester) async {
       final efforts = [Effort(id: 5, name: 'high')];
@@ -208,8 +210,11 @@ void main() {
       // Pre-populated value.
       expect(
         tester.widget<TextField>(find.widgetWithText(TextField, 'Name')),
-        isA<TextField>()
-            .having((t) => t.controller!.text, 'value', equals('high')),
+        isA<TextField>().having(
+          (t) => t.controller!.text,
+          'value',
+          equals('high'),
+        ),
       );
 
       await tester.enterText(find.widgetWithText(TextField, 'Name'), 'medium');
@@ -225,8 +230,9 @@ void main() {
       expect(find.text('Effort updated'), findsOneWidget);
     });
 
-    testWidgets('delete confirmation deletes the effort on confirm',
-        (tester) async {
+    testWidgets('delete confirmation deletes the effort on confirm', (
+      tester,
+    ) async {
       final efforts = [Effort(id: 3, name: 'high')];
       final service = _FakeItemService(efforts: efforts);
       await tester.pumpWidget(_harness(service: service));
@@ -264,7 +270,8 @@ void main() {
       final efforts = [Effort(id: 3, name: 'high')];
       final service = _FakeItemService(
         efforts: efforts,
-        deleteEffortResult: (_) async => throw ItemException('effort is in use'),
+        deleteEffortResult: (_) async =>
+            throw ItemException('effort is in use'),
       );
       await tester.pumpWidget(_harness(service: service));
       await tester.pumpAndSettle();

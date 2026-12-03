@@ -8,7 +8,7 @@ import (
 )
 
 type setItemEffortOptions struct {
-	Effort     string
+	Effort      string
 	ClearEffort bool
 }
 

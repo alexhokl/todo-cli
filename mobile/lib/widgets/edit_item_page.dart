@@ -84,8 +84,9 @@ class _EditItemPageState extends State<EditItemPage> {
   void initState() {
     super.initState();
     _titleController = TextEditingController(text: widget.initialTitle);
-    _descriptionController =
-        TextEditingController(text: widget.initialDescription);
+    _descriptionController = TextEditingController(
+      text: widget.initialDescription,
+    );
     _service = widget.service;
     _ownsService = widget.service == null;
     if (widget.itemId == null) {
@@ -213,8 +214,9 @@ class _EditItemPageState extends State<EditItemPage> {
       return;
     }
     final description = _descriptionController.text;
-    final labelNames =
-        _selectedLabels.map((l) => l.name).toList(growable: false);
+    final labelNames = _selectedLabels
+        .map((l) => l.name)
+        .toList(growable: false);
 
     setState(() {
       _saving = true;
@@ -251,9 +253,7 @@ class _EditItemPageState extends State<EditItemPage> {
     final text = widget.itemId == null
         ? l10n.failedToCreateItem(message)
         : l10n.failedToUpdateItem(message);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(text)),
-    );
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   }
 
   /// Opens the shared add-label picker and appends the selection (if any) to
@@ -263,8 +263,7 @@ class _EditItemPageState extends State<EditItemPage> {
     final result = await showLabelPickerDialog(
       context,
       ensureCatalogue: _ensureLabelCatalogue,
-      excludedNames:
-          _selectedLabels.map((l) => l.name).toSet(),
+      excludedNames: _selectedLabels.map((l) => l.name).toSet(),
     );
     if (result.aborted) {
       if (!mounted) return;
@@ -283,8 +282,8 @@ class _EditItemPageState extends State<EditItemPage> {
       child: Text(
         text,
         style: Theme.of(context).textTheme.titleSmall?.copyWith(
-              color: Theme.of(context).colorScheme.primary,
-            ),
+          color: Theme.of(context).colorScheme.primary,
+        ),
       ),
     );
   }
@@ -371,9 +370,8 @@ class _EditItemPageState extends State<EditItemPage> {
                         labelChip(
                           context,
                           label,
-                          onDeleted: () => setState(
-                            () => _selectedLabels.remove(label),
-                          ),
+                          onDeleted: () =>
+                              setState(() => _selectedLabels.remove(label)),
                         ),
                     ],
                   ),

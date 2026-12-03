@@ -62,10 +62,7 @@ class _EffortsPageState extends State<EffortsPage> {
     final l10n = AppLocalizations.of(context)!;
     final created = await showDialog<bool>(
       context: context,
-      builder: (_) => _EffortDialog(
-        title: l10n.addEffort,
-        service: _service!,
-      ),
+      builder: (_) => _EffortDialog(title: l10n.addEffort, service: _service!),
     );
     if (created == true && mounted) {
       await _load();
@@ -272,10 +269,7 @@ class _EffortDialogState extends State<_EffortDialog> {
       if (_isCreate) {
         await widget.service.createEffort(name);
       } else {
-        await widget.service.renameEffort(
-          widget.effortId!,
-          name: name,
-        );
+        await widget.service.renameEffort(widget.effortId!, name: name);
       }
       if (!mounted) return;
       Navigator.of(context).pop(true);

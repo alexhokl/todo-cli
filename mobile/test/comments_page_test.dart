@@ -9,10 +9,8 @@ import 'package:todo/widgets/comments_page.dart';
 /// by [CommentsPage] and lets each test script the responses. Mirrors the
 /// approach used by labels_page_test.dart.
 class _FakeItemService extends ItemService {
-  _FakeItemService({
-    List<Comment> comments = const [],
-    this.listCommentsError,
-  }) : _comments = comments;
+  _FakeItemService({List<Comment> comments = const [], this.listCommentsError})
+    : _comments = comments;
 
   List<Comment> _comments;
   Object? listCommentsError;
@@ -80,11 +78,7 @@ Widget _harness({required _FakeItemService service, int itemId = 7}) {
   return MaterialApp(
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
-    home: CommentsPage(
-      itemId: itemId,
-      itemTitle: 'task',
-      service: service,
-    ),
+    home: CommentsPage(itemId: itemId, itemTitle: 'task', service: service),
   );
 }
 
@@ -113,10 +107,12 @@ void main() {
       expect(find.text('No comments'), findsOneWidget);
     });
 
-    testWidgets('shows error and retry button when listing fails',
-        (tester) async {
-      final service =
-          _FakeItemService(listCommentsError: ItemException('boom'));
+    testWidgets('shows error and retry button when listing fails', (
+      tester,
+    ) async {
+      final service = _FakeItemService(
+        listCommentsError: ItemException('boom'),
+      );
       await tester.pumpWidget(_harness(service: service));
       await tester.pumpAndSettle();
 
@@ -129,8 +125,9 @@ void main() {
       expect(find.text('No comments'), findsOneWidget);
     });
 
-    testWidgets('create dialog creates a comment and refreshes the list',
-        (tester) async {
+    testWidgets('create dialog creates a comment and refreshes the list', (
+      tester,
+    ) async {
       final service = _FakeItemService(comments: const []);
       await tester.pumpWidget(_harness(service: service, itemId: 7));
       await tester.pumpAndSettle();
@@ -153,25 +150,27 @@ void main() {
       expect(find.text('Comment added'), findsOneWidget);
     });
 
-    testWidgets('create dialog rejects empty body without calling the service',
-        (tester) async {
-      final service = _FakeItemService(comments: const []);
-      await tester.pumpWidget(_harness(service: service));
-      await tester.pumpAndSettle();
+    testWidgets(
+      'create dialog rejects empty body without calling the service',
+      (tester) async {
+        final service = _FakeItemService(comments: const []);
+        await tester.pumpWidget(_harness(service: service));
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.byType(FloatingActionButton));
-      await tester.pumpAndSettle();
+        await tester.tap(find.byType(FloatingActionButton));
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.widgetWithText(FilledButton, 'Add comment'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(FilledButton, 'Add comment'));
+        await tester.pumpAndSettle();
 
-      expect(service.createCalls, isEmpty);
-      final bodyField = tester.widget<TextField>(
-        find.widgetWithText(TextField, 'Body'),
-      );
-      expect(bodyField.decoration!.errorText, equals('Enter a comment'));
-      expect(find.byType(AlertDialog), findsOneWidget);
-    });
+        expect(service.createCalls, isEmpty);
+        final bodyField = tester.widget<TextField>(
+          find.widgetWithText(TextField, 'Body'),
+        );
+        expect(bodyField.decoration!.errorText, equals('Enter a comment'));
+        expect(find.byType(AlertDialog), findsOneWidget);
+      },
+    );
 
     testWidgets('edit dialog pre-populates body and updates', (tester) async {
       final comments = [Comment(id: 5, body: 'old remark', author: 'testuser')];
@@ -184,8 +183,11 @@ void main() {
 
       expect(
         tester.widget<TextField>(find.widgetWithText(TextField, 'Body')),
-        isA<TextField>()
-            .having((t) => t.controller!.text, 'value', equals('old remark')),
+        isA<TextField>().having(
+          (t) => t.controller!.text,
+          'value',
+          equals('old remark'),
+        ),
       );
 
       await tester.enterText(find.widgetWithText(TextField, 'Body'), 'new');
@@ -200,8 +202,9 @@ void main() {
       expect(find.text('Comment updated'), findsOneWidget);
     });
 
-    testWidgets('delete confirmation deletes the comment on confirm',
-        (tester) async {
+    testWidgets('delete confirmation deletes the comment on confirm', (
+      tester,
+    ) async {
       final comments = [Comment(id: 3, body: 'remark', author: 'testuser')];
       final service = _FakeItemService(comments: comments);
       await tester.pumpWidget(_harness(service: service));

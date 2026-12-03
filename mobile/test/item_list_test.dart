@@ -52,9 +52,15 @@ class _FakeItemService extends ItemService {
     labelsCalled.add(labels ?? const []);
     switch (view) {
       case ItemView.ITEM_VIEW_DONE:
-        return ListItemsResult(active: List<Item>.from(completed), completed: const []);
+        return ListItemsResult(
+          active: List<Item>.from(completed),
+          completed: const [],
+        );
       default:
-        return ListItemsResult(active: List<Item>.from(triaged), completed: const []);
+        return ListItemsResult(
+          active: List<Item>.from(triaged),
+          completed: const [],
+        );
     }
   }
 
@@ -101,7 +107,9 @@ Widget _harness({required _FakeItemService service, bool? showLabels}) {
   return MaterialApp(
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
-    home: Scaffold(body: ItemList(service: service, showLabels: showLabels)),
+    home: Scaffold(
+      body: ItemList(service: service, showLabels: showLabels),
+    ),
   );
 }
 
@@ -113,49 +121,60 @@ void main() {
   setUp(setUpInMemoryPrefs);
 
   group('ItemList chip bar', () {
-    testWidgets('shows the collapsed triaged chip by default and lists triaged items', (tester) async {
+    testWidgets(
+      'shows the collapsed triaged chip by default and lists triaged items',
+      (tester) async {
+        final service = _FakeItemService(
+          triaged: [Item(id: 1, title: 'ship it')],
+          completed: [Item(id: 2, title: 'old release', done: true)],
+        );
+
+        await tester.pumpWidget(_harness(service: service));
+        await tester.pumpAndSettle();
+
+        // The collapsed chip shows the default view's label.
+        expect(find.text('Triaged'), findsOneWidget);
+        // The triaged item is rendered; the completed one is not (only one bucket is fetched).
+        expect(find.text('ship it'), findsOneWidget);
+        expect(find.text('old release'), findsNothing);
+        // The listItems call was made with the default triaged view.
+        expect(service.viewsCalled, [ItemView.ITEM_VIEW_TRIAGED]);
+        // Only the collapsed ActionChip is present; no FilterChips yet.
+        expect(find.byType(ActionChip), findsOneWidget);
+        expect(find.byType(FilterChip), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'expands into four FilterChips when the collapsed chip is tapped',
+      (tester) async {
+        final service = _FakeItemService(
+          triaged: [Item(id: 1, title: 'ship it')],
+        );
+
+        await tester.pumpWidget(_harness(service: service));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byType(ActionChip));
+        await tester.pumpAndSettle();
+
+        // All four bucket chips are now visible.
+        expect(find.byType(FilterChip), findsNWidgets(4));
+        expect(find.text('Triaged'), findsOneWidget);
+        expect(find.text('Untriaged'), findsOneWidget);
+        expect(find.text('Time-sensitive'), findsOneWidget);
+        expect(find.text('Completed'), findsOneWidget);
+        // The collapsed ActionChip is gone.
+        expect(find.byType(ActionChip), findsNothing);
+      },
+    );
+
+    testWidgets('renders Untriaged before Triaged in the expanded chip bar', (
+      tester,
+    ) async {
       final service = _FakeItemService(
         triaged: [Item(id: 1, title: 'ship it')],
-        completed: [Item(id: 2, title: 'old release', done: true)],
       );
-
-      await tester.pumpWidget(_harness(service: service));
-      await tester.pumpAndSettle();
-
-      // The collapsed chip shows the default view's label.
-      expect(find.text('Triaged'), findsOneWidget);
-      // The triaged item is rendered; the completed one is not (only one bucket is fetched).
-      expect(find.text('ship it'), findsOneWidget);
-      expect(find.text('old release'), findsNothing);
-      // The listItems call was made with the default triaged view.
-      expect(service.viewsCalled, [ItemView.ITEM_VIEW_TRIAGED]);
-      // Only the collapsed ActionChip is present; no FilterChips yet.
-      expect(find.byType(ActionChip), findsOneWidget);
-      expect(find.byType(FilterChip), findsNothing);
-    });
-
-    testWidgets('expands into four FilterChips when the collapsed chip is tapped', (tester) async {
-      final service = _FakeItemService(triaged: [Item(id: 1, title: 'ship it')]);
-
-      await tester.pumpWidget(_harness(service: service));
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.byType(ActionChip));
-      await tester.pumpAndSettle();
-
-      // All four bucket chips are now visible.
-      expect(find.byType(FilterChip), findsNWidgets(4));
-      expect(find.text('Triaged'), findsOneWidget);
-      expect(find.text('Untriaged'), findsOneWidget);
-      expect(find.text('Time-sensitive'), findsOneWidget);
-      expect(find.text('Completed'), findsOneWidget);
-      // The collapsed ActionChip is gone.
-      expect(find.byType(ActionChip), findsNothing);
-    });
-
-    testWidgets('renders Untriaged before Triaged in the expanded chip bar',
-        (tester) async {
-      final service = _FakeItemService(triaged: [Item(id: 1, title: 'ship it')]);
 
       await tester.pumpWidget(_harness(service: service));
       await tester.pumpAndSettle();
@@ -165,47 +184,57 @@ void main() {
 
       // The FilterChips render in the order of the views list, so the
       // Untriaged chip appears before the Triaged chip.
-      final chips = tester.widgetList<FilterChip>(find.byType(FilterChip)).toList();
+      final chips = tester
+          .widgetList<FilterChip>(find.byType(FilterChip))
+          .toList();
       expect(chips.length, 4);
       final labels = chips.map((c) => (c.label as Text).data).toList();
       expect(labels.indexOf('Untriaged'), lessThan(labels.indexOf('Triaged')));
     });
 
-    testWidgets('selecting the Completed chip switches the view and collapses the bar', (tester) async {
-      final service = _FakeItemService(
-        triaged: [Item(id: 1, title: 'ship it')],
-        completed: [Item(id: 2, title: 'old release', done: true)],
-      );
+    testWidgets(
+      'selecting the Completed chip switches the view and collapses the bar',
+      (tester) async {
+        final service = _FakeItemService(
+          triaged: [Item(id: 1, title: 'ship it')],
+          completed: [Item(id: 2, title: 'old release', done: true)],
+        );
 
-      await tester.pumpWidget(_harness(service: service));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(_harness(service: service));
+        await tester.pumpAndSettle();
 
-      // Expand the chip bar.
-      await tester.tap(find.byType(ActionChip));
-      await tester.pumpAndSettle();
+        // Expand the chip bar.
+        await tester.tap(find.byType(ActionChip));
+        await tester.pumpAndSettle();
 
-      // Tap the Completed FilterChip. There are two widgets with the text
-      // "Completed" (the chip label and the listItems default), so find the
-      // FilterChip specifically.
-      await tester.tap(find.widgetWithText(FilterChip, 'Completed'));
-      await tester.pumpAndSettle();
+        // Tap the Completed FilterChip. There are two widgets with the text
+        // "Completed" (the chip label and the listItems default), so find the
+        // FilterChip specifically.
+        await tester.tap(find.widgetWithText(FilterChip, 'Completed'));
+        await tester.pumpAndSettle();
 
-      // The view switched to DONE and the completed item now renders.
-      expect(service.viewsCalled, [ItemView.ITEM_VIEW_TRIAGED, ItemView.ITEM_VIEW_DONE]);
-      expect(find.text('old release'), findsOneWidget);
-      expect(find.text('ship it'), findsNothing);
+        // The view switched to DONE and the completed item now renders.
+        expect(service.viewsCalled, [
+          ItemView.ITEM_VIEW_TRIAGED,
+          ItemView.ITEM_VIEW_DONE,
+        ]);
+        expect(find.text('old release'), findsOneWidget);
+        expect(find.text('ship it'), findsNothing);
 
-      // The bar collapsed back to a single ActionChip showing the new view.
-      expect(find.byType(ActionChip), findsOneWidget);
-      expect(find.byType(FilterChip), findsNothing);
-      // The collapsed chip now reflects the selected view. The ActionChip's
-      // label text is "Completed".
-      final actionChip = tester.widget<ActionChip>(find.byType(ActionChip));
-      final label = actionChip.label as Text;
-      expect(label.data, 'Completed');
-    });
+        // The bar collapsed back to a single ActionChip showing the new view.
+        expect(find.byType(ActionChip), findsOneWidget);
+        expect(find.byType(FilterChip), findsNothing);
+        // The collapsed chip now reflects the selected view. The ActionChip's
+        // label text is "Completed".
+        final actionChip = tester.widget<ActionChip>(find.byType(ActionChip));
+        final label = actionChip.label as Text;
+        expect(label.data, 'Completed');
+      },
+    );
 
-    testWidgets('shows the empty state when the selected bucket has no items', (tester) async {
+    testWidgets('shows the empty state when the selected bucket has no items', (
+      tester,
+    ) async {
       final service = _FakeItemService(triaged: const []);
 
       await tester.pumpWidget(_harness(service: service));
@@ -237,8 +266,9 @@ void main() {
   });
 
   group('ItemList status icons', () {
-    testWidgets('renders the triaged status icon for an item with priority',
-        (tester) async {
+    testWidgets('renders the triaged status icon for an item with priority', (
+      tester,
+    ) async {
       final service = _FakeItemService(
         triaged: [Item(id: 1, title: 'triaged', priority: 1.0)],
       );
@@ -250,21 +280,24 @@ void main() {
       expect(find.text('triaged'), findsOneWidget);
     });
 
-    testWidgets('renders the untriaged status icon for an item without priority',
-        (tester) async {
-      final service = _FakeItemService(
-        triaged: [Item(id: 2, title: 'untriaged')],
-      );
+    testWidgets(
+      'renders the untriaged status icon for an item without priority',
+      (tester) async {
+        final service = _FakeItemService(
+          triaged: [Item(id: 2, title: 'untriaged')],
+        );
 
-      await tester.pumpWidget(_harness(service: service));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(_harness(service: service));
+        await tester.pumpAndSettle();
 
-      expect(find.byIcon(Icons.radio_button_unchecked), findsOneWidget);
-      expect(find.text('untriaged'), findsOneWidget);
-    });
+        expect(find.byIcon(Icons.radio_button_unchecked), findsOneWidget);
+        expect(find.text('untriaged'), findsOneWidget);
+      },
+    );
 
-    testWidgets('renders the done status icon for a completed item',
-        (tester) async {
+    testWidgets('renders the done status icon for a completed item', (
+      tester,
+    ) async {
       final service = _FakeItemService(
         completed: [Item(id: 3, title: 'done', done: true)],
       );
@@ -282,21 +315,24 @@ void main() {
       expect(find.text('done'), findsOneWidget);
     });
 
-    testWidgets('renders a timer icon on the trailing side for an item with a due date',
-        (tester) async {
-      final item = Item(id: 1, title: 'with due')
-        ..dueDate = Timestamp(seconds: Int64(100));
-      final service = _FakeItemService(triaged: [item]);
+    testWidgets(
+      'renders a timer icon on the trailing side for an item with a due date',
+      (tester) async {
+        final item = Item(id: 1, title: 'with due')
+          ..dueDate = Timestamp(seconds: Int64(100));
+        final service = _FakeItemService(triaged: [item]);
 
-      await tester.pumpWidget(_harness(service: service));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(_harness(service: service));
+        await tester.pumpAndSettle();
 
-      expect(find.byIcon(Icons.timer), findsOneWidget);
-      expect(find.text('with due'), findsOneWidget);
-    });
+        expect(find.byIcon(Icons.timer), findsOneWidget);
+        expect(find.text('with due'), findsOneWidget);
+      },
+    );
 
-    testWidgets('does not render a timer icon for an item without a due date',
-        (tester) async {
+    testWidgets('does not render a timer icon for an item without a due date', (
+      tester,
+    ) async {
       final service = _FakeItemService(triaged: [Item(id: 1, title: 'no due')]);
 
       await tester.pumpWidget(_harness(service: service));
@@ -306,51 +342,57 @@ void main() {
       expect(find.text('no due'), findsOneWidget);
     });
 
-    testWidgets('renders the timer icon in red when the due date is in the past',
-        (tester) async {
-      final past = DateTime.now().subtract(const Duration(hours: 1));
-      final item = Item(id: 1, title: 'overdue')
-        ..dueDate = Timestamp.fromDateTime(past);
-      final service = _FakeItemService(triaged: [item]);
+    testWidgets(
+      'renders the timer icon in red when the due date is in the past',
+      (tester) async {
+        final past = DateTime.now().subtract(const Duration(hours: 1));
+        final item = Item(id: 1, title: 'overdue')
+          ..dueDate = Timestamp.fromDateTime(past);
+        final service = _FakeItemService(triaged: [item]);
 
-      await tester.pumpWidget(_harness(service: service));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(_harness(service: service));
+        await tester.pumpAndSettle();
 
-      final icon = tester.widget<Icon>(find.byIcon(Icons.timer));
-      expect(icon.color, Colors.red);
-    });
+        final icon = tester.widget<Icon>(find.byIcon(Icons.timer));
+        expect(icon.color, Colors.red);
+      },
+    );
 
     testWidgets(
-        'renders the timer icon in the default colour when the due date is in the future',
-        (tester) async {
-      final future = DateTime.now().add(const Duration(hours: 1));
-      final item = Item(id: 1, title: 'upcoming')
-        ..dueDate = Timestamp.fromDateTime(future);
-      final service = _FakeItemService(triaged: [item]);
+      'renders the timer icon in the default colour when the due date is in the future',
+      (tester) async {
+        final future = DateTime.now().add(const Duration(hours: 1));
+        final item = Item(id: 1, title: 'upcoming')
+          ..dueDate = Timestamp.fromDateTime(future);
+        final service = _FakeItemService(triaged: [item]);
 
-      await tester.pumpWidget(_harness(service: service));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(_harness(service: service));
+        await tester.pumpAndSettle();
 
-      final icon = tester.widget<Icon>(find.byIcon(Icons.timer));
-      expect(icon.color, isNull);
-    });
+        final icon = tester.widget<Icon>(find.byIcon(Icons.timer));
+        expect(icon.color, isNull);
+      },
+    );
   });
 
   group('ItemList effort indicator', () {
-    testWidgets('renders the epic icon instead of the name for an epic effort',
-        (tester) async {
-      final item = Item(id: 1, title: 'big')..effort = Effort(name: 'epic');
-      final service = _FakeItemService(triaged: [item]);
+    testWidgets(
+      'renders the epic icon instead of the name for an epic effort',
+      (tester) async {
+        final item = Item(id: 1, title: 'big')..effort = Effort(name: 'epic');
+        final service = _FakeItemService(triaged: [item]);
 
-      await tester.pumpWidget(_harness(service: service));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(_harness(service: service));
+        await tester.pumpAndSettle();
 
-      expect(find.byIcon(Icons.all_inclusive), findsOneWidget);
-      expect(find.text('epic'), findsNothing);
-    });
+        expect(find.byIcon(Icons.all_inclusive), findsOneWidget);
+        expect(find.text('epic'), findsNothing);
+      },
+    );
 
-    testWidgets('renders the effort name for a non-epic effort',
-        (tester) async {
+    testWidgets('renders the effort name for a non-epic effort', (
+      tester,
+    ) async {
       final item = Item(id: 1, title: 'small')..effort = Effort(name: 'medium');
       final service = _FakeItemService(triaged: [item]);
 
@@ -361,8 +403,9 @@ void main() {
       expect(find.byIcon(Icons.all_inclusive), findsNothing);
     });
 
-    testWidgets('renders no effort indicator for an item without an effort',
-        (tester) async {
+    testWidgets('renders no effort indicator for an item without an effort', (
+      tester,
+    ) async {
       final service = _FakeItemService(triaged: [Item(id: 1, title: 'none')]);
 
       await tester.pumpWidget(_harness(service: service));
@@ -373,8 +416,9 @@ void main() {
       expect(tile.trailing, isNull);
     });
 
-    testWidgets('renders the effort name alongside the timer icon',
-        (tester) async {
+    testWidgets('renders the effort name alongside the timer icon', (
+      tester,
+    ) async {
       final item = Item(id: 1, title: 'both')
         ..effort = Effort(name: 'low')
         ..dueDate = Timestamp(seconds: Int64(100));
@@ -389,43 +433,47 @@ void main() {
   });
 
   group('ItemList label chips', () {
-    testWidgets('renders a chip per label with the label colour as the avatar',
-        (tester) async {
-      final item = Item(
-        id: 1,
-        title: 'with labels',
-        labels: [
-          Label(id: 1, name: 'work', colour: '#FF0000'),
-          Label(id: 2, name: 'urgent'),
-        ],
-      );
-      final service = _FakeItemService(triaged: [item]);
+    testWidgets(
+      'renders a chip per label with the label colour as the avatar',
+      (tester) async {
+        final item = Item(
+          id: 1,
+          title: 'with labels',
+          labels: [
+            Label(id: 1, name: 'work', colour: '#FF0000'),
+            Label(id: 2, name: 'urgent'),
+          ],
+        );
+        final service = _FakeItemService(triaged: [item]);
 
-      await tester.pumpWidget(_harness(service: service));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(_harness(service: service));
+        await tester.pumpAndSettle();
 
-      // One InputChip per label, with the label name as its text.
-      expect(find.byType(InputChip), findsNWidgets(2));
-      expect(find.widgetWithText(InputChip, 'work'), findsOneWidget);
-      expect(find.widgetWithText(InputChip, 'urgent'), findsOneWidget);
+        // One InputChip per label, with the label name as its text.
+        expect(find.byType(InputChip), findsNWidgets(2));
+        expect(find.widgetWithText(InputChip, 'work'), findsOneWidget);
+        expect(find.widgetWithText(InputChip, 'urgent'), findsOneWidget);
 
-      // The 'work' chip has a coloured CircleAvatar; the 'urgent' chip has no
-      // avatar (no colour -> no dot, matching the details-page behaviour).
-      final workChip = tester.widget<InputChip>(
-        find.widgetWithText(InputChip, 'work'),
-      );
-      expect(workChip.avatar, isA<CircleAvatar>());
-      final workAvatar = workChip.avatar as CircleAvatar;
-      expect(workAvatar.backgroundColor, const Color(0xFFFF0000));
+        // The 'work' chip has a coloured CircleAvatar; the 'urgent' chip has no
+        // avatar (no colour -> no dot, matching the details-page behaviour).
+        final workChip = tester.widget<InputChip>(
+          find.widgetWithText(InputChip, 'work'),
+        );
+        expect(workChip.avatar, isA<CircleAvatar>());
+        final workAvatar = workChip.avatar as CircleAvatar;
+        expect(workAvatar.backgroundColor, const Color(0xFFFF0000));
 
-      final urgentChip = tester.widget<InputChip>(
-        find.widgetWithText(InputChip, 'urgent'),
-      );
-      expect(urgentChip.avatar, isNull);
-    });
+        final urgentChip = tester.widget<InputChip>(
+          find.widgetWithText(InputChip, 'urgent'),
+        );
+        expect(urgentChip.avatar, isNull);
+      },
+    );
 
     testWidgets('renders no chips for an item without labels', (tester) async {
-      final service = _FakeItemService(triaged: [Item(id: 1, title: 'no labels')]);
+      final service = _FakeItemService(
+        triaged: [Item(id: 1, title: 'no labels')],
+      );
 
       await tester.pumpWidget(_harness(service: service));
       await tester.pumpAndSettle();
@@ -435,8 +483,9 @@ void main() {
       expect(find.byType(InputChip), findsNothing);
     });
 
-    testWidgets('renders chips on the row alongside the timer trailing icon',
-        (tester) async {
+    testWidgets('renders chips on the row alongside the timer trailing icon', (
+      tester,
+    ) async {
       final item = Item(
         id: 1,
         title: 'labelled and dated',
@@ -453,8 +502,9 @@ void main() {
       expect(find.byIcon(Icons.timer), findsOneWidget);
     });
 
-    testWidgets('hides label chips when the showLabels setting is off',
-        (tester) async {
+    testWidgets('hides label chips when the showLabels setting is off', (
+      tester,
+    ) async {
       final item = Item(
         id: 1,
         title: 'labelled but hidden',
@@ -476,45 +526,49 @@ void main() {
 
   group('ItemList label filter bar', () {
     testWidgets(
-        'renders a FilterChip per known label with the label colour as the avatar',
-        (tester) async {
+      'renders a FilterChip per known label with the label colour as the avatar',
+      (tester) async {
+        final service = _FakeItemService(
+          triaged: [Item(id: 1, title: 'ship it')],
+          labels: [
+            Label(id: 1, name: 'work', colour: '#FF0000'),
+            Label(id: 2, name: 'urgent'),
+          ],
+        );
+
+        await tester.pumpWidget(_harness(service: service));
+        await tester.pumpAndSettle();
+
+        // One FilterChip per label in the catalogue. (The bucket chip bar is
+        // collapsed to an ActionChip by default, so these are the only
+        // FilterChips.)
+        expect(find.widgetWithText(FilterChip, 'work'), findsOneWidget);
+        expect(find.widgetWithText(FilterChip, 'urgent'), findsOneWidget);
+
+        // The 'work' chip has a coloured CircleAvatar; the 'urgent' chip has no
+        // avatar (no colour -> no dot).
+        final workChip = tester.widget<FilterChip>(
+          find.widgetWithText(FilterChip, 'work'),
+        );
+        expect(workChip.avatar, isA<CircleAvatar>());
+        expect(
+          (workChip.avatar as CircleAvatar).backgroundColor,
+          const Color(0xFFFF0000),
+        );
+
+        final urgentChip = tester.widget<FilterChip>(
+          find.widgetWithText(FilterChip, 'urgent'),
+        );
+        expect(urgentChip.avatar, isNull);
+      },
+    );
+
+    testWidgets('renders no filter bar when the label catalogue is empty', (
+      tester,
+    ) async {
       final service = _FakeItemService(
         triaged: [Item(id: 1, title: 'ship it')],
-        labels: [
-          Label(id: 1, name: 'work', colour: '#FF0000'),
-          Label(id: 2, name: 'urgent'),
-        ],
       );
-
-      await tester.pumpWidget(_harness(service: service));
-      await tester.pumpAndSettle();
-
-      // One FilterChip per label in the catalogue. (The bucket chip bar is
-      // collapsed to an ActionChip by default, so these are the only
-      // FilterChips.)
-      expect(find.widgetWithText(FilterChip, 'work'), findsOneWidget);
-      expect(find.widgetWithText(FilterChip, 'urgent'), findsOneWidget);
-
-      // The 'work' chip has a coloured CircleAvatar; the 'urgent' chip has no
-      // avatar (no colour -> no dot).
-      final workChip = tester.widget<FilterChip>(
-        find.widgetWithText(FilterChip, 'work'),
-      );
-      expect(workChip.avatar, isA<CircleAvatar>());
-      expect(
-        (workChip.avatar as CircleAvatar).backgroundColor,
-        const Color(0xFFFF0000),
-      );
-
-      final urgentChip = tester.widget<FilterChip>(
-        find.widgetWithText(FilterChip, 'urgent'),
-      );
-      expect(urgentChip.avatar, isNull);
-    });
-
-    testWidgets('renders no filter bar when the label catalogue is empty',
-        (tester) async {
-      final service = _FakeItemService(triaged: [Item(id: 1, title: 'ship it')]);
 
       await tester.pumpWidget(_harness(service: service));
       await tester.pumpAndSettle();
@@ -525,86 +579,87 @@ void main() {
     });
 
     testWidgets(
-        'tapping a label chip selects it and reloads the list with that label',
-        (tester) async {
-      final service = _FakeItemService(
-        triaged: [Item(id: 1, title: 'ship it')],
-        labels: [Label(id: 1, name: 'work', colour: '#FF0000')],
-      );
+      'tapping a label chip selects it and reloads the list with that label',
+      (tester) async {
+        final service = _FakeItemService(
+          triaged: [Item(id: 1, title: 'ship it')],
+          labels: [Label(id: 1, name: 'work', colour: '#FF0000')],
+        );
 
-      await tester.pumpWidget(_harness(service: service));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(_harness(service: service));
+        await tester.pumpAndSettle();
 
-      // Initial load sends no labels.
-      expect(service.labelsCalled, [
-        const [],
-      ]);
+        // Initial load sends no labels.
+        expect(service.labelsCalled, [const []]);
 
-      await tester.tap(find.widgetWithText(FilterChip, 'work'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(FilterChip, 'work'));
+        await tester.pumpAndSettle();
 
-      // The reload sent the selected label name to the server (AND semantics).
-      expect(service.labelsCalled, [
-        const [],
-        ['work'],
-      ]);
-      // The chip is now selected.
-      final chip = tester.widget<FilterChip>(
-        find.widgetWithText(FilterChip, 'work'),
-      );
-      expect(chip.selected, isTrue);
-    });
-
-    testWidgets(
-        'selecting multiple labels sends all selected labels (AND semantics)',
-        (tester) async {
-      final service = _FakeItemService(
-        triaged: [Item(id: 1, title: 'ship it')],
-        labels: [
-          Label(id: 1, name: 'work', colour: '#FF0000'),
-          Label(id: 2, name: 'urgent'),
-        ],
-      );
-
-      await tester.pumpWidget(_harness(service: service));
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.widgetWithText(FilterChip, 'work'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilterChip, 'urgent'));
-      await tester.pumpAndSettle();
-
-      // The last listItems call carries both selected labels.
-      final last = service.labelsCalled.last;
-      expect(last, containsAll(['work', 'urgent']));
-      expect(last.length, 2);
-    });
+        // The reload sent the selected label name to the server (AND semantics).
+        expect(service.labelsCalled, [
+          const [],
+          ['work'],
+        ]);
+        // The chip is now selected.
+        final chip = tester.widget<FilterChip>(
+          find.widgetWithText(FilterChip, 'work'),
+        );
+        expect(chip.selected, isTrue);
+      },
+    );
 
     testWidgets(
-        'tapping a selected label deselects it and reloads without that label',
-        (tester) async {
-      final service = _FakeItemService(
-        triaged: [Item(id: 1, title: 'ship it')],
-        labels: [Label(id: 1, name: 'work', colour: '#FF0000')],
-      );
+      'selecting multiple labels sends all selected labels (AND semantics)',
+      (tester) async {
+        final service = _FakeItemService(
+          triaged: [Item(id: 1, title: 'ship it')],
+          labels: [
+            Label(id: 1, name: 'work', colour: '#FF0000'),
+            Label(id: 2, name: 'urgent'),
+          ],
+        );
 
-      await tester.pumpWidget(_harness(service: service));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(_harness(service: service));
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.widgetWithText(FilterChip, 'work'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(FilterChip, 'work'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(FilterChip, 'urgent'));
+        await tester.pumpAndSettle();
 
-      // Tap again to deselect.
-      await tester.tap(find.widgetWithText(FilterChip, 'work'));
-      await tester.pumpAndSettle();
+        // The last listItems call carries both selected labels.
+        final last = service.labelsCalled.last;
+        expect(last, containsAll(['work', 'urgent']));
+        expect(last.length, 2);
+      },
+    );
 
-      // The last listItems call sends no labels.
-      expect(service.labelsCalled.last, isEmpty);
-      final chip = tester.widget<FilterChip>(
-        find.widgetWithText(FilterChip, 'work'),
-      );
-      expect(chip.selected, isFalse);
-    });
+    testWidgets(
+      'tapping a selected label deselects it and reloads without that label',
+      (tester) async {
+        final service = _FakeItemService(
+          triaged: [Item(id: 1, title: 'ship it')],
+          labels: [Label(id: 1, name: 'work', colour: '#FF0000')],
+        );
+
+        await tester.pumpWidget(_harness(service: service));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.widgetWithText(FilterChip, 'work'));
+        await tester.pumpAndSettle();
+
+        // Tap again to deselect.
+        await tester.tap(find.widgetWithText(FilterChip, 'work'));
+        await tester.pumpAndSettle();
+
+        // The last listItems call sends no labels.
+        expect(service.labelsCalled.last, isEmpty);
+        final chip = tester.widget<FilterChip>(
+          find.widgetWithText(FilterChip, 'work'),
+        );
+        expect(chip.selected, isFalse);
+      },
+    );
 
     testWidgets('label filtering disables reordering', (tester) async {
       final service = _FakeItemService(
@@ -656,26 +711,31 @@ void main() {
     });
 
     testWidgets(
-        'a failed listLabels leaves the filter bar empty without breaking the list',
-        (tester) async {
-      final service = _FakeItemService(
-        triaged: [Item(id: 1, title: 'ship it')],
-        listLabelsError: ItemException('boom'),
-      );
+      'a failed listLabels leaves the filter bar empty without breaking the list',
+      (tester) async {
+        final service = _FakeItemService(
+          triaged: [Item(id: 1, title: 'ship it')],
+          listLabelsError: ItemException('boom'),
+        );
 
-      await tester.pumpWidget(_harness(service: service));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(_harness(service: service));
+        await tester.pumpAndSettle();
 
-      // The list still renders items.
-      expect(find.text('ship it'), findsOneWidget);
-      // No label FilterChips appear (the catalogue failed to load).
-      expect(find.byType(FilterChip), findsNothing);
-    });
+        // The list still renders items.
+        expect(find.text('ship it'), findsOneWidget);
+        // No label FilterChips appear (the catalogue failed to load).
+        expect(find.byType(FilterChip), findsNothing);
+      },
+    );
   });
 
   group('ItemList search box', () {
-    testWidgets('renders a search box directly under the chip bar', (tester) async {
-      final service = _FakeItemService(triaged: [Item(id: 1, title: 'ship it')]);
+    testWidgets('renders a search box directly under the chip bar', (
+      tester,
+    ) async {
+      final service = _FakeItemService(
+        triaged: [Item(id: 1, title: 'ship it')],
+      );
 
       await tester.pumpWidget(_harness(service: service));
       await tester.pumpAndSettle();
@@ -686,10 +746,12 @@ void main() {
     });
 
     testWidgets('filters items by title as the query is typed', (tester) async {
-      final service = _FakeItemService(triaged: [
-        Item(id: 1, title: 'ship release'),
-        Item(id: 2, title: 'write docs'),
-      ]);
+      final service = _FakeItemService(
+        triaged: [
+          Item(id: 1, title: 'ship release'),
+          Item(id: 2, title: 'write docs'),
+        ],
+      );
 
       await tester.pumpWidget(_harness(service: service));
       await tester.pumpAndSettle();
@@ -706,11 +768,15 @@ void main() {
       expect(find.text('write docs'), findsNothing);
     });
 
-    testWidgets('matches against the description as well as the title', (tester) async {
-      final service = _FakeItemService(triaged: [
-        Item(id: 1, title: 'alpha', description: 'fix the login bug'),
-        Item(id: 2, title: 'beta', description: 'polish the UI'),
-      ]);
+    testWidgets('matches against the description as well as the title', (
+      tester,
+    ) async {
+      final service = _FakeItemService(
+        triaged: [
+          Item(id: 1, title: 'alpha', description: 'fix the login bug'),
+          Item(id: 2, title: 'beta', description: 'polish the UI'),
+        ],
+      );
 
       await tester.pumpWidget(_harness(service: service));
       await tester.pumpAndSettle();
@@ -723,9 +789,9 @@ void main() {
     });
 
     testWidgets('matching is case-insensitive', (tester) async {
-      final service = _FakeItemService(triaged: [
-        Item(id: 1, title: 'Ship It'),
-      ]);
+      final service = _FakeItemService(
+        triaged: [Item(id: 1, title: 'Ship It')],
+      );
 
       await tester.pumpWidget(_harness(service: service));
       await tester.pumpAndSettle();
@@ -736,24 +802,31 @@ void main() {
       expect(find.text('Ship It'), findsOneWidget);
     });
 
-    testWidgets('shows the no-matching-items empty state when the query yields nothing', (tester) async {
-      final service = _FakeItemService(triaged: [Item(id: 1, title: 'ship it')]);
+    testWidgets(
+      'shows the no-matching-items empty state when the query yields nothing',
+      (tester) async {
+        final service = _FakeItemService(
+          triaged: [Item(id: 1, title: 'ship it')],
+        );
 
-      await tester.pumpWidget(_harness(service: service));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(_harness(service: service));
+        await tester.pumpAndSettle();
 
-      await tester.enterText(find.byType(TextField), 'zzz');
-      await tester.pump();
+        await tester.enterText(find.byType(TextField), 'zzz');
+        await tester.pump();
 
-      expect(find.text('No matching items'), findsOneWidget);
-      expect(find.text('ship it'), findsNothing);
-    });
+        expect(find.text('No matching items'), findsOneWidget);
+        expect(find.text('ship it'), findsNothing);
+      },
+    );
 
     testWidgets('clearing the query restores all items', (tester) async {
-      final service = _FakeItemService(triaged: [
-        Item(id: 1, title: 'ship it'),
-        Item(id: 2, title: 'write docs'),
-      ]);
+      final service = _FakeItemService(
+        triaged: [
+          Item(id: 1, title: 'ship it'),
+          Item(id: 2, title: 'write docs'),
+        ],
+      );
 
       await tester.pumpWidget(_harness(service: service));
       await tester.pumpAndSettle();
@@ -798,9 +871,9 @@ void main() {
   });
 
   group('ItemList drag-and-drop reordering', () {
-    testWidgets(
-        'shows a drag handle on triaged items but not on other views',
-        (tester) async {
+    testWidgets('shows a drag handle on triaged items but not on other views', (
+      tester,
+    ) async {
       final service = _FakeItemService(
         triaged: [Item(id: 1, title: 'alpha')],
         completed: [Item(id: 2, title: 'old release', done: true)],
@@ -821,13 +894,16 @@ void main() {
       expect(find.byIcon(Icons.drag_indicator), findsNothing);
     });
 
-    testWidgets('reordering down calls moveItem with beforeId anchor',
-        (tester) async {
-      final service = _FakeItemService(triaged: [
-        Item(id: 10, title: 'alpha'),
-        Item(id: 20, title: 'beta'),
-        Item(id: 30, title: 'gamma'),
-      ]);
+    testWidgets('reordering down calls moveItem with beforeId anchor', (
+      tester,
+    ) async {
+      final service = _FakeItemService(
+        triaged: [
+          Item(id: 10, title: 'alpha'),
+          Item(id: 20, title: 'beta'),
+          Item(id: 30, title: 'gamma'),
+        ],
+      );
 
       await tester.pumpWidget(_harness(service: service));
       await tester.pumpAndSettle();
@@ -842,18 +918,19 @@ void main() {
 
       // The optimistic reorder moved alpha to the end, so the server should
       // have been asked to place item 10 after item 30 (no beforeId).
-      expect(service.moveCalls, [
-        (id: 10, beforeId: null, afterId: 30),
-      ]);
+      expect(service.moveCalls, [(id: 10, beforeId: null, afterId: 30)]);
     });
 
-    testWidgets('reordering up calls moveItem with beforeId anchor',
-        (tester) async {
-      final service = _FakeItemService(triaged: [
-        Item(id: 10, title: 'alpha'),
-        Item(id: 20, title: 'beta'),
-        Item(id: 30, title: 'gamma'),
-      ]);
+    testWidgets('reordering up calls moveItem with beforeId anchor', (
+      tester,
+    ) async {
+      final service = _FakeItemService(
+        triaged: [
+          Item(id: 10, title: 'alpha'),
+          Item(id: 20, title: 'beta'),
+          Item(id: 30, title: 'gamma'),
+        ],
+      );
 
       await tester.pumpWidget(_harness(service: service));
       await tester.pumpAndSettle();
@@ -867,14 +944,12 @@ void main() {
 
       // gamma moved to the top, so the server should have been asked to place
       // item 30 before item 10 (no afterId).
-      expect(service.moveCalls, [
-        (id: 30, beforeId: 10, afterId: null),
-      ]);
+      expect(service.moveCalls, [(id: 30, beforeId: 10, afterId: null)]);
     });
 
-    testWidgets(
-        'a failed moveItem shows a SnackBar and reloads the list',
-        (tester) async {
+    testWidgets('a failed moveItem shows a SnackBar and reloads the list', (
+      tester,
+    ) async {
       final service = _FakeItemService(
         triaged: [
           Item(id: 10, title: 'alpha'),
@@ -898,17 +973,23 @@ void main() {
       // moveItem was attempted and the list was reloaded from the service,
       // resetting the optimistic order.
       expect(service.moveCalls, hasLength(1));
-      expect(service.viewsCalled, [ItemView.ITEM_VIEW_TRIAGED, ItemView.ITEM_VIEW_TRIAGED]);
+      expect(service.viewsCalled, [
+        ItemView.ITEM_VIEW_TRIAGED,
+        ItemView.ITEM_VIEW_TRIAGED,
+      ]);
       expect(find.text('alpha'), findsOneWidget);
       expect(find.text('beta'), findsOneWidget);
     });
 
-    testWidgets('reordering is disabled while a search is active',
-        (tester) async {
-      final service = _FakeItemService(triaged: [
-        Item(id: 10, title: 'alpha'),
-        Item(id: 20, title: 'beta'),
-      ]);
+    testWidgets('reordering is disabled while a search is active', (
+      tester,
+    ) async {
+      final service = _FakeItemService(
+        triaged: [
+          Item(id: 10, title: 'alpha'),
+          Item(id: 20, title: 'beta'),
+        ],
+      );
 
       await tester.pumpWidget(_harness(service: service));
       await tester.pumpAndSettle();
@@ -923,10 +1004,12 @@ void main() {
 
   group('ItemList navigation to detail page', () {
     testWidgets('tapping a row pushes ItemDetailPage', (tester) async {
-      final service = _FakeItemService(triaged: [
-        Item(id: 10, title: 'alpha'),
-        Item(id: 20, title: 'beta'),
-      ]);
+      final service = _FakeItemService(
+        triaged: [
+          Item(id: 10, title: 'alpha'),
+          Item(id: 20, title: 'beta'),
+        ],
+      );
 
       await tester.pumpWidget(_harness(service: service));
       await tester.pumpAndSettle();

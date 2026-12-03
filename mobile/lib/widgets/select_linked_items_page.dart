@@ -89,8 +89,9 @@ class _SelectLinkedItemsPageState extends State<SelectLinkedItemsPage> {
         excluded.add(linked.id);
       }
       final all = [...result.active, ...result.completed];
-      final candidates =
-          all.where((item) => !excluded.contains(item.id)).toList();
+      final candidates = all
+          .where((item) => !excluded.contains(item.id))
+          .toList();
       if (!mounted) return;
       setState(() {
         _candidates = candidates;
@@ -160,9 +161,9 @@ class _SelectLinkedItemsPageState extends State<SelectLinkedItemsPage> {
   void _handleFailure(AppLocalizations l10n, String message) {
     setState(() => _saving = false);
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(l10n.failedToAddLinks(message))),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(l10n.failedToAddLinks(message))));
   }
 
   @override
@@ -201,9 +202,7 @@ class _SelectLinkedItemsPageState extends State<SelectLinkedItemsPage> {
                   tooltip: l10n.clearSearch,
                   onPressed: _clearSearch,
                 ),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(24),
-          ),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(24)),
           contentPadding: const EdgeInsets.symmetric(horizontal: 12),
           isDense: true,
         ),
@@ -239,8 +238,10 @@ class _SelectLinkedItemsPageState extends State<SelectLinkedItemsPage> {
     final filtered = _query.isEmpty
         ? candidates
         : candidates
-            .where((i) => i.title.toLowerCase().contains(_query.toLowerCase()))
-            .toList();
+              .where(
+                (i) => i.title.toLowerCase().contains(_query.toLowerCase()),
+              )
+              .toList();
     return Column(
       children: [
         _buildSearchBar(context),

@@ -70,8 +70,7 @@ Future<EffortPickerResult> showEffortPickerDialog(
   if (!context.mounted) return EffortPickerResult.aborted('unmounted');
 
   if (catalogue.error != null || catalogue.efforts == null) {
-    return EffortPickerResult.aborted(
-        catalogue.error ?? 'efforts unavailable');
+    return EffortPickerResult.aborted(catalogue.error ?? 'efforts unavailable');
   }
 
   final selected = await showDialog<String>(
@@ -86,12 +85,11 @@ Future<EffortPickerResult> showEffortPickerDialog(
             child: Text(
               l10n.noEffort,
               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: Theme.of(context)
-                        .colorScheme
-                        .onSurfaceVariant
-                        .withValues(alpha: 0.6),
-                    fontStyle: FontStyle.italic,
-                  ),
+                color: Theme.of(
+                  context,
+                ).colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
+                fontStyle: FontStyle.italic,
+              ),
             ),
           ),
           for (final effort in catalogue.efforts!)

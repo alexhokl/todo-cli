@@ -4,34 +4,44 @@ import 'package:todo/services/intent_service.dart';
 
 void main() {
   group('IntentService.parseDeepLink', () {
-    final createTests = <({
-      String link,
-      String? title,
-      String? description,
-      List<String> labels,
-    })>[
-      (link: 'todo://item/new', title: null, description: null, labels: []),
-      (link: 'todo://item/new/', title: null, description: null, labels: []),
-      (
-        link: 'todo://item/new?title=Buy%20milk&description=2L%20%26%20eggs',
-        title: 'Buy milk',
-        description: '2L & eggs',
-        labels: [],
-      ),
-      (
-        link: 'todo://item/new?title=%20%20&labels=home,%20errand,,home',
-        title: null,
-        description: null,
-        labels: ['home', 'errand'],
-      ),
-      (
-        // As built by the add-todo Gallery skill, which encodes the comma
-        link: 'todo://item/new?title=Renew%20passport&labels=admin%2Ctravel',
-        title: 'Renew passport',
-        description: null,
-        labels: ['admin', 'travel'],
-      ),
-    ];
+    final createTests =
+        <
+          ({
+            String link,
+            String? title,
+            String? description,
+            List<String> labels,
+          })
+        >[
+          (link: 'todo://item/new', title: null, description: null, labels: []),
+          (
+            link: 'todo://item/new/',
+            title: null,
+            description: null,
+            labels: [],
+          ),
+          (
+            link:
+                'todo://item/new?title=Buy%20milk&description=2L%20%26%20eggs',
+            title: 'Buy milk',
+            description: '2L & eggs',
+            labels: [],
+          ),
+          (
+            link: 'todo://item/new?title=%20%20&labels=home,%20errand,,home',
+            title: null,
+            description: null,
+            labels: ['home', 'errand'],
+          ),
+          (
+            // As built by the add-todo Gallery skill, which encodes the comma
+            link:
+                'todo://item/new?title=Renew%20passport&labels=admin%2Ctravel',
+            title: 'Renew passport',
+            description: null,
+            labels: ['admin', 'travel'],
+          ),
+        ];
     for (final tc in createTests) {
       test(tc.link, () {
         final intent = IntentService.parseDeepLink(tc.link);
@@ -93,67 +103,72 @@ void main() {
 
   group('IntentService.parseSharedText', () {
     final longTitle = List.filled(30, 'word').join(' '); // 149 characters
-    final tests = <({
-      String name,
-      String text,
-      String? subject,
-      String? title,
-      String? description,
-    })>[
-      (
-        name: 'single line',
-        text: '  Call the   plumber ',
-        subject: null,
-        title: 'Call the plumber',
-        description: null,
-      ),
-      (
-        name: 'multiple lines',
-        text: 'Call plumber\nabout the leak\n\nunder the sink',
-        subject: null,
-        title: 'Call plumber',
-        description: 'about the leak\n\nunder the sink',
-      ),
-      (
-        name: 'subject and URL from a browser',
-        text: 'https://go.dev/blog/',
-        subject: 'The Go Blog',
-        title: 'The Go Blog',
-        description: 'https://go.dev/blog/',
-      ),
-      (
-        name: 'blank subject is ignored',
-        text: 'Renew passport',
-        subject: '  ',
-        title: 'Renew passport',
-        description: null,
-      ),
-      (
-        name: 'lone URL',
-        text: 'https://github.com/alexhokl/todo-cli/issues/1',
-        subject: null,
-        title: 'github.com',
-        description: 'https://github.com/alexhokl/todo-cli/issues/1',
-      ),
-      (
-        name: 'long line is split at a word boundary',
-        text: '$longTitle\nmore',
-        subject: null,
-        title: List.filled(24, 'word').join(' '),
-        description: '${List.filled(6, 'word').join(' ')}\n\nmore',
-      ),
-      (
-        name: 'blank text',
-        text: ' \n ',
-        subject: null,
-        title: null,
-        description: null,
-      ),
-    ];
+    final tests =
+        <
+          ({
+            String name,
+            String text,
+            String? subject,
+            String? title,
+            String? description,
+          })
+        >[
+          (
+            name: 'single line',
+            text: '  Call the   plumber ',
+            subject: null,
+            title: 'Call the plumber',
+            description: null,
+          ),
+          (
+            name: 'multiple lines',
+            text: 'Call plumber\nabout the leak\n\nunder the sink',
+            subject: null,
+            title: 'Call plumber',
+            description: 'about the leak\n\nunder the sink',
+          ),
+          (
+            name: 'subject and URL from a browser',
+            text: 'https://go.dev/blog/',
+            subject: 'The Go Blog',
+            title: 'The Go Blog',
+            description: 'https://go.dev/blog/',
+          ),
+          (
+            name: 'blank subject is ignored',
+            text: 'Renew passport',
+            subject: '  ',
+            title: 'Renew passport',
+            description: null,
+          ),
+          (
+            name: 'lone URL',
+            text: 'https://github.com/alexhokl/todo-cli/issues/1',
+            subject: null,
+            title: 'github.com',
+            description: 'https://github.com/alexhokl/todo-cli/issues/1',
+          ),
+          (
+            name: 'long line is split at a word boundary',
+            text: '$longTitle\nmore',
+            subject: null,
+            title: List.filled(24, 'word').join(' '),
+            description: '${List.filled(6, 'word').join(' ')}\n\nmore',
+          ),
+          (
+            name: 'blank text',
+            text: ' \n ',
+            subject: null,
+            title: null,
+            description: null,
+          ),
+        ];
     for (final tc in tests) {
       test(tc.name, () {
-        final intent =
-            IntentService.parseSharedText(tc.text, subject: tc.subject);
+        final intent = IntentService.parseSharedText(
+          tc.text,
+          subject: tc.subject,
+        );
         expect(intent.title, tc.title);
         expect(intent.description, tc.description);
         expect(intent.labels, isEmpty);
@@ -163,9 +178,11 @@ void main() {
 
   group('IntentService.toAppIntent', () {
     test('send uses text and subject', () {
-      final intent = IntentService.toAppIntent(
-        {'action': 'send', 'text': 'https://go.dev', 'subject': 'Go'},
-      );
+      final intent = IntentService.toAppIntent({
+        'action': 'send',
+        'text': 'https://go.dev',
+        'subject': 'Go',
+      });
       if (intent is! CreateItemIntent) {
         fail('expected CreateItemIntent but got $intent');
       }
@@ -174,9 +191,10 @@ void main() {
     });
 
     test('process_text uses text', () {
-      final intent = IntentService.toAppIntent(
-        {'action': 'process_text', 'text': 'Buy milk'},
-      );
+      final intent = IntentService.toAppIntent({
+        'action': 'process_text',
+        'text': 'Buy milk',
+      });
       if (intent is! CreateItemIntent) {
         fail('expected CreateItemIntent but got $intent');
       }
@@ -184,9 +202,10 @@ void main() {
     });
 
     test('view parses the uri', () {
-      final intent = IntentService.toAppIntent(
-        {'action': 'view', 'uri': 'todo://items?view=done'},
-      );
+      final intent = IntentService.toAppIntent({
+        'action': 'view',
+        'uri': 'todo://items?view=done',
+      });
       expect(intent, isA<OpenViewIntent>());
     });
 

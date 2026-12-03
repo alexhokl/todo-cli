@@ -138,7 +138,11 @@ class ItemService {
     required String title,
     required String description,
   }) async {
-    final request = UpdateItemRequest(id: id, title: title, description: description);
+    final request = UpdateItemRequest(
+      id: id,
+      title: title,
+      description: description,
+    );
 
     try {
       return await _client.updateItem(request);
@@ -222,7 +226,10 @@ class ItemService {
     required int itemId,
     required String description,
   }) async {
-    final request = CreateBlockerRequest(itemId: itemId, description: description);
+    final request = CreateBlockerRequest(
+      itemId: itemId,
+      description: description,
+    );
 
     try {
       return await _client.createBlocker(request);
@@ -437,7 +444,10 @@ class ItemService {
 
   /// Attach a new comment to an item. The body must be non-empty after
   /// trimming; the server rejects an empty body.
-  Future<Comment> createComment({required int itemId, required String body}) async {
+  Future<Comment> createComment({
+    required int itemId,
+    required String body,
+  }) async {
     final request = CreateCommentRequest(itemId: itemId, body: body);
 
     try {

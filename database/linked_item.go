@@ -18,8 +18,8 @@ var (
 // symmetric insert/delete with idempotency, which GORM's default association
 // helpers do not support for a self-referential relationship.
 type itemLinks struct {
-	ItemID        uint `gorm:"primaryKey"`
-	LinkedItemID  uint `gorm:"primaryKey"`
+	ItemID       uint `gorm:"primaryKey"`
+	LinkedItemID uint `gorm:"primaryKey"`
 }
 
 // TableName pins the join table name so GORM does not pluralise the struct

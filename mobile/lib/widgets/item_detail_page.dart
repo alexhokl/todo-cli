@@ -315,11 +315,7 @@ class _ItemDetailPageState extends State<ItemDetailPage> {
     final l10n = AppLocalizations.of(context)!;
     setState(() => _isPrioritising = true);
     try {
-      await _service!.moveItem(
-        id: widget.itemId,
-        top: top,
-        bottom: !top,
-      );
+      await _service!.moveItem(id: widget.itemId, top: top, bottom: !top);
       _showSnackbar(top ? l10n.madeTopPriority : l10n.madeLowPriority);
       unawaited(_load());
       widget.onItemChanged?.call();
@@ -553,16 +549,14 @@ class _ItemDetailPageState extends State<ItemDetailPage> {
                       width: double.infinity,
                       child: FilledButton.icon(
                         key: const Key('delete-item-button'),
-                        onPressed: _isDeleting
-                            ? null
-                            : _confirmDeleteItem,
+                        onPressed: _isDeleting ? null : _confirmDeleteItem,
                         icon: const Icon(Icons.delete),
                         label: Text(l10n.delete),
                         style: FilledButton.styleFrom(
-                          backgroundColor:
-                              Theme.of(context).colorScheme.error,
-                          foregroundColor:
-                              Theme.of(context).colorScheme.onError,
+                          backgroundColor: Theme.of(context).colorScheme.error,
+                          foregroundColor: Theme.of(
+                            context,
+                          ).colorScheme.onError,
                           minimumSize: const Size.fromHeight(48),
                         ),
                       ),
@@ -573,8 +567,9 @@ class _ItemDetailPageState extends State<ItemDetailPage> {
                       width: double.infinity,
                       child: FilledButton.icon(
                         key: const Key('complete-item-button'),
-                        onPressed:
-                            _isCompleting ? null : () => _onSetDone(true),
+                        onPressed: _isCompleting
+                            ? null
+                            : () => _onSetDone(true),
                         icon: const Icon(Icons.check),
                         label: Text(l10n.completeItem),
                         style: FilledButton.styleFrom(
@@ -589,8 +584,9 @@ class _ItemDetailPageState extends State<ItemDetailPage> {
                       width: double.infinity,
                       child: FilledButton.icon(
                         key: const Key('return-to-untriaged-button'),
-                        onPressed:
-                            _isCompleting ? null : () => _onSetDone(false),
+                        onPressed: _isCompleting
+                            ? null
+                            : () => _onSetDone(false),
                         icon: const Icon(Icons.undo),
                         label: Text(l10n.returnToUntriaged),
                         style: FilledButton.styleFrom(
@@ -683,7 +679,9 @@ class _ItemDetailPageState extends State<ItemDetailPage> {
                 _removeButton(
                   key: const ValueKey('clear-calendar-event'),
                   tooltip: l10n.clearCalendarEvent,
-                  onPressed: _updatingCalendarEvent ? null : _clearCalendarEvent,
+                  onPressed: _updatingCalendarEvent
+                      ? null
+                      : _clearCalendarEvent,
                 ),
               ],
             )
@@ -858,7 +856,8 @@ class _ItemDetailPageState extends State<ItemDetailPage> {
               ),
             ],
           )
-        else ..._buildCommentList(context, l10n),
+        else
+          ..._buildCommentList(context, l10n),
       ],
     );
   }
@@ -877,9 +876,7 @@ class _ItemDetailPageState extends State<ItemDetailPage> {
         }
         return b.id.compareTo(a.id);
       });
-    return [
-      for (final comment in sorted) _commentCard(context, l10n, comment),
-    ];
+    return [for (final comment in sorted) _commentCard(context, l10n, comment)];
   }
 
   Widget _commentCard(
@@ -894,10 +891,7 @@ class _ItemDetailPageState extends State<ItemDetailPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _MarkdownBlock(
-              data: comment.body,
-              onTapLink: _onTapLink,
-            ),
+            _MarkdownBlock(data: comment.body, onTapLink: _onTapLink),
             const SizedBox(height: 4),
             Row(
               children: [
@@ -905,8 +899,8 @@ class _ItemDetailPageState extends State<ItemDetailPage> {
                   child: Text(
                     _formatAuthorLine(comment),
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 ),
                 IconButton(
@@ -931,8 +925,8 @@ class _ItemDetailPageState extends State<ItemDetailPage> {
       child: Text(
         text,
         style: Theme.of(context).textTheme.titleSmall?.copyWith(
-              color: Theme.of(context).colorScheme.primary,
-            ),
+          color: Theme.of(context).colorScheme.primary,
+        ),
       ),
     );
   }
@@ -953,8 +947,8 @@ class _ItemDetailPageState extends State<ItemDetailPage> {
             child: Text(
               text,
               style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
+                color: Theme.of(context).colorScheme.primary,
+              ),
             ),
           ),
           IconButton(
@@ -979,11 +973,8 @@ class _ItemDetailPageState extends State<ItemDetailPage> {
     );
   }
 
-  Widget _labelChip(Label label) => labelChip(
-        context,
-        label,
-        onDeleted: () => _removeLabel(label),
-      );
+  Widget _labelChip(Label label) =>
+      labelChip(context, label, onDeleted: () => _removeLabel(label));
 
   /// Optimistically removes [label] from the item, then detaches it on the
   /// server via [ItemService.updateItemLabels]. On failure a SnackBar is
@@ -997,10 +988,7 @@ class _ItemDetailPageState extends State<ItemDetailPage> {
       ..labels.removeWhere((l) => l.id == label.id);
     setState(() => _item = updated);
     try {
-      await _service!.updateItemLabels(
-        id: widget.itemId,
-        remove: [label.name],
-      );
+      await _service!.updateItemLabels(id: widget.itemId, remove: [label.name]);
       // Notify the parent list so the row's label chips refresh.
       widget.onItemChanged?.call();
     } on ItemException catch (e) {
@@ -1054,10 +1042,7 @@ class _ItemDetailPageState extends State<ItemDetailPage> {
       ..linkedItems.removeWhere((i) => i.id == linked.id);
     setState(() => _item = updated);
     try {
-      await _service!.updateItemLinks(
-        id: widget.itemId,
-        remove: [linked.id],
-      );
+      await _service!.updateItemLinks(id: widget.itemId, remove: [linked.id]);
       _showSnackbar(l10n.linkedItemRemoved);
       // Refresh the canonical state and the candidate list.
       unawaited(_load());
@@ -1132,10 +1117,7 @@ class _ItemDetailPageState extends State<ItemDetailPage> {
     final updated = _item!.deepCopy()..labels.add(label);
     setState(() => _item = updated);
     try {
-      await _service!.updateItemLabels(
-        id: widget.itemId,
-        add: [label.name],
-      );
+      await _service!.updateItemLabels(id: widget.itemId, add: [label.name]);
       _showSnackbar(l10n.labelAdded);
       // Notify the parent list so the row's label chips refresh.
       widget.onItemChanged?.call();
@@ -1239,10 +1221,7 @@ class _ItemDetailPageState extends State<ItemDetailPage> {
       _item = item.deepCopy()..dueDate = Timestamp.fromDateTime(normalised);
     });
     try {
-      await _service!.updateItemDueDate(
-        id: widget.itemId,
-        dueDate: normalised,
-      );
+      await _service!.updateItemDueDate(id: widget.itemId, dueDate: normalised);
       _showSnackbar(l10n.dueDateUpdated);
       // Notify the parent list so the row's due-date icon refreshes.
       widget.onItemChanged?.call();
@@ -1424,8 +1403,8 @@ class _MarkdownBlock extends StatelessWidget {
                 child: Text(
                   label,
                   style: theme.textTheme.titleSmall?.copyWith(
-                        color: theme.colorScheme.primary,
-                      ),
+                    color: theme.colorScheme.primary,
+                  ),
                 ),
               ),
               IconButton(
@@ -1468,8 +1447,9 @@ class _CalendarEventDialog extends StatefulWidget {
 }
 
 class _CalendarEventDialogState extends State<_CalendarEventDialog> {
-  late final TextEditingController _controller =
-      TextEditingController(text: widget.initialUrl);
+  late final TextEditingController _controller = TextEditingController(
+    text: widget.initialUrl,
+  );
 
   @override
   void dispose() {

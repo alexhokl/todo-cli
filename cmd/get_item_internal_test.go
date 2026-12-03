@@ -198,7 +198,7 @@ func TestWriteItemDetailRendersCalendarEvent(t *testing.T) {
 func TestWriteCommentDetailEmptyCreatedAndAuthor(t *testing.T) {
 	var buf bytes.Buffer
 	item := &proto.Item{
-		Id: 1,
+		Id:    1,
 		Title: "discussed",
 		Comments: []*proto.Comment{
 			{Id: 1, Body: "no timestamp", Author: "alex"},
