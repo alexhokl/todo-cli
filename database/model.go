@@ -63,6 +63,10 @@ type Item struct {
 	Description string `gorm:""`
 	Done        bool   `gorm:"not null;default:false;index:idx_items_order,priority:1"`
 	DueDate     *time.Time
+	// CalendarEventURL links to the Google Calendar event of the item. It is
+	// empty when the item has no event; see NormaliseCalendarEventURL for the
+	// accepted forms.
+	CalendarEventURL string `gorm:"column:calendar_event_url"`
 	// Priority is the sparse fractional rank used for manual ordering of
 	// active, triaged items. It is non-nil exactly when Done is false and the
 	// item has been triaged. Larger values sort first. Gaps between adjacent

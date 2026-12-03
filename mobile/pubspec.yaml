@@ -37,7 +37,7 @@ dependencies:
 
   # gRPC and Protocol Buffers for talking to the todo server
   grpc: ^5.1.0
-  protobuf: ^6.0.0
+  protobuf: ^6.1.0
   fixnum: ^1.1.0
 
   # For persisting app settings

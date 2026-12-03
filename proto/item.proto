@@ -35,6 +35,9 @@ service ItemService {
   rpc UpdateItemLinks(UpdateItemLinksRequest) returns (Item);
   // UpdateItemDueDate sets or clears an item's due date.
   rpc UpdateItemDueDate(UpdateItemDueDateRequest) returns (Item);
+  // UpdateItemCalendarEvent sets or clears the link to the Google Calendar
+  // event of an item. An empty URL clears it.
+  rpc UpdateItemCalendarEvent(UpdateItemCalendarEventRequest) returns (Item);
   // UpdateItem changes an item's title and description.
   rpc UpdateItem(UpdateItemRequest) returns (Item);
   // SetItemEffort attaches an effort to an item by name, or clears it when the
@@ -138,6 +141,9 @@ message Item {
   repeated Item linked_items = 11;
   // comments are the remarks attached to the item, in creation order.
   repeated Comment comments = 12;
+  // calendar_event_url links to the Google Calendar event of the item. It is
+  // empty when the item has no event.
+  string calendar_event_url = 13;
 }
 
 // ItemView narrows ListItems to a single bucket. ITEM_VIEW_UNSPECIFIED keeps
@@ -188,6 +194,10 @@ message CreateItemRequest {
   // is symmetric. Unknown or cross-user ids are reported; self-links are
   // rejected.
   repeated uint32 link_item_ids = 7;
+  // calendar_event_url links to a Google Calendar event (an https URL on
+  // calendar.google.com, google.com/calendar or calendar.app.google). An
+  // empty string leaves the item without an event.
+  string calendar_event_url = 8;
 }
 
 // GetItemRequest identifies a single item by id.
@@ -254,6 +264,13 @@ message UpdateItemDueDateRequest {
   uint32 id = 1;
   // due_date sets the date when present; leaving it unset clears the date.
   optional google.protobuf.Timestamp due_date = 2;
+}
+
+message UpdateItemCalendarEventRequest {
+  uint32 id = 1;
+  // calendar_event_url sets the link to a Google Calendar event; an empty
+  // string clears it.
+  string calendar_event_url = 2;
 }
 
 // UpdateItemRequest changes the editable text fields of an item. The title

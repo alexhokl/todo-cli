@@ -175,6 +175,13 @@ const Item$json = {
       '6': '.item.Comment',
       '10': 'comments'
     },
+    {
+      '1': 'calendar_event_url',
+      '3': 13,
+      '4': 1,
+      '5': 9,
+      '10': 'calendarEventUrl'
+    },
   ],
   '8': [
     {'1': '_due_date'},
@@ -192,8 +199,9 @@ final $typed_data.Uint8List itemDescriptor = $convert.base64Decode(
     'IwoGbGFiZWxzGAggAygLMgsuaXRlbS5MYWJlbFIGbGFiZWxzEiQKBmVmZm9ydBgJIAEoCzIMLm'
     'l0ZW0uRWZmb3J0UgZlZmZvcnQSKQoIYmxvY2tlcnMYCiADKAsyDS5pdGVtLkJsb2NrZXJSCGJs'
     'b2NrZXJzEi0KDGxpbmtlZF9pdGVtcxgLIAMoCzIKLml0ZW0uSXRlbVILbGlua2VkSXRlbXMSKQ'
-    'oIY29tbWVudHMYDCADKAsyDS5pdGVtLkNvbW1lbnRSCGNvbW1lbnRzQgsKCV9kdWVfZGF0ZUIK'
-    'CghfbGlzdF9pZEILCglfcHJpb3JpdHk=');
+    'oIY29tbWVudHMYDCADKAsyDS5pdGVtLkNvbW1lbnRSCGNvbW1lbnRzEiwKEmNhbGVuZGFyX2V2'
+    'ZW50X3VybBgNIAEoCVIQY2FsZW5kYXJFdmVudFVybEILCglfZHVlX2RhdGVCCgoIX2xpc3RfaW'
+    'RCCwoJX3ByaW9yaXR5');
 
 @$core.Deprecated('Use listItemsRequestDescriptor instead')
 const ListItemsRequest$json = {
@@ -259,6 +267,13 @@ const CreateItemRequest$json = {
     {'1': 'labels', '3': 5, '4': 3, '5': 9, '10': 'labels'},
     {'1': 'effort', '3': 6, '4': 1, '5': 9, '9': 2, '10': 'effort', '17': true},
     {'1': 'link_item_ids', '3': 7, '4': 3, '5': 13, '10': 'linkItemIds'},
+    {
+      '1': 'calendar_event_url',
+      '3': 8,
+      '4': 1,
+      '5': 9,
+      '10': 'calendarEventUrl'
+    },
   ],
   '8': [
     {'1': '_due_date'},
@@ -273,8 +288,9 @@ final $typed_data.Uint8List createItemRequestDescriptor = $convert.base64Decode(
     '4YAiABKAlSC2Rlc2NyaXB0aW9uEjoKCGR1ZV9kYXRlGAMgASgLMhouZ29vZ2xlLnByb3RvYnVm'
     'LlRpbWVzdGFtcEgAUgdkdWVEYXRliAEBEhwKB2xpc3RfaWQYBCABKA1IAVIGbGlzdElkiAEBEh'
     'YKBmxhYmVscxgFIAMoCVIGbGFiZWxzEhsKBmVmZm9ydBgGIAEoCUgCUgZlZmZvcnSIAQESIgoN'
-    'bGlua19pdGVtX2lkcxgHIAMoDVILbGlua0l0ZW1JZHNCCwoJX2R1ZV9kYXRlQgoKCF9saXN0X2'
-    'lkQgkKB19lZmZvcnQ=');
+    'bGlua19pdGVtX2lkcxgHIAMoDVILbGlua0l0ZW1JZHMSLAoSY2FsZW5kYXJfZXZlbnRfdXJsGA'
+    'ggASgJUhBjYWxlbmRhckV2ZW50VXJsQgsKCV9kdWVfZGF0ZUIKCghfbGlzdF9pZEIJCgdfZWZm'
+    'b3J0');
 
 @$core.Deprecated('Use getItemRequestDescriptor instead')
 const GetItemRequest$json = {
@@ -406,6 +422,27 @@ final $typed_data.Uint8List updateItemDueDateRequestDescriptor = $convert.base64
     'ChhVcGRhdGVJdGVtRHVlRGF0ZVJlcXVlc3QSDgoCaWQYASABKA1SAmlkEjoKCGR1ZV9kYXRlGA'
     'IgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEgAUgdkdWVEYXRliAEBQgsKCV9kdWVf'
     'ZGF0ZQ==');
+
+@$core.Deprecated('Use updateItemCalendarEventRequestDescriptor instead')
+const UpdateItemCalendarEventRequest$json = {
+  '1': 'UpdateItemCalendarEventRequest',
+  '2': [
+    {'1': 'id', '3': 1, '4': 1, '5': 13, '10': 'id'},
+    {
+      '1': 'calendar_event_url',
+      '3': 2,
+      '4': 1,
+      '5': 9,
+      '10': 'calendarEventUrl'
+    },
+  ],
+};
+
+/// Descriptor for `UpdateItemCalendarEventRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List updateItemCalendarEventRequestDescriptor =
+    $convert.base64Decode(
+        'Ch5VcGRhdGVJdGVtQ2FsZW5kYXJFdmVudFJlcXVlc3QSDgoCaWQYASABKA1SAmlkEiwKEmNhbG'
+        'VuZGFyX2V2ZW50X3VybBgCIAEoCVIQY2FsZW5kYXJFdmVudFVybA==');
 
 @$core.Deprecated('Use updateItemRequestDescriptor instead')
 const UpdateItemRequest$json = {

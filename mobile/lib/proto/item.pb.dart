@@ -30,7 +30,7 @@ class Label extends $pb.GeneratedMessage {
     $core.String? name,
     $core.String? colour,
   }) {
-    final result = create();
+    final result = Label._();
     if (id != null) result.id = id;
     if (name != null) result.name = name;
     if (colour != null) result.colour = colour;
@@ -41,15 +41,15 @@ class Label extends $pb.GeneratedMessage {
 
   factory Label.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      Label()..mergeFromBuffer(data, registry);
   factory Label.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      Label()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'Label',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'item'),
-      createEmptyInstance: create)
+      createEmptyInstance: Label.$_createMessage)
     ..aI(1, _omitFieldNames ? '' : 'id', fieldType: $pb.PbFieldType.OU3)
     ..aOS(2, _omitFieldNames ? '' : 'name')
     ..aOS(3, _omitFieldNames ? '' : 'colour')
@@ -65,12 +65,14 @@ class Label extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use Label() / Label.new instead')
   static Label create() => Label._();
+  static $pb.GeneratedMessage $_createMessage() => Label._();
   @$core.override
-  Label createEmptyInstance() => create();
+  Label createEmptyInstance() => Label._();
   @$core.pragma('dart2js:noInline')
-  static Label getDefault() =>
-      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<Label>(create);
+  static Label getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<Label>(Label.$_createMessage);
   static Label? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -108,7 +110,7 @@ class Effort extends $pb.GeneratedMessage {
     $core.int? id,
     $core.String? name,
   }) {
-    final result = create();
+    final result = Effort._();
     if (id != null) result.id = id;
     if (name != null) result.name = name;
     return result;
@@ -118,15 +120,15 @@ class Effort extends $pb.GeneratedMessage {
 
   factory Effort.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      Effort()..mergeFromBuffer(data, registry);
   factory Effort.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      Effort()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'Effort',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'item'),
-      createEmptyInstance: create)
+      createEmptyInstance: Effort.$_createMessage)
     ..aI(1, _omitFieldNames ? '' : 'id', fieldType: $pb.PbFieldType.OU3)
     ..aOS(2, _omitFieldNames ? '' : 'name')
     ..hasRequiredFields = false;
@@ -141,12 +143,14 @@ class Effort extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use Effort() / Effort.new instead')
   static Effort create() => Effort._();
+  static $pb.GeneratedMessage $_createMessage() => Effort._();
   @$core.override
-  Effort createEmptyInstance() => create();
+  Effort createEmptyInstance() => Effort._();
   @$core.pragma('dart2js:noInline')
-  static Effort getDefault() =>
-      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<Effort>(create);
+  static Effort getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<Effort>(Effort.$_createMessage);
   static Effort? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -176,7 +180,7 @@ class Blocker extends $pb.GeneratedMessage {
     $core.int? id,
     $core.String? description,
   }) {
-    final result = create();
+    final result = Blocker._();
     if (id != null) result.id = id;
     if (description != null) result.description = description;
     return result;
@@ -186,15 +190,15 @@ class Blocker extends $pb.GeneratedMessage {
 
   factory Blocker.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      Blocker()..mergeFromBuffer(data, registry);
   factory Blocker.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      Blocker()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'Blocker',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'item'),
-      createEmptyInstance: create)
+      createEmptyInstance: Blocker.$_createMessage)
     ..aI(1, _omitFieldNames ? '' : 'id', fieldType: $pb.PbFieldType.OU3)
     ..aOS(2, _omitFieldNames ? '' : 'description')
     ..hasRequiredFields = false;
@@ -209,12 +213,14 @@ class Blocker extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use Blocker() / Blocker.new instead')
   static Blocker create() => Blocker._();
+  static $pb.GeneratedMessage $_createMessage() => Blocker._();
   @$core.override
-  Blocker createEmptyInstance() => create();
+  Blocker createEmptyInstance() => Blocker._();
   @$core.pragma('dart2js:noInline')
-  static Blocker getDefault() =>
-      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<Blocker>(create);
+  static Blocker getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<Blocker>(Blocker.$_createMessage);
   static Blocker? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -247,7 +253,7 @@ class Comment extends $pb.GeneratedMessage {
     $2.Timestamp? createdAt,
     $core.String? author,
   }) {
-    final result = create();
+    final result = Comment._();
     if (id != null) result.id = id;
     if (body != null) result.body = body;
     if (createdAt != null) result.createdAt = createdAt;
@@ -259,19 +265,19 @@ class Comment extends $pb.GeneratedMessage {
 
   factory Comment.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      Comment()..mergeFromBuffer(data, registry);
   factory Comment.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      Comment()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'Comment',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'item'),
-      createEmptyInstance: create)
+      createEmptyInstance: Comment.$_createMessage)
     ..aI(1, _omitFieldNames ? '' : 'id', fieldType: $pb.PbFieldType.OU3)
     ..aOS(2, _omitFieldNames ? '' : 'body')
     ..aOM<$2.Timestamp>(3, _omitFieldNames ? '' : 'createdAt',
-        subBuilder: $2.Timestamp.create)
+        subBuilder: $2.Timestamp.$_createMessage)
     ..aOS(4, _omitFieldNames ? '' : 'author')
     ..hasRequiredFields = false;
 
@@ -285,12 +291,14 @@ class Comment extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use Comment() / Comment.new instead')
   static Comment create() => Comment._();
+  static $pb.GeneratedMessage $_createMessage() => Comment._();
   @$core.override
-  Comment createEmptyInstance() => create();
+  Comment createEmptyInstance() => Comment._();
   @$core.pragma('dart2js:noInline')
-  static Comment getDefault() =>
-      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<Comment>(create);
+  static Comment getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<Comment>(Comment.$_createMessage);
   static Comment? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -347,8 +355,9 @@ class Item extends $pb.GeneratedMessage {
     $core.Iterable<Blocker>? blockers,
     $core.Iterable<Item>? linkedItems,
     $core.Iterable<Comment>? comments,
+    $core.String? calendarEventUrl,
   }) {
-    final result = create();
+    final result = Item._();
     if (id != null) result.id = id;
     if (title != null) result.title = title;
     if (description != null) result.description = description;
@@ -361,6 +370,7 @@ class Item extends $pb.GeneratedMessage {
     if (blockers != null) result.blockers.addAll(blockers);
     if (linkedItems != null) result.linkedItems.addAll(linkedItems);
     if (comments != null) result.comments.addAll(comments);
+    if (calendarEventUrl != null) result.calendarEventUrl = calendarEventUrl;
     return result;
   }
 
@@ -368,31 +378,34 @@ class Item extends $pb.GeneratedMessage {
 
   factory Item.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      Item()..mergeFromBuffer(data, registry);
   factory Item.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      Item()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'Item',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'item'),
-      createEmptyInstance: create)
+      createEmptyInstance: Item.$_createMessage)
     ..aI(1, _omitFieldNames ? '' : 'id', fieldType: $pb.PbFieldType.OU3)
     ..aOS(2, _omitFieldNames ? '' : 'title')
     ..aOS(3, _omitFieldNames ? '' : 'description')
     ..aOB(4, _omitFieldNames ? '' : 'done')
     ..aOM<$2.Timestamp>(5, _omitFieldNames ? '' : 'dueDate',
-        subBuilder: $2.Timestamp.create)
+        subBuilder: $2.Timestamp.$_createMessage)
     ..aI(6, _omitFieldNames ? '' : 'listId', fieldType: $pb.PbFieldType.OU3)
     ..aD(7, _omitFieldNames ? '' : 'priority')
-    ..pPM<Label>(8, _omitFieldNames ? '' : 'labels', subBuilder: Label.create)
-    ..aOM<Effort>(9, _omitFieldNames ? '' : 'effort', subBuilder: Effort.create)
+    ..pPM<Label>(8, _omitFieldNames ? '' : 'labels',
+        subBuilder: Label.$_createMessage)
+    ..aOM<Effort>(9, _omitFieldNames ? '' : 'effort',
+        subBuilder: Effort.$_createMessage)
     ..pPM<Blocker>(10, _omitFieldNames ? '' : 'blockers',
-        subBuilder: Blocker.create)
+        subBuilder: Blocker.$_createMessage)
     ..pPM<Item>(11, _omitFieldNames ? '' : 'linkedItems',
-        subBuilder: Item.create)
+        subBuilder: Item.$_createMessage)
     ..pPM<Comment>(12, _omitFieldNames ? '' : 'comments',
-        subBuilder: Comment.create)
+        subBuilder: Comment.$_createMessage)
+    ..aOS(13, _omitFieldNames ? '' : 'calendarEventUrl')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -405,12 +418,14 @@ class Item extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use Item() / Item.new instead')
   static Item create() => Item._();
+  static $pb.GeneratedMessage $_createMessage() => Item._();
   @$core.override
-  Item createEmptyInstance() => create();
+  Item createEmptyInstance() => Item._();
   @$core.pragma('dart2js:noInline')
-  static Item getDefault() =>
-      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<Item>(create);
+  static Item getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<Item>(Item.$_createMessage);
   static Item? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -508,6 +523,17 @@ class Item extends $pb.GeneratedMessage {
   /// comments are the remarks attached to the item, in creation order.
   @$pb.TagNumber(12)
   $pb.PbList<Comment> get comments => $_getList(11);
+
+  /// calendar_event_url links to the Google Calendar event of the item. It is
+  /// empty when the item has no event.
+  @$pb.TagNumber(13)
+  $core.String get calendarEventUrl => $_getSZ(12);
+  @$pb.TagNumber(13)
+  set calendarEventUrl($core.String value) => $_setString(12, value);
+  @$pb.TagNumber(13)
+  $core.bool hasCalendarEventUrl() => $_has(12);
+  @$pb.TagNumber(13)
+  void clearCalendarEventUrl() => $_clearField(13);
 }
 
 class ListItemsRequest extends $pb.GeneratedMessage {
@@ -516,7 +542,7 @@ class ListItemsRequest extends $pb.GeneratedMessage {
     ItemView? view,
     $core.String? search,
   }) {
-    final result = create();
+    final result = ListItemsRequest._();
     if (labels != null) result.labels.addAll(labels);
     if (view != null) result.view = view;
     if (search != null) result.search = search;
@@ -527,15 +553,15 @@ class ListItemsRequest extends $pb.GeneratedMessage {
 
   factory ListItemsRequest.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      ListItemsRequest()..mergeFromBuffer(data, registry);
   factory ListItemsRequest.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      ListItemsRequest()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'ListItemsRequest',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'item'),
-      createEmptyInstance: create)
+      createEmptyInstance: ListItemsRequest.$_createMessage)
     ..pPS(1, _omitFieldNames ? '' : 'labels')
     ..aE<ItemView>(2, _omitFieldNames ? '' : 'view',
         enumValues: ItemView.values)
@@ -553,12 +579,15 @@ class ListItemsRequest extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use ListItemsRequest() / ListItemsRequest.new instead')
   static ListItemsRequest create() => ListItemsRequest._();
+  static $pb.GeneratedMessage $_createMessage() => ListItemsRequest._();
   @$core.override
-  ListItemsRequest createEmptyInstance() => create();
+  ListItemsRequest createEmptyInstance() => ListItemsRequest._();
   @$core.pragma('dart2js:noInline')
-  static ListItemsRequest getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<ListItemsRequest>(create);
+  static ListItemsRequest getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ListItemsRequest>(
+          ListItemsRequest.$_createMessage);
   static ListItemsRequest? _defaultInstance;
 
   /// labels restricts the result to items carrying every one of these labels.
@@ -595,7 +624,7 @@ class ListItemsResponse extends $pb.GeneratedMessage {
     $core.Iterable<Item>? active,
     $core.Iterable<Item>? completed,
   }) {
-    final result = create();
+    final result = ListItemsResponse._();
     if (active != null) result.active.addAll(active);
     if (completed != null) result.completed.addAll(completed);
     return result;
@@ -605,17 +634,19 @@ class ListItemsResponse extends $pb.GeneratedMessage {
 
   factory ListItemsResponse.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      ListItemsResponse()..mergeFromBuffer(data, registry);
   factory ListItemsResponse.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      ListItemsResponse()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'ListItemsResponse',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'item'),
-      createEmptyInstance: create)
-    ..pPM<Item>(1, _omitFieldNames ? '' : 'active', subBuilder: Item.create)
-    ..pPM<Item>(2, _omitFieldNames ? '' : 'completed', subBuilder: Item.create)
+      createEmptyInstance: ListItemsResponse.$_createMessage)
+    ..pPM<Item>(1, _omitFieldNames ? '' : 'active',
+        subBuilder: Item.$_createMessage)
+    ..pPM<Item>(2, _omitFieldNames ? '' : 'completed',
+        subBuilder: Item.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -629,12 +660,15 @@ class ListItemsResponse extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use ListItemsResponse() / ListItemsResponse.new instead')
   static ListItemsResponse create() => ListItemsResponse._();
+  static $pb.GeneratedMessage $_createMessage() => ListItemsResponse._();
   @$core.override
-  ListItemsResponse createEmptyInstance() => create();
+  ListItemsResponse createEmptyInstance() => ListItemsResponse._();
   @$core.pragma('dart2js:noInline')
-  static ListItemsResponse getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<ListItemsResponse>(create);
+  static ListItemsResponse getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ListItemsResponse>(
+          ListItemsResponse.$_createMessage);
   static ListItemsResponse? _defaultInstance;
 
   /// active holds the items that are not yet done, in manual order.
@@ -655,8 +689,9 @@ class CreateItemRequest extends $pb.GeneratedMessage {
     $core.Iterable<$core.String>? labels,
     $core.String? effort,
     $core.Iterable<$core.int>? linkItemIds,
+    $core.String? calendarEventUrl,
   }) {
-    final result = create();
+    final result = CreateItemRequest._();
     if (title != null) result.title = title;
     if (description != null) result.description = description;
     if (dueDate != null) result.dueDate = dueDate;
@@ -664,6 +699,7 @@ class CreateItemRequest extends $pb.GeneratedMessage {
     if (labels != null) result.labels.addAll(labels);
     if (effort != null) result.effort = effort;
     if (linkItemIds != null) result.linkItemIds.addAll(linkItemIds);
+    if (calendarEventUrl != null) result.calendarEventUrl = calendarEventUrl;
     return result;
   }
 
@@ -671,23 +707,24 @@ class CreateItemRequest extends $pb.GeneratedMessage {
 
   factory CreateItemRequest.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      CreateItemRequest()..mergeFromBuffer(data, registry);
   factory CreateItemRequest.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      CreateItemRequest()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'CreateItemRequest',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'item'),
-      createEmptyInstance: create)
+      createEmptyInstance: CreateItemRequest.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'title')
     ..aOS(2, _omitFieldNames ? '' : 'description')
     ..aOM<$2.Timestamp>(3, _omitFieldNames ? '' : 'dueDate',
-        subBuilder: $2.Timestamp.create)
+        subBuilder: $2.Timestamp.$_createMessage)
     ..aI(4, _omitFieldNames ? '' : 'listId', fieldType: $pb.PbFieldType.OU3)
     ..pPS(5, _omitFieldNames ? '' : 'labels')
     ..aOS(6, _omitFieldNames ? '' : 'effort')
     ..p<$core.int>(7, _omitFieldNames ? '' : 'linkItemIds', $pb.PbFieldType.KU3)
+    ..aOS(8, _omitFieldNames ? '' : 'calendarEventUrl')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -701,12 +738,15 @@ class CreateItemRequest extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use CreateItemRequest() / CreateItemRequest.new instead')
   static CreateItemRequest create() => CreateItemRequest._();
+  static $pb.GeneratedMessage $_createMessage() => CreateItemRequest._();
   @$core.override
-  CreateItemRequest createEmptyInstance() => create();
+  CreateItemRequest createEmptyInstance() => CreateItemRequest._();
   @$core.pragma('dart2js:noInline')
-  static CreateItemRequest getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<CreateItemRequest>(create);
+  static CreateItemRequest getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<CreateItemRequest>(
+          CreateItemRequest.$_createMessage);
   static CreateItemRequest? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -767,6 +807,18 @@ class CreateItemRequest extends $pb.GeneratedMessage {
   /// rejected.
   @$pb.TagNumber(7)
   $pb.PbList<$core.int> get linkItemIds => $_getList(6);
+
+  /// calendar_event_url links to a Google Calendar event (an https URL on
+  /// calendar.google.com, google.com/calendar or calendar.app.google). An
+  /// empty string leaves the item without an event.
+  @$pb.TagNumber(8)
+  $core.String get calendarEventUrl => $_getSZ(7);
+  @$pb.TagNumber(8)
+  set calendarEventUrl($core.String value) => $_setString(7, value);
+  @$pb.TagNumber(8)
+  $core.bool hasCalendarEventUrl() => $_has(7);
+  @$pb.TagNumber(8)
+  void clearCalendarEventUrl() => $_clearField(8);
 }
 
 /// GetItemRequest identifies a single item by id.
@@ -774,7 +826,7 @@ class GetItemRequest extends $pb.GeneratedMessage {
   factory GetItemRequest({
     $core.int? id,
   }) {
-    final result = create();
+    final result = GetItemRequest._();
     if (id != null) result.id = id;
     return result;
   }
@@ -783,15 +835,15 @@ class GetItemRequest extends $pb.GeneratedMessage {
 
   factory GetItemRequest.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      GetItemRequest()..mergeFromBuffer(data, registry);
   factory GetItemRequest.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      GetItemRequest()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'GetItemRequest',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'item'),
-      createEmptyInstance: create)
+      createEmptyInstance: GetItemRequest.$_createMessage)
     ..aI(1, _omitFieldNames ? '' : 'id', fieldType: $pb.PbFieldType.OU3)
     ..hasRequiredFields = false;
 
@@ -806,12 +858,15 @@ class GetItemRequest extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use GetItemRequest() / GetItemRequest.new instead')
   static GetItemRequest create() => GetItemRequest._();
+  static $pb.GeneratedMessage $_createMessage() => GetItemRequest._();
   @$core.override
-  GetItemRequest createEmptyInstance() => create();
+  GetItemRequest createEmptyInstance() => GetItemRequest._();
   @$core.pragma('dart2js:noInline')
-  static GetItemRequest getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<GetItemRequest>(create);
+  static GetItemRequest getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<GetItemRequest>(
+          GetItemRequest.$_createMessage);
   static GetItemRequest? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -830,7 +885,7 @@ class DeleteItemRequest extends $pb.GeneratedMessage {
   factory DeleteItemRequest({
     $core.int? id,
   }) {
-    final result = create();
+    final result = DeleteItemRequest._();
     if (id != null) result.id = id;
     return result;
   }
@@ -839,15 +894,15 @@ class DeleteItemRequest extends $pb.GeneratedMessage {
 
   factory DeleteItemRequest.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      DeleteItemRequest()..mergeFromBuffer(data, registry);
   factory DeleteItemRequest.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      DeleteItemRequest()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'DeleteItemRequest',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'item'),
-      createEmptyInstance: create)
+      createEmptyInstance: DeleteItemRequest.$_createMessage)
     ..aI(1, _omitFieldNames ? '' : 'id', fieldType: $pb.PbFieldType.OU3)
     ..hasRequiredFields = false;
 
@@ -862,12 +917,15 @@ class DeleteItemRequest extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use DeleteItemRequest() / DeleteItemRequest.new instead')
   static DeleteItemRequest create() => DeleteItemRequest._();
+  static $pb.GeneratedMessage $_createMessage() => DeleteItemRequest._();
   @$core.override
-  DeleteItemRequest createEmptyInstance() => create();
+  DeleteItemRequest createEmptyInstance() => DeleteItemRequest._();
   @$core.pragma('dart2js:noInline')
-  static DeleteItemRequest getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<DeleteItemRequest>(create);
+  static DeleteItemRequest getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<DeleteItemRequest>(
+          DeleteItemRequest.$_createMessage);
   static DeleteItemRequest? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -892,7 +950,7 @@ class MoveItemRequest extends $pb.GeneratedMessage {
     $core.bool? top,
     $core.bool? bottom,
   }) {
-    final result = create();
+    final result = MoveItemRequest._();
     if (id != null) result.id = id;
     if (beforeId != null) result.beforeId = beforeId;
     if (afterId != null) result.afterId = afterId;
@@ -907,10 +965,10 @@ class MoveItemRequest extends $pb.GeneratedMessage {
 
   factory MoveItemRequest.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      MoveItemRequest()..mergeFromBuffer(data, registry);
   factory MoveItemRequest.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      MoveItemRequest()..mergeFromJson(json, registry);
 
   static const $core.Map<$core.int, MoveItemRequest_Anchor>
       _MoveItemRequest_AnchorByTag = {
@@ -923,7 +981,7 @@ class MoveItemRequest extends $pb.GeneratedMessage {
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'MoveItemRequest',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'item'),
-      createEmptyInstance: create)
+      createEmptyInstance: MoveItemRequest.$_createMessage)
     ..oo(0, [2, 3, 6, 7])
     ..aI(1, _omitFieldNames ? '' : 'id', fieldType: $pb.PbFieldType.OU3)
     ..aI(2, _omitFieldNames ? '' : 'beforeId', fieldType: $pb.PbFieldType.OU3)
@@ -945,12 +1003,15 @@ class MoveItemRequest extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use MoveItemRequest() / MoveItemRequest.new instead')
   static MoveItemRequest create() => MoveItemRequest._();
+  static $pb.GeneratedMessage $_createMessage() => MoveItemRequest._();
   @$core.override
-  MoveItemRequest createEmptyInstance() => create();
+  MoveItemRequest createEmptyInstance() => MoveItemRequest._();
   @$core.pragma('dart2js:noInline')
-  static MoveItemRequest getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<MoveItemRequest>(create);
+  static MoveItemRequest getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<MoveItemRequest>(
+          MoveItemRequest.$_createMessage);
   static MoveItemRequest? _defaultInstance;
 
   @$pb.TagNumber(2)
@@ -1046,7 +1107,7 @@ class SetItemDoneRequest extends $pb.GeneratedMessage {
     $core.int? id,
     $core.bool? done,
   }) {
-    final result = create();
+    final result = SetItemDoneRequest._();
     if (id != null) result.id = id;
     if (done != null) result.done = done;
     return result;
@@ -1056,15 +1117,15 @@ class SetItemDoneRequest extends $pb.GeneratedMessage {
 
   factory SetItemDoneRequest.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      SetItemDoneRequest()..mergeFromBuffer(data, registry);
   factory SetItemDoneRequest.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      SetItemDoneRequest()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'SetItemDoneRequest',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'item'),
-      createEmptyInstance: create)
+      createEmptyInstance: SetItemDoneRequest.$_createMessage)
     ..aI(1, _omitFieldNames ? '' : 'id', fieldType: $pb.PbFieldType.OU3)
     ..aOB(2, _omitFieldNames ? '' : 'done')
     ..hasRequiredFields = false;
@@ -1080,12 +1141,15 @@ class SetItemDoneRequest extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use SetItemDoneRequest() / SetItemDoneRequest.new instead')
   static SetItemDoneRequest create() => SetItemDoneRequest._();
+  static $pb.GeneratedMessage $_createMessage() => SetItemDoneRequest._();
   @$core.override
-  SetItemDoneRequest createEmptyInstance() => create();
+  SetItemDoneRequest createEmptyInstance() => SetItemDoneRequest._();
   @$core.pragma('dart2js:noInline')
   static SetItemDoneRequest getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<SetItemDoneRequest>(create);
+      $pb.GeneratedMessage.$_defaultFor<SetItemDoneRequest>(
+          SetItemDoneRequest.$_createMessage);
   static SetItemDoneRequest? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -1113,7 +1177,7 @@ class UpdateItemLabelsRequest extends $pb.GeneratedMessage {
     $core.Iterable<$core.String>? add,
     $core.Iterable<$core.String>? remove,
   }) {
-    final result = create();
+    final result = UpdateItemLabelsRequest._();
     if (id != null) result.id = id;
     if (add != null) result.add.addAll(add);
     if (remove != null) result.remove.addAll(remove);
@@ -1124,15 +1188,15 @@ class UpdateItemLabelsRequest extends $pb.GeneratedMessage {
 
   factory UpdateItemLabelsRequest.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      UpdateItemLabelsRequest()..mergeFromBuffer(data, registry);
   factory UpdateItemLabelsRequest.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      UpdateItemLabelsRequest()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'UpdateItemLabelsRequest',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'item'),
-      createEmptyInstance: create)
+      createEmptyInstance: UpdateItemLabelsRequest.$_createMessage)
     ..aI(1, _omitFieldNames ? '' : 'id', fieldType: $pb.PbFieldType.OU3)
     ..pPS(2, _omitFieldNames ? '' : 'add')
     ..pPS(3, _omitFieldNames ? '' : 'remove')
@@ -1150,12 +1214,16 @@ class UpdateItemLabelsRequest extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use UpdateItemLabelsRequest() / UpdateItemLabelsRequest.new instead')
   static UpdateItemLabelsRequest create() => UpdateItemLabelsRequest._();
+  static $pb.GeneratedMessage $_createMessage() => UpdateItemLabelsRequest._();
   @$core.override
-  UpdateItemLabelsRequest createEmptyInstance() => create();
+  UpdateItemLabelsRequest createEmptyInstance() => UpdateItemLabelsRequest._();
   @$core.pragma('dart2js:noInline')
   static UpdateItemLabelsRequest getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<UpdateItemLabelsRequest>(create);
+      $pb.GeneratedMessage.$_defaultFor<UpdateItemLabelsRequest>(
+          UpdateItemLabelsRequest.$_createMessage);
   static UpdateItemLabelsRequest? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -1183,7 +1251,7 @@ class UpdateItemLinksRequest extends $pb.GeneratedMessage {
     $core.Iterable<$core.int>? add,
     $core.Iterable<$core.int>? remove,
   }) {
-    final result = create();
+    final result = UpdateItemLinksRequest._();
     if (id != null) result.id = id;
     if (add != null) result.add.addAll(add);
     if (remove != null) result.remove.addAll(remove);
@@ -1194,15 +1262,15 @@ class UpdateItemLinksRequest extends $pb.GeneratedMessage {
 
   factory UpdateItemLinksRequest.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      UpdateItemLinksRequest()..mergeFromBuffer(data, registry);
   factory UpdateItemLinksRequest.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      UpdateItemLinksRequest()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'UpdateItemLinksRequest',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'item'),
-      createEmptyInstance: create)
+      createEmptyInstance: UpdateItemLinksRequest.$_createMessage)
     ..aI(1, _omitFieldNames ? '' : 'id', fieldType: $pb.PbFieldType.OU3)
     ..p<$core.int>(2, _omitFieldNames ? '' : 'add', $pb.PbFieldType.KU3)
     ..p<$core.int>(3, _omitFieldNames ? '' : 'remove', $pb.PbFieldType.KU3)
@@ -1220,12 +1288,16 @@ class UpdateItemLinksRequest extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use UpdateItemLinksRequest() / UpdateItemLinksRequest.new instead')
   static UpdateItemLinksRequest create() => UpdateItemLinksRequest._();
+  static $pb.GeneratedMessage $_createMessage() => UpdateItemLinksRequest._();
   @$core.override
-  UpdateItemLinksRequest createEmptyInstance() => create();
+  UpdateItemLinksRequest createEmptyInstance() => UpdateItemLinksRequest._();
   @$core.pragma('dart2js:noInline')
   static UpdateItemLinksRequest getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<UpdateItemLinksRequest>(create);
+      $pb.GeneratedMessage.$_defaultFor<UpdateItemLinksRequest>(
+          UpdateItemLinksRequest.$_createMessage);
   static UpdateItemLinksRequest? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -1253,7 +1325,7 @@ class UpdateItemDueDateRequest extends $pb.GeneratedMessage {
     $core.int? id,
     $2.Timestamp? dueDate,
   }) {
-    final result = create();
+    final result = UpdateItemDueDateRequest._();
     if (id != null) result.id = id;
     if (dueDate != null) result.dueDate = dueDate;
     return result;
@@ -1263,18 +1335,18 @@ class UpdateItemDueDateRequest extends $pb.GeneratedMessage {
 
   factory UpdateItemDueDateRequest.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      UpdateItemDueDateRequest()..mergeFromBuffer(data, registry);
   factory UpdateItemDueDateRequest.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      UpdateItemDueDateRequest()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'UpdateItemDueDateRequest',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'item'),
-      createEmptyInstance: create)
+      createEmptyInstance: UpdateItemDueDateRequest.$_createMessage)
     ..aI(1, _omitFieldNames ? '' : 'id', fieldType: $pb.PbFieldType.OU3)
     ..aOM<$2.Timestamp>(2, _omitFieldNames ? '' : 'dueDate',
-        subBuilder: $2.Timestamp.create)
+        subBuilder: $2.Timestamp.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -1289,12 +1361,17 @@ class UpdateItemDueDateRequest extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use UpdateItemDueDateRequest() / UpdateItemDueDateRequest.new instead')
   static UpdateItemDueDateRequest create() => UpdateItemDueDateRequest._();
+  static $pb.GeneratedMessage $_createMessage() => UpdateItemDueDateRequest._();
   @$core.override
-  UpdateItemDueDateRequest createEmptyInstance() => create();
+  UpdateItemDueDateRequest createEmptyInstance() =>
+      UpdateItemDueDateRequest._();
   @$core.pragma('dart2js:noInline')
   static UpdateItemDueDateRequest getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<UpdateItemDueDateRequest>(create);
+      $pb.GeneratedMessage.$_defaultFor<UpdateItemDueDateRequest>(
+          UpdateItemDueDateRequest.$_createMessage);
   static UpdateItemDueDateRequest? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -1319,6 +1396,83 @@ class UpdateItemDueDateRequest extends $pb.GeneratedMessage {
   $2.Timestamp ensureDueDate() => $_ensure(1);
 }
 
+class UpdateItemCalendarEventRequest extends $pb.GeneratedMessage {
+  factory UpdateItemCalendarEventRequest({
+    $core.int? id,
+    $core.String? calendarEventUrl,
+  }) {
+    final result = UpdateItemCalendarEventRequest._();
+    if (id != null) result.id = id;
+    if (calendarEventUrl != null) result.calendarEventUrl = calendarEventUrl;
+    return result;
+  }
+
+  UpdateItemCalendarEventRequest._();
+
+  factory UpdateItemCalendarEventRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      UpdateItemCalendarEventRequest()..mergeFromBuffer(data, registry);
+  factory UpdateItemCalendarEventRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      UpdateItemCalendarEventRequest()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'UpdateItemCalendarEventRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'item'),
+      createEmptyInstance: UpdateItemCalendarEventRequest.$_createMessage)
+    ..aI(1, _omitFieldNames ? '' : 'id', fieldType: $pb.PbFieldType.OU3)
+    ..aOS(2, _omitFieldNames ? '' : 'calendarEventUrl')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  UpdateItemCalendarEventRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  UpdateItemCalendarEventRequest copyWith(
+          void Function(UpdateItemCalendarEventRequest) updates) =>
+      super.copyWith(
+              (message) => updates(message as UpdateItemCalendarEventRequest))
+          as UpdateItemCalendarEventRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use UpdateItemCalendarEventRequest() / UpdateItemCalendarEventRequest.new instead')
+  static UpdateItemCalendarEventRequest create() =>
+      UpdateItemCalendarEventRequest._();
+  static $pb.GeneratedMessage $_createMessage() =>
+      UpdateItemCalendarEventRequest._();
+  @$core.override
+  UpdateItemCalendarEventRequest createEmptyInstance() =>
+      UpdateItemCalendarEventRequest._();
+  @$core.pragma('dart2js:noInline')
+  static UpdateItemCalendarEventRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<UpdateItemCalendarEventRequest>(
+          UpdateItemCalendarEventRequest.$_createMessage);
+  static UpdateItemCalendarEventRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.int get id => $_getIZ(0);
+  @$pb.TagNumber(1)
+  set id($core.int value) => $_setUnsignedInt32(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearId() => $_clearField(1);
+
+  /// calendar_event_url sets the link to a Google Calendar event; an empty
+  /// string clears it.
+  @$pb.TagNumber(2)
+  $core.String get calendarEventUrl => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set calendarEventUrl($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasCalendarEventUrl() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearCalendarEventUrl() => $_clearField(2);
+}
+
 /// UpdateItemRequest changes the editable text fields of an item. The title
 /// must be non-empty; an empty description clears the field.
 class UpdateItemRequest extends $pb.GeneratedMessage {
@@ -1327,7 +1481,7 @@ class UpdateItemRequest extends $pb.GeneratedMessage {
     $core.String? title,
     $core.String? description,
   }) {
-    final result = create();
+    final result = UpdateItemRequest._();
     if (id != null) result.id = id;
     if (title != null) result.title = title;
     if (description != null) result.description = description;
@@ -1338,15 +1492,15 @@ class UpdateItemRequest extends $pb.GeneratedMessage {
 
   factory UpdateItemRequest.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      UpdateItemRequest()..mergeFromBuffer(data, registry);
   factory UpdateItemRequest.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      UpdateItemRequest()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'UpdateItemRequest',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'item'),
-      createEmptyInstance: create)
+      createEmptyInstance: UpdateItemRequest.$_createMessage)
     ..aI(1, _omitFieldNames ? '' : 'id', fieldType: $pb.PbFieldType.OU3)
     ..aOS(2, _omitFieldNames ? '' : 'title')
     ..aOS(3, _omitFieldNames ? '' : 'description')
@@ -1363,12 +1517,15 @@ class UpdateItemRequest extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use UpdateItemRequest() / UpdateItemRequest.new instead')
   static UpdateItemRequest create() => UpdateItemRequest._();
+  static $pb.GeneratedMessage $_createMessage() => UpdateItemRequest._();
   @$core.override
-  UpdateItemRequest createEmptyInstance() => create();
+  UpdateItemRequest createEmptyInstance() => UpdateItemRequest._();
   @$core.pragma('dart2js:noInline')
-  static UpdateItemRequest getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<UpdateItemRequest>(create);
+  static UpdateItemRequest getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<UpdateItemRequest>(
+          UpdateItemRequest.$_createMessage);
   static UpdateItemRequest? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -1400,21 +1557,21 @@ class UpdateItemRequest extends $pb.GeneratedMessage {
 }
 
 class ListLabelsRequest extends $pb.GeneratedMessage {
-  factory ListLabelsRequest() => create();
+  factory ListLabelsRequest() => ListLabelsRequest._();
 
   ListLabelsRequest._();
 
   factory ListLabelsRequest.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      ListLabelsRequest()..mergeFromBuffer(data, registry);
   factory ListLabelsRequest.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      ListLabelsRequest()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'ListLabelsRequest',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'item'),
-      createEmptyInstance: create)
+      createEmptyInstance: ListLabelsRequest.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -1428,12 +1585,15 @@ class ListLabelsRequest extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use ListLabelsRequest() / ListLabelsRequest.new instead')
   static ListLabelsRequest create() => ListLabelsRequest._();
+  static $pb.GeneratedMessage $_createMessage() => ListLabelsRequest._();
   @$core.override
-  ListLabelsRequest createEmptyInstance() => create();
+  ListLabelsRequest createEmptyInstance() => ListLabelsRequest._();
   @$core.pragma('dart2js:noInline')
-  static ListLabelsRequest getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<ListLabelsRequest>(create);
+  static ListLabelsRequest getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ListLabelsRequest>(
+          ListLabelsRequest.$_createMessage);
   static ListLabelsRequest? _defaultInstance;
 }
 
@@ -1441,7 +1601,7 @@ class ListLabelsResponse extends $pb.GeneratedMessage {
   factory ListLabelsResponse({
     $core.Iterable<Label>? labels,
   }) {
-    final result = create();
+    final result = ListLabelsResponse._();
     if (labels != null) result.labels.addAll(labels);
     return result;
   }
@@ -1450,16 +1610,17 @@ class ListLabelsResponse extends $pb.GeneratedMessage {
 
   factory ListLabelsResponse.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      ListLabelsResponse()..mergeFromBuffer(data, registry);
   factory ListLabelsResponse.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      ListLabelsResponse()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'ListLabelsResponse',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'item'),
-      createEmptyInstance: create)
-    ..pPM<Label>(1, _omitFieldNames ? '' : 'labels', subBuilder: Label.create)
+      createEmptyInstance: ListLabelsResponse.$_createMessage)
+    ..pPM<Label>(1, _omitFieldNames ? '' : 'labels',
+        subBuilder: Label.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -1473,12 +1634,15 @@ class ListLabelsResponse extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use ListLabelsResponse() / ListLabelsResponse.new instead')
   static ListLabelsResponse create() => ListLabelsResponse._();
+  static $pb.GeneratedMessage $_createMessage() => ListLabelsResponse._();
   @$core.override
-  ListLabelsResponse createEmptyInstance() => create();
+  ListLabelsResponse createEmptyInstance() => ListLabelsResponse._();
   @$core.pragma('dart2js:noInline')
   static ListLabelsResponse getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<ListLabelsResponse>(create);
+      $pb.GeneratedMessage.$_defaultFor<ListLabelsResponse>(
+          ListLabelsResponse.$_createMessage);
   static ListLabelsResponse? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -1490,7 +1654,7 @@ class CreateLabelRequest extends $pb.GeneratedMessage {
     $core.String? name,
     $core.String? colour,
   }) {
-    final result = create();
+    final result = CreateLabelRequest._();
     if (name != null) result.name = name;
     if (colour != null) result.colour = colour;
     return result;
@@ -1500,15 +1664,15 @@ class CreateLabelRequest extends $pb.GeneratedMessage {
 
   factory CreateLabelRequest.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      CreateLabelRequest()..mergeFromBuffer(data, registry);
   factory CreateLabelRequest.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      CreateLabelRequest()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'CreateLabelRequest',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'item'),
-      createEmptyInstance: create)
+      createEmptyInstance: CreateLabelRequest.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'name')
     ..aOS(2, _omitFieldNames ? '' : 'colour')
     ..hasRequiredFields = false;
@@ -1524,12 +1688,15 @@ class CreateLabelRequest extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use CreateLabelRequest() / CreateLabelRequest.new instead')
   static CreateLabelRequest create() => CreateLabelRequest._();
+  static $pb.GeneratedMessage $_createMessage() => CreateLabelRequest._();
   @$core.override
-  CreateLabelRequest createEmptyInstance() => create();
+  CreateLabelRequest createEmptyInstance() => CreateLabelRequest._();
   @$core.pragma('dart2js:noInline')
   static CreateLabelRequest getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<CreateLabelRequest>(create);
+      $pb.GeneratedMessage.$_defaultFor<CreateLabelRequest>(
+          CreateLabelRequest.$_createMessage);
   static CreateLabelRequest? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -1557,7 +1724,7 @@ class RenameLabelRequest extends $pb.GeneratedMessage {
     $core.String? name,
     $core.String? colour,
   }) {
-    final result = create();
+    final result = RenameLabelRequest._();
     if (id != null) result.id = id;
     if (name != null) result.name = name;
     if (colour != null) result.colour = colour;
@@ -1568,15 +1735,15 @@ class RenameLabelRequest extends $pb.GeneratedMessage {
 
   factory RenameLabelRequest.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      RenameLabelRequest()..mergeFromBuffer(data, registry);
   factory RenameLabelRequest.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      RenameLabelRequest()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'RenameLabelRequest',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'item'),
-      createEmptyInstance: create)
+      createEmptyInstance: RenameLabelRequest.$_createMessage)
     ..aI(1, _omitFieldNames ? '' : 'id', fieldType: $pb.PbFieldType.OU3)
     ..aOS(2, _omitFieldNames ? '' : 'name')
     ..aOS(3, _omitFieldNames ? '' : 'colour')
@@ -1593,12 +1760,15 @@ class RenameLabelRequest extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use RenameLabelRequest() / RenameLabelRequest.new instead')
   static RenameLabelRequest create() => RenameLabelRequest._();
+  static $pb.GeneratedMessage $_createMessage() => RenameLabelRequest._();
   @$core.override
-  RenameLabelRequest createEmptyInstance() => create();
+  RenameLabelRequest createEmptyInstance() => RenameLabelRequest._();
   @$core.pragma('dart2js:noInline')
   static RenameLabelRequest getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<RenameLabelRequest>(create);
+      $pb.GeneratedMessage.$_defaultFor<RenameLabelRequest>(
+          RenameLabelRequest.$_createMessage);
   static RenameLabelRequest? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -1633,7 +1803,7 @@ class DeleteLabelRequest extends $pb.GeneratedMessage {
   factory DeleteLabelRequest({
     $core.int? id,
   }) {
-    final result = create();
+    final result = DeleteLabelRequest._();
     if (id != null) result.id = id;
     return result;
   }
@@ -1642,15 +1812,15 @@ class DeleteLabelRequest extends $pb.GeneratedMessage {
 
   factory DeleteLabelRequest.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      DeleteLabelRequest()..mergeFromBuffer(data, registry);
   factory DeleteLabelRequest.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      DeleteLabelRequest()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'DeleteLabelRequest',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'item'),
-      createEmptyInstance: create)
+      createEmptyInstance: DeleteLabelRequest.$_createMessage)
     ..aI(1, _omitFieldNames ? '' : 'id', fieldType: $pb.PbFieldType.OU3)
     ..hasRequiredFields = false;
 
@@ -1665,12 +1835,15 @@ class DeleteLabelRequest extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use DeleteLabelRequest() / DeleteLabelRequest.new instead')
   static DeleteLabelRequest create() => DeleteLabelRequest._();
+  static $pb.GeneratedMessage $_createMessage() => DeleteLabelRequest._();
   @$core.override
-  DeleteLabelRequest createEmptyInstance() => create();
+  DeleteLabelRequest createEmptyInstance() => DeleteLabelRequest._();
   @$core.pragma('dart2js:noInline')
   static DeleteLabelRequest getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<DeleteLabelRequest>(create);
+      $pb.GeneratedMessage.$_defaultFor<DeleteLabelRequest>(
+          DeleteLabelRequest.$_createMessage);
   static DeleteLabelRequest? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -1688,7 +1861,7 @@ class SetItemEffortRequest extends $pb.GeneratedMessage {
     $core.int? id,
     $core.String? effort,
   }) {
-    final result = create();
+    final result = SetItemEffortRequest._();
     if (id != null) result.id = id;
     if (effort != null) result.effort = effort;
     return result;
@@ -1698,15 +1871,15 @@ class SetItemEffortRequest extends $pb.GeneratedMessage {
 
   factory SetItemEffortRequest.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      SetItemEffortRequest()..mergeFromBuffer(data, registry);
   factory SetItemEffortRequest.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      SetItemEffortRequest()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'SetItemEffortRequest',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'item'),
-      createEmptyInstance: create)
+      createEmptyInstance: SetItemEffortRequest.$_createMessage)
     ..aI(1, _omitFieldNames ? '' : 'id', fieldType: $pb.PbFieldType.OU3)
     ..aOS(2, _omitFieldNames ? '' : 'effort')
     ..hasRequiredFields = false;
@@ -1722,12 +1895,16 @@ class SetItemEffortRequest extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use SetItemEffortRequest() / SetItemEffortRequest.new instead')
   static SetItemEffortRequest create() => SetItemEffortRequest._();
+  static $pb.GeneratedMessage $_createMessage() => SetItemEffortRequest._();
   @$core.override
-  SetItemEffortRequest createEmptyInstance() => create();
+  SetItemEffortRequest createEmptyInstance() => SetItemEffortRequest._();
   @$core.pragma('dart2js:noInline')
   static SetItemEffortRequest getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<SetItemEffortRequest>(create);
+      $pb.GeneratedMessage.$_defaultFor<SetItemEffortRequest>(
+          SetItemEffortRequest.$_createMessage);
   static SetItemEffortRequest? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -1752,21 +1929,21 @@ class SetItemEffortRequest extends $pb.GeneratedMessage {
 }
 
 class ListEffortsRequest extends $pb.GeneratedMessage {
-  factory ListEffortsRequest() => create();
+  factory ListEffortsRequest() => ListEffortsRequest._();
 
   ListEffortsRequest._();
 
   factory ListEffortsRequest.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      ListEffortsRequest()..mergeFromBuffer(data, registry);
   factory ListEffortsRequest.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      ListEffortsRequest()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'ListEffortsRequest',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'item'),
-      createEmptyInstance: create)
+      createEmptyInstance: ListEffortsRequest.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -1780,12 +1957,15 @@ class ListEffortsRequest extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use ListEffortsRequest() / ListEffortsRequest.new instead')
   static ListEffortsRequest create() => ListEffortsRequest._();
+  static $pb.GeneratedMessage $_createMessage() => ListEffortsRequest._();
   @$core.override
-  ListEffortsRequest createEmptyInstance() => create();
+  ListEffortsRequest createEmptyInstance() => ListEffortsRequest._();
   @$core.pragma('dart2js:noInline')
   static ListEffortsRequest getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<ListEffortsRequest>(create);
+      $pb.GeneratedMessage.$_defaultFor<ListEffortsRequest>(
+          ListEffortsRequest.$_createMessage);
   static ListEffortsRequest? _defaultInstance;
 }
 
@@ -1793,7 +1973,7 @@ class ListEffortsResponse extends $pb.GeneratedMessage {
   factory ListEffortsResponse({
     $core.Iterable<Effort>? efforts,
   }) {
-    final result = create();
+    final result = ListEffortsResponse._();
     if (efforts != null) result.efforts.addAll(efforts);
     return result;
   }
@@ -1802,17 +1982,17 @@ class ListEffortsResponse extends $pb.GeneratedMessage {
 
   factory ListEffortsResponse.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      ListEffortsResponse()..mergeFromBuffer(data, registry);
   factory ListEffortsResponse.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      ListEffortsResponse()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'ListEffortsResponse',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'item'),
-      createEmptyInstance: create)
+      createEmptyInstance: ListEffortsResponse.$_createMessage)
     ..pPM<Effort>(1, _omitFieldNames ? '' : 'efforts',
-        subBuilder: Effort.create)
+        subBuilder: Effort.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -1826,12 +2006,16 @@ class ListEffortsResponse extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core
+      .Deprecated('Use ListEffortsResponse() / ListEffortsResponse.new instead')
   static ListEffortsResponse create() => ListEffortsResponse._();
+  static $pb.GeneratedMessage $_createMessage() => ListEffortsResponse._();
   @$core.override
-  ListEffortsResponse createEmptyInstance() => create();
+  ListEffortsResponse createEmptyInstance() => ListEffortsResponse._();
   @$core.pragma('dart2js:noInline')
   static ListEffortsResponse getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<ListEffortsResponse>(create);
+      $pb.GeneratedMessage.$_defaultFor<ListEffortsResponse>(
+          ListEffortsResponse.$_createMessage);
   static ListEffortsResponse? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -1842,7 +2026,7 @@ class CreateEffortRequest extends $pb.GeneratedMessage {
   factory CreateEffortRequest({
     $core.String? name,
   }) {
-    final result = create();
+    final result = CreateEffortRequest._();
     if (name != null) result.name = name;
     return result;
   }
@@ -1851,15 +2035,15 @@ class CreateEffortRequest extends $pb.GeneratedMessage {
 
   factory CreateEffortRequest.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      CreateEffortRequest()..mergeFromBuffer(data, registry);
   factory CreateEffortRequest.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      CreateEffortRequest()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'CreateEffortRequest',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'item'),
-      createEmptyInstance: create)
+      createEmptyInstance: CreateEffortRequest.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'name')
     ..hasRequiredFields = false;
 
@@ -1874,12 +2058,16 @@ class CreateEffortRequest extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core
+      .Deprecated('Use CreateEffortRequest() / CreateEffortRequest.new instead')
   static CreateEffortRequest create() => CreateEffortRequest._();
+  static $pb.GeneratedMessage $_createMessage() => CreateEffortRequest._();
   @$core.override
-  CreateEffortRequest createEmptyInstance() => create();
+  CreateEffortRequest createEmptyInstance() => CreateEffortRequest._();
   @$core.pragma('dart2js:noInline')
   static CreateEffortRequest getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<CreateEffortRequest>(create);
+      $pb.GeneratedMessage.$_defaultFor<CreateEffortRequest>(
+          CreateEffortRequest.$_createMessage);
   static CreateEffortRequest? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -1897,7 +2085,7 @@ class RenameEffortRequest extends $pb.GeneratedMessage {
     $core.int? id,
     $core.String? name,
   }) {
-    final result = create();
+    final result = RenameEffortRequest._();
     if (id != null) result.id = id;
     if (name != null) result.name = name;
     return result;
@@ -1907,15 +2095,15 @@ class RenameEffortRequest extends $pb.GeneratedMessage {
 
   factory RenameEffortRequest.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      RenameEffortRequest()..mergeFromBuffer(data, registry);
   factory RenameEffortRequest.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      RenameEffortRequest()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'RenameEffortRequest',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'item'),
-      createEmptyInstance: create)
+      createEmptyInstance: RenameEffortRequest.$_createMessage)
     ..aI(1, _omitFieldNames ? '' : 'id', fieldType: $pb.PbFieldType.OU3)
     ..aOS(2, _omitFieldNames ? '' : 'name')
     ..hasRequiredFields = false;
@@ -1931,12 +2119,16 @@ class RenameEffortRequest extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core
+      .Deprecated('Use RenameEffortRequest() / RenameEffortRequest.new instead')
   static RenameEffortRequest create() => RenameEffortRequest._();
+  static $pb.GeneratedMessage $_createMessage() => RenameEffortRequest._();
   @$core.override
-  RenameEffortRequest createEmptyInstance() => create();
+  RenameEffortRequest createEmptyInstance() => RenameEffortRequest._();
   @$core.pragma('dart2js:noInline')
   static RenameEffortRequest getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<RenameEffortRequest>(create);
+      $pb.GeneratedMessage.$_defaultFor<RenameEffortRequest>(
+          RenameEffortRequest.$_createMessage);
   static RenameEffortRequest? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -1962,7 +2154,7 @@ class DeleteEffortRequest extends $pb.GeneratedMessage {
   factory DeleteEffortRequest({
     $core.int? id,
   }) {
-    final result = create();
+    final result = DeleteEffortRequest._();
     if (id != null) result.id = id;
     return result;
   }
@@ -1971,15 +2163,15 @@ class DeleteEffortRequest extends $pb.GeneratedMessage {
 
   factory DeleteEffortRequest.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      DeleteEffortRequest()..mergeFromBuffer(data, registry);
   factory DeleteEffortRequest.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      DeleteEffortRequest()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'DeleteEffortRequest',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'item'),
-      createEmptyInstance: create)
+      createEmptyInstance: DeleteEffortRequest.$_createMessage)
     ..aI(1, _omitFieldNames ? '' : 'id', fieldType: $pb.PbFieldType.OU3)
     ..hasRequiredFields = false;
 
@@ -1994,12 +2186,16 @@ class DeleteEffortRequest extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core
+      .Deprecated('Use DeleteEffortRequest() / DeleteEffortRequest.new instead')
   static DeleteEffortRequest create() => DeleteEffortRequest._();
+  static $pb.GeneratedMessage $_createMessage() => DeleteEffortRequest._();
   @$core.override
-  DeleteEffortRequest createEmptyInstance() => create();
+  DeleteEffortRequest createEmptyInstance() => DeleteEffortRequest._();
   @$core.pragma('dart2js:noInline')
   static DeleteEffortRequest getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<DeleteEffortRequest>(create);
+      $pb.GeneratedMessage.$_defaultFor<DeleteEffortRequest>(
+          DeleteEffortRequest.$_createMessage);
   static DeleteEffortRequest? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -2016,7 +2212,7 @@ class ListBlockersRequest extends $pb.GeneratedMessage {
   factory ListBlockersRequest({
     $core.int? itemId,
   }) {
-    final result = create();
+    final result = ListBlockersRequest._();
     if (itemId != null) result.itemId = itemId;
     return result;
   }
@@ -2025,15 +2221,15 @@ class ListBlockersRequest extends $pb.GeneratedMessage {
 
   factory ListBlockersRequest.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      ListBlockersRequest()..mergeFromBuffer(data, registry);
   factory ListBlockersRequest.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      ListBlockersRequest()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'ListBlockersRequest',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'item'),
-      createEmptyInstance: create)
+      createEmptyInstance: ListBlockersRequest.$_createMessage)
     ..aI(1, _omitFieldNames ? '' : 'itemId', fieldType: $pb.PbFieldType.OU3)
     ..hasRequiredFields = false;
 
@@ -2048,12 +2244,16 @@ class ListBlockersRequest extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core
+      .Deprecated('Use ListBlockersRequest() / ListBlockersRequest.new instead')
   static ListBlockersRequest create() => ListBlockersRequest._();
+  static $pb.GeneratedMessage $_createMessage() => ListBlockersRequest._();
   @$core.override
-  ListBlockersRequest createEmptyInstance() => create();
+  ListBlockersRequest createEmptyInstance() => ListBlockersRequest._();
   @$core.pragma('dart2js:noInline')
   static ListBlockersRequest getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<ListBlockersRequest>(create);
+      $pb.GeneratedMessage.$_defaultFor<ListBlockersRequest>(
+          ListBlockersRequest.$_createMessage);
   static ListBlockersRequest? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -2070,7 +2270,7 @@ class ListBlockersResponse extends $pb.GeneratedMessage {
   factory ListBlockersResponse({
     $core.Iterable<Blocker>? blockers,
   }) {
-    final result = create();
+    final result = ListBlockersResponse._();
     if (blockers != null) result.blockers.addAll(blockers);
     return result;
   }
@@ -2079,17 +2279,17 @@ class ListBlockersResponse extends $pb.GeneratedMessage {
 
   factory ListBlockersResponse.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      ListBlockersResponse()..mergeFromBuffer(data, registry);
   factory ListBlockersResponse.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      ListBlockersResponse()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'ListBlockersResponse',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'item'),
-      createEmptyInstance: create)
+      createEmptyInstance: ListBlockersResponse.$_createMessage)
     ..pPM<Blocker>(1, _omitFieldNames ? '' : 'blockers',
-        subBuilder: Blocker.create)
+        subBuilder: Blocker.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -2103,12 +2303,16 @@ class ListBlockersResponse extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use ListBlockersResponse() / ListBlockersResponse.new instead')
   static ListBlockersResponse create() => ListBlockersResponse._();
+  static $pb.GeneratedMessage $_createMessage() => ListBlockersResponse._();
   @$core.override
-  ListBlockersResponse createEmptyInstance() => create();
+  ListBlockersResponse createEmptyInstance() => ListBlockersResponse._();
   @$core.pragma('dart2js:noInline')
   static ListBlockersResponse getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<ListBlockersResponse>(create);
+      $pb.GeneratedMessage.$_defaultFor<ListBlockersResponse>(
+          ListBlockersResponse.$_createMessage);
   static ListBlockersResponse? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -2120,7 +2324,7 @@ class CreateBlockerRequest extends $pb.GeneratedMessage {
     $core.int? itemId,
     $core.String? description,
   }) {
-    final result = create();
+    final result = CreateBlockerRequest._();
     if (itemId != null) result.itemId = itemId;
     if (description != null) result.description = description;
     return result;
@@ -2130,15 +2334,15 @@ class CreateBlockerRequest extends $pb.GeneratedMessage {
 
   factory CreateBlockerRequest.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      CreateBlockerRequest()..mergeFromBuffer(data, registry);
   factory CreateBlockerRequest.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      CreateBlockerRequest()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'CreateBlockerRequest',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'item'),
-      createEmptyInstance: create)
+      createEmptyInstance: CreateBlockerRequest.$_createMessage)
     ..aI(1, _omitFieldNames ? '' : 'itemId', fieldType: $pb.PbFieldType.OU3)
     ..aOS(2, _omitFieldNames ? '' : 'description')
     ..hasRequiredFields = false;
@@ -2154,12 +2358,16 @@ class CreateBlockerRequest extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use CreateBlockerRequest() / CreateBlockerRequest.new instead')
   static CreateBlockerRequest create() => CreateBlockerRequest._();
+  static $pb.GeneratedMessage $_createMessage() => CreateBlockerRequest._();
   @$core.override
-  CreateBlockerRequest createEmptyInstance() => create();
+  CreateBlockerRequest createEmptyInstance() => CreateBlockerRequest._();
   @$core.pragma('dart2js:noInline')
   static CreateBlockerRequest getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<CreateBlockerRequest>(create);
+      $pb.GeneratedMessage.$_defaultFor<CreateBlockerRequest>(
+          CreateBlockerRequest.$_createMessage);
   static CreateBlockerRequest? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -2186,7 +2394,7 @@ class UpdateBlockerRequest extends $pb.GeneratedMessage {
     $core.int? id,
     $core.String? description,
   }) {
-    final result = create();
+    final result = UpdateBlockerRequest._();
     if (id != null) result.id = id;
     if (description != null) result.description = description;
     return result;
@@ -2196,15 +2404,15 @@ class UpdateBlockerRequest extends $pb.GeneratedMessage {
 
   factory UpdateBlockerRequest.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      UpdateBlockerRequest()..mergeFromBuffer(data, registry);
   factory UpdateBlockerRequest.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      UpdateBlockerRequest()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'UpdateBlockerRequest',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'item'),
-      createEmptyInstance: create)
+      createEmptyInstance: UpdateBlockerRequest.$_createMessage)
     ..aI(1, _omitFieldNames ? '' : 'id', fieldType: $pb.PbFieldType.OU3)
     ..aOS(2, _omitFieldNames ? '' : 'description')
     ..hasRequiredFields = false;
@@ -2220,12 +2428,16 @@ class UpdateBlockerRequest extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use UpdateBlockerRequest() / UpdateBlockerRequest.new instead')
   static UpdateBlockerRequest create() => UpdateBlockerRequest._();
+  static $pb.GeneratedMessage $_createMessage() => UpdateBlockerRequest._();
   @$core.override
-  UpdateBlockerRequest createEmptyInstance() => create();
+  UpdateBlockerRequest createEmptyInstance() => UpdateBlockerRequest._();
   @$core.pragma('dart2js:noInline')
   static UpdateBlockerRequest getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<UpdateBlockerRequest>(create);
+      $pb.GeneratedMessage.$_defaultFor<UpdateBlockerRequest>(
+          UpdateBlockerRequest.$_createMessage);
   static UpdateBlockerRequest? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -2251,7 +2463,7 @@ class DeleteBlockerRequest extends $pb.GeneratedMessage {
   factory DeleteBlockerRequest({
     $core.int? id,
   }) {
-    final result = create();
+    final result = DeleteBlockerRequest._();
     if (id != null) result.id = id;
     return result;
   }
@@ -2260,15 +2472,15 @@ class DeleteBlockerRequest extends $pb.GeneratedMessage {
 
   factory DeleteBlockerRequest.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      DeleteBlockerRequest()..mergeFromBuffer(data, registry);
   factory DeleteBlockerRequest.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      DeleteBlockerRequest()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'DeleteBlockerRequest',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'item'),
-      createEmptyInstance: create)
+      createEmptyInstance: DeleteBlockerRequest.$_createMessage)
     ..aI(1, _omitFieldNames ? '' : 'id', fieldType: $pb.PbFieldType.OU3)
     ..hasRequiredFields = false;
 
@@ -2283,12 +2495,16 @@ class DeleteBlockerRequest extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use DeleteBlockerRequest() / DeleteBlockerRequest.new instead')
   static DeleteBlockerRequest create() => DeleteBlockerRequest._();
+  static $pb.GeneratedMessage $_createMessage() => DeleteBlockerRequest._();
   @$core.override
-  DeleteBlockerRequest createEmptyInstance() => create();
+  DeleteBlockerRequest createEmptyInstance() => DeleteBlockerRequest._();
   @$core.pragma('dart2js:noInline')
   static DeleteBlockerRequest getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<DeleteBlockerRequest>(create);
+      $pb.GeneratedMessage.$_defaultFor<DeleteBlockerRequest>(
+          DeleteBlockerRequest.$_createMessage);
   static DeleteBlockerRequest? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -2305,7 +2521,7 @@ class ListCommentsRequest extends $pb.GeneratedMessage {
   factory ListCommentsRequest({
     $core.int? itemId,
   }) {
-    final result = create();
+    final result = ListCommentsRequest._();
     if (itemId != null) result.itemId = itemId;
     return result;
   }
@@ -2314,15 +2530,15 @@ class ListCommentsRequest extends $pb.GeneratedMessage {
 
   factory ListCommentsRequest.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      ListCommentsRequest()..mergeFromBuffer(data, registry);
   factory ListCommentsRequest.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      ListCommentsRequest()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'ListCommentsRequest',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'item'),
-      createEmptyInstance: create)
+      createEmptyInstance: ListCommentsRequest.$_createMessage)
     ..aI(1, _omitFieldNames ? '' : 'itemId', fieldType: $pb.PbFieldType.OU3)
     ..hasRequiredFields = false;
 
@@ -2337,12 +2553,16 @@ class ListCommentsRequest extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core
+      .Deprecated('Use ListCommentsRequest() / ListCommentsRequest.new instead')
   static ListCommentsRequest create() => ListCommentsRequest._();
+  static $pb.GeneratedMessage $_createMessage() => ListCommentsRequest._();
   @$core.override
-  ListCommentsRequest createEmptyInstance() => create();
+  ListCommentsRequest createEmptyInstance() => ListCommentsRequest._();
   @$core.pragma('dart2js:noInline')
   static ListCommentsRequest getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<ListCommentsRequest>(create);
+      $pb.GeneratedMessage.$_defaultFor<ListCommentsRequest>(
+          ListCommentsRequest.$_createMessage);
   static ListCommentsRequest? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -2359,7 +2579,7 @@ class ListCommentsResponse extends $pb.GeneratedMessage {
   factory ListCommentsResponse({
     $core.Iterable<Comment>? comments,
   }) {
-    final result = create();
+    final result = ListCommentsResponse._();
     if (comments != null) result.comments.addAll(comments);
     return result;
   }
@@ -2368,17 +2588,17 @@ class ListCommentsResponse extends $pb.GeneratedMessage {
 
   factory ListCommentsResponse.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      ListCommentsResponse()..mergeFromBuffer(data, registry);
   factory ListCommentsResponse.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      ListCommentsResponse()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'ListCommentsResponse',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'item'),
-      createEmptyInstance: create)
+      createEmptyInstance: ListCommentsResponse.$_createMessage)
     ..pPM<Comment>(1, _omitFieldNames ? '' : 'comments',
-        subBuilder: Comment.create)
+        subBuilder: Comment.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -2392,12 +2612,16 @@ class ListCommentsResponse extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use ListCommentsResponse() / ListCommentsResponse.new instead')
   static ListCommentsResponse create() => ListCommentsResponse._();
+  static $pb.GeneratedMessage $_createMessage() => ListCommentsResponse._();
   @$core.override
-  ListCommentsResponse createEmptyInstance() => create();
+  ListCommentsResponse createEmptyInstance() => ListCommentsResponse._();
   @$core.pragma('dart2js:noInline')
   static ListCommentsResponse getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<ListCommentsResponse>(create);
+      $pb.GeneratedMessage.$_defaultFor<ListCommentsResponse>(
+          ListCommentsResponse.$_createMessage);
   static ListCommentsResponse? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -2409,7 +2633,7 @@ class CreateCommentRequest extends $pb.GeneratedMessage {
     $core.int? itemId,
     $core.String? body,
   }) {
-    final result = create();
+    final result = CreateCommentRequest._();
     if (itemId != null) result.itemId = itemId;
     if (body != null) result.body = body;
     return result;
@@ -2419,15 +2643,15 @@ class CreateCommentRequest extends $pb.GeneratedMessage {
 
   factory CreateCommentRequest.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      CreateCommentRequest()..mergeFromBuffer(data, registry);
   factory CreateCommentRequest.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      CreateCommentRequest()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'CreateCommentRequest',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'item'),
-      createEmptyInstance: create)
+      createEmptyInstance: CreateCommentRequest.$_createMessage)
     ..aI(1, _omitFieldNames ? '' : 'itemId', fieldType: $pb.PbFieldType.OU3)
     ..aOS(2, _omitFieldNames ? '' : 'body')
     ..hasRequiredFields = false;
@@ -2443,12 +2667,16 @@ class CreateCommentRequest extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use CreateCommentRequest() / CreateCommentRequest.new instead')
   static CreateCommentRequest create() => CreateCommentRequest._();
+  static $pb.GeneratedMessage $_createMessage() => CreateCommentRequest._();
   @$core.override
-  CreateCommentRequest createEmptyInstance() => create();
+  CreateCommentRequest createEmptyInstance() => CreateCommentRequest._();
   @$core.pragma('dart2js:noInline')
   static CreateCommentRequest getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<CreateCommentRequest>(create);
+      $pb.GeneratedMessage.$_defaultFor<CreateCommentRequest>(
+          CreateCommentRequest.$_createMessage);
   static CreateCommentRequest? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -2475,7 +2703,7 @@ class UpdateCommentRequest extends $pb.GeneratedMessage {
     $core.int? id,
     $core.String? body,
   }) {
-    final result = create();
+    final result = UpdateCommentRequest._();
     if (id != null) result.id = id;
     if (body != null) result.body = body;
     return result;
@@ -2485,15 +2713,15 @@ class UpdateCommentRequest extends $pb.GeneratedMessage {
 
   factory UpdateCommentRequest.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      UpdateCommentRequest()..mergeFromBuffer(data, registry);
   factory UpdateCommentRequest.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      UpdateCommentRequest()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'UpdateCommentRequest',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'item'),
-      createEmptyInstance: create)
+      createEmptyInstance: UpdateCommentRequest.$_createMessage)
     ..aI(1, _omitFieldNames ? '' : 'id', fieldType: $pb.PbFieldType.OU3)
     ..aOS(2, _omitFieldNames ? '' : 'body')
     ..hasRequiredFields = false;
@@ -2509,12 +2737,16 @@ class UpdateCommentRequest extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use UpdateCommentRequest() / UpdateCommentRequest.new instead')
   static UpdateCommentRequest create() => UpdateCommentRequest._();
+  static $pb.GeneratedMessage $_createMessage() => UpdateCommentRequest._();
   @$core.override
-  UpdateCommentRequest createEmptyInstance() => create();
+  UpdateCommentRequest createEmptyInstance() => UpdateCommentRequest._();
   @$core.pragma('dart2js:noInline')
   static UpdateCommentRequest getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<UpdateCommentRequest>(create);
+      $pb.GeneratedMessage.$_defaultFor<UpdateCommentRequest>(
+          UpdateCommentRequest.$_createMessage);
   static UpdateCommentRequest? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -2540,7 +2772,7 @@ class DeleteCommentRequest extends $pb.GeneratedMessage {
   factory DeleteCommentRequest({
     $core.int? id,
   }) {
-    final result = create();
+    final result = DeleteCommentRequest._();
     if (id != null) result.id = id;
     return result;
   }
@@ -2549,15 +2781,15 @@ class DeleteCommentRequest extends $pb.GeneratedMessage {
 
   factory DeleteCommentRequest.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
+      DeleteCommentRequest()..mergeFromBuffer(data, registry);
   factory DeleteCommentRequest.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
+      DeleteCommentRequest()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'DeleteCommentRequest',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'item'),
-      createEmptyInstance: create)
+      createEmptyInstance: DeleteCommentRequest.$_createMessage)
     ..aI(1, _omitFieldNames ? '' : 'id', fieldType: $pb.PbFieldType.OU3)
     ..hasRequiredFields = false;
 
@@ -2572,12 +2804,16 @@ class DeleteCommentRequest extends $pb.GeneratedMessage {
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use DeleteCommentRequest() / DeleteCommentRequest.new instead')
   static DeleteCommentRequest create() => DeleteCommentRequest._();
+  static $pb.GeneratedMessage $_createMessage() => DeleteCommentRequest._();
   @$core.override
-  DeleteCommentRequest createEmptyInstance() => create();
+  DeleteCommentRequest createEmptyInstance() => DeleteCommentRequest._();
   @$core.pragma('dart2js:noInline')
   static DeleteCommentRequest getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<DeleteCommentRequest>(create);
+      $pb.GeneratedMessage.$_defaultFor<DeleteCommentRequest>(
+          DeleteCommentRequest.$_createMessage);
   static DeleteCommentRequest? _defaultInstance;
 
   @$pb.TagNumber(1)

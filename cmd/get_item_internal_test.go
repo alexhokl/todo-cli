@@ -42,7 +42,7 @@ func TestWriteItemDetailOmitsEmptyOptionalFields(t *testing.T) {
 	if !strings.HasPrefix(out, "Item 1: bare\n\n") {
 		t.Errorf("expected the header line first but got %q", out)
 	}
-	for _, field := range []string{"Description", "Due", "List", "Effort", "Labels", "Linked", "Blockers", "Comments"} {
+	for _, field := range []string{"Description", "Due", "Calendar", "List", "Effort", "Labels", "Linked", "Blockers", "Comments"} {
 		if strings.Contains(out, field) {
 			t.Errorf("expected %q to be omitted for a bare item but it appears in %q", field, out)
 		}
@@ -177,6 +177,21 @@ func TestWriteItemDetailRendersDueDate(t *testing.T) {
 	}
 	if !strings.Contains(out, "2026-08-15") {
 		t.Errorf("expected the formatted due date in %q", out)
+	}
+}
+
+func TestWriteItemDetailRendersCalendarEvent(t *testing.T) {
+	var buf bytes.Buffer
+	const eventURL = "https://calendar.google.com/calendar/event?eid=abc"
+	if err := writeItemDetail(&buf, &proto.Item{Id: 1, Title: "sync", CalendarEventUrl: eventURL, Priority: floatPtr(1.0)}); err != nil {
+		t.Fatalf("expected no error but got %v", err)
+	}
+	out := buf.String()
+	if !strings.Contains(out, "Calendar:") {
+		t.Errorf("expected a Calendar: row in %q", out)
+	}
+	if !strings.Contains(out, eventURL) {
+		t.Errorf("expected the calendar event url in %q", out)
 	}
 }
 

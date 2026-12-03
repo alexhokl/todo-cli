@@ -20,6 +20,10 @@ type updateItemOptions struct {
 	Description  string
 
 	EditDescription bool
+
+	// CalendarEvent is the link to the Google Calendar event of the item.
+	CalendarEvent      string
+	ClearCalendarEvent bool
 }
 
 var updateItemOpts updateItemOptions
@@ -46,6 +50,10 @@ Items linked with --add-link must already exist; the link is symmetric, so
 linking A to B also links B to A. Self-links and unknown or cross-user ids are
 rejected. --remove-link detaches the link on both sides.
 
+--calendar-event links the item to a Google Calendar event; it must be an https
+URL on calendar.google.com, google.com/calendar or calendar.app.google.
+--clear-calendar-event removes the link.
+
 The title must be non-empty; an empty title is rejected. The description is
 optional and stored verbatim; an empty string clears it.
 
@@ -60,6 +68,8 @@ vi) and saves the result when it changed. It cannot be combined with
   todo update item 7 --remove-link 3
   todo update item 7 --due-date 2026-08-15
   todo update item 7 --clear-due-date
+  todo update item 7 --calendar-event "https://calendar.google.com/calendar/event?eid=abc"
+  todo update item 7 --clear-calendar-event
   todo update item 7 --title "new title"
   todo update item 7 --description "new details"
   todo update item 7 --title "renamed" --description ""
@@ -76,14 +86,17 @@ vi) and saves the result when it changed. It cannot be combined with
 	flags.UintSliceVar(&updateItemOpts.RemoveLinks, "remove-link", nil, "ID of an item to unlink (repeatable)")
 	flags.StringVar(&updateItemOpts.DueDate, "due-date", "", "Due date of the item in YYYY-MM-DD format")
 	flags.BoolVar(&updateItemOpts.ClearDueDate, "clear-due-date", false, "Remove the due date from the item")
+	flags.StringVar(&updateItemOpts.CalendarEvent, "calendar-event", "", "Link to the Google Calendar event of the item (https URL)")
+	flags.BoolVar(&updateItemOpts.ClearCalendarEvent, "clear-calendar-event", false, "Remove the Google Calendar event link from the item")
 	flags.StringVar(&updateItemOpts.Title, "title", "", "New title of the item")
 	flags.StringVar(&updateItemOpts.Description, "description", "", "New description of the item (empty string clears it)")
 
 	flags.BoolVarP(&updateItemOpts.EditDescription, "edit-description", "e", false, "Edit the description in $VISUAL or $EDITOR")
 
 	// Without at least one of these the command would have nothing to do.
-	cmd.MarkFlagsOneRequired("add-label", "remove-label", "add-link", "remove-link", "due-date", "clear-due-date", "title", "description", "edit-description")
+	cmd.MarkFlagsOneRequired("add-label", "remove-label", "add-link", "remove-link", "due-date", "clear-due-date", "calendar-event", "clear-calendar-event", "title", "description", "edit-description")
 	cmd.MarkFlagsMutuallyExclusive("due-date", "clear-due-date")
+	cmd.MarkFlagsMutuallyExclusive("calendar-event", "clear-calendar-event")
 	cmd.MarkFlagsMutuallyExclusive("description", "edit-description")
 
 	return cmd
@@ -175,6 +188,19 @@ func runUpdateItem(cmd *cobra.Command, args []string) error {
 		}
 	}
 
+	if cmd.Flags().Changed("calendar-event") || updateItemOpts.ClearCalendarEvent {
+		// An empty URL clears the link on the server, so --calendar-event ""
+		// behaves like --clear-calendar-event.
+		eventURL := ""
+		if cmd.Flags().Changed("calendar-event") {
+			eventURL = updateItemOpts.CalendarEvent
+		}
+		item, err = client.UpdateItemCalendarEvent(ctx, &proto.UpdateItemCalendarEventRequest{Id: id, CalendarEventUrl: eventURL})
+		if err != nil {
+			return fmt.Errorf("failed to update the item calendar event: %w", err)
+		}
+	}
+
 	// Label and link mutations are separate RPCs. Labels run first so the
 	// returned item (used for the final output) carries the fresh labels; if
 	// links are also requested they run after and their result is printed.
@@ -207,7 +233,7 @@ func runUpdateItem(cmd *cobra.Command, args []string) error {
 // hasOtherItemUpdates reports whether any flag other than the title and
 // description ones was given.
 func hasOtherItemUpdates(cmd *cobra.Command) bool {
-	for _, name := range []string{"add-label", "remove-label", "add-link", "remove-link", "due-date", "clear-due-date"} {
+	for _, name := range []string{"add-label", "remove-label", "add-link", "remove-link", "due-date", "clear-due-date", "calendar-event", "clear-calendar-event"} {
 		if cmd.Flags().Changed(name) {
 			return true
 		}

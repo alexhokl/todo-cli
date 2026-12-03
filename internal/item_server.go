@@ -133,11 +133,17 @@ func (s *ItemServer) CreateItem(ctx context.Context, req *proto.CreateItemReques
 		return nil, err
 	}
 
+	calendarEventURL, err := database.NormaliseCalendarEventURL(req.GetCalendarEventUrl())
+	if err != nil {
+		return nil, mapDatabaseError(err)
+	}
+
 	item := database.Item{
-		Title:       req.GetTitle(),
-		Description: req.GetDescription(),
-		ListID:      optionalID(req.ListId),
-		UserID:      userID,
+		Title:            req.GetTitle(),
+		Description:      req.GetDescription(),
+		CalendarEventURL: calendarEventURL,
+		ListID:           optionalID(req.ListId),
+		UserID:           userID,
 	}
 	if req.DueDate != nil {
 		dueDate := req.GetDueDate().AsTime()
@@ -361,6 +367,41 @@ func (s *ItemServer) UpdateItemDueDate(ctx context.Context, req *proto.UpdateIte
 	return result, nil
 }
 
+// UpdateItemCalendarEvent sets or clears the link to an item's Google
+// Calendar event. An empty URL clears it; anything other than a Google
+// Calendar https link is rejected.
+func (s *ItemServer) UpdateItemCalendarEvent(ctx context.Context, req *proto.UpdateItemCalendarEventRequest) (*proto.Item, error) {
+	ctx, span := startSpan(ctx, "UpdateItemCalendarEvent")
+	defer span.End()
+
+	if req.GetId() == 0 {
+		return nil, status.Error(codes.InvalidArgument, "id is required")
+	}
+
+	userID, err := userIDFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	item, err := database.UpdateItemCalendarEvent(s.DB.WithContext(ctx), userID, uint(req.GetId()), req.GetCalendarEventUrl())
+	if err != nil {
+		return nil, mapDatabaseError(err)
+	}
+
+	result, err := toProtoItem(*item)
+	if err != nil {
+		return nil, err
+	}
+
+	slog.InfoContext(ctx, "item calendar event updated",
+		slog.Uint64("item_id", uint64(item.ID)),
+		slog.String("item_title", item.Title),
+	)
+
+	endSpanOk(span)
+	return result, nil
+}
+
 // UpdateItem changes an item's title and description. The title must be
 // non-empty after trimming; an empty description clears the field.
 func (s *ItemServer) UpdateItem(ctx context.Context, req *proto.UpdateItemRequest) (*proto.Item, error) {
@@ -453,7 +494,8 @@ func mapDatabaseError(err error) error {
 		errors.Is(err, database.ErrBlockerDescriptionEmpty),
 		errors.Is(err, database.ErrCommentBodyEmpty),
 		errors.Is(err, database.ErrItemTitleEmpty),
-		errors.Is(err, database.ErrItemLinkToSelf):
+		errors.Is(err, database.ErrItemLinkToSelf),
+		errors.Is(err, database.ErrCalendarEventURLInvalid):
 		return status.Error(codes.InvalidArgument, err.Error())
 	case errors.Is(err, database.ErrItemCompleted),
 		errors.Is(err, database.ErrAnchorCompleted),
@@ -489,11 +531,12 @@ func toProtoItem(item database.Item) (*proto.Item, error) {
 	}
 
 	result := &proto.Item{
-		Id:          id,
-		Title:       item.Title,
-		Description: item.Description,
-		Done:        item.Done,
-		Priority:    item.Priority,
+		Id:               id,
+		Title:            item.Title,
+		Description:      item.Description,
+		Done:             item.Done,
+		Priority:         item.Priority,
+		CalendarEventUrl: item.CalendarEventURL,
 	}
 	if item.DueDate != nil {
 		result.DueDate = timestamppb.New(*item.DueDate)

@@ -16,6 +16,8 @@ type createItemOptions struct {
 	Labels      []string
 	Effort      string
 	LinkItemIDs []uint
+
+	CalendarEvent string
 }
 
 var createItemOpts createItemOptions
@@ -27,7 +29,8 @@ var createItemCmd = &cobra.Command{
 	Example: `  todo create item "buy milk" --due 2026-08-15
   todo create item "ship it" --label urgent --label work
   todo create item "release" --effort high
-  todo create item "follow up" --link 3 --link 5`,
+  todo create item "follow up" --link 3 --link 5
+  todo create item "team sync" --calendar-event "https://calendar.google.com/calendar/event?eid=abc"`,
 	Args:        cobra.ExactArgs(1),
 	Annotations: map[string]string{annotationRequiresService: "true"},
 	RunE:        runCreateItem,
@@ -43,6 +46,7 @@ func init() {
 	flags.StringArrayVar(&createItemOpts.Labels, "label", nil, "Label to attach to the item, created if unknown (repeatable)")
 	flags.StringVar(&createItemOpts.Effort, "effort", "", "Name of an existing effort to attach (empty leaves the item without an effort)")
 	flags.UintSliceVar(&createItemOpts.LinkItemIDs, "link", nil, "ID of an existing item to link to (repeatable, symmetric)")
+	flags.StringVar(&createItemOpts.CalendarEvent, "calendar-event", "", "Link to the Google Calendar event of the item (https URL)")
 }
 
 func runCreateItem(cmd *cobra.Command, args []string) error {
@@ -71,9 +75,10 @@ func runCreateItem(cmd *cobra.Command, args []string) error {
 // absent unless the flag was explicitly set.
 func buildCreateItemRequest(args []string, opts createItemOptions, listChanged bool) (*proto.CreateItemRequest, error) {
 	req := &proto.CreateItemRequest{
-		Title:       args[0],
-		Description: opts.Description,
-		Labels:      opts.Labels,
+		Title:            args[0],
+		Description:      opts.Description,
+		Labels:           opts.Labels,
+		CalendarEventUrl: opts.CalendarEvent,
 	}
 
 	if opts.DueDate != "" {

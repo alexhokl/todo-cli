@@ -81,6 +81,14 @@ grpcurl -plaintext -d '{"title":"release","effort":"high"}' localhost:8080 item.
 grpcurl -plaintext -d '{"title":"follow up","due_date":"2026-08-15T00:00:00Z"}' localhost:8080 item.ItemService/CreateItem
 ```
 
+*Google Calendar event link (empty string clears it):*
+
+```sh
+grpcurl -plaintext -d '{"title":"team sync","calendar_event_url":"https://calendar.google.com/calendar/event?eid=abc"}' localhost:8080 item.ItemService/CreateItem
+grpcurl -plaintext -d '{"id":7,"calendar_event_url":"https://calendar.app.google/abc"}' localhost:8080 item.ItemService/UpdateItemCalendarEvent
+grpcurl -plaintext -d '{"id":7}' localhost:8080 item.ItemService/UpdateItemCalendarEvent  # clear
+```
+
 *Scalar id:*
 
 ```sh
