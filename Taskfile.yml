@@ -13,43 +13,58 @@ includes:
 
 tasks:
   build:
-    desc: Build
-    cmds:
-      - go build -o /dev/null ./...
+    desc: Build without creating an executable
+    cmd: go build -o /dev/null ./...
 
   install:
     desc: Install
     cmd: go install
 
   test:
-    desc: Test
+    desc: Run unit tests
     cmd: go test ./...
 
   coverage:
-    desc: Test with coverage (Go and Flutter)
+    desc: Run unit tests with coverage (Go and Flutter)
     cmds:
       - go test --cover ./...
       - cd mobile && flutter test --no-pub --coverage
 
   coverage-html:
-    desc: Test with coverage in HTML (Go and Flutter)
+    desc: Run unit tests with coverage in HTML (Go and Flutter)
     cmds:
       - go test -coverprofile=coverage.out ./... && go tool cover -html=coverage.out -o coverage.html
       - cd mobile && flutter test --no-pub --coverage
       - cd mobile && genhtml coverage/lcov.info -o coverage/html
 
   open-coverage-html:
-    desc: Test with coverage in HTML and open the HTML
+    desc: Run unit tests with coverage in HTML and open the HTML
     cmds:
       - task: coverage-html
       - open coverage.html
 
   bench:
     desc: Run benchmarks on CPU and memory
-    cmd: go test -bench=. -benchmem ./...
+    cmd: go test -run='^$' -bench=. -benchmem ./...
+
+  bench-profile:
+    desc: Run benchmarks of each package and write CPU and memory profiles to ./benchmarks
+    cmds:
+      - mkdir -p benchmarks
+      - |
+        out="$PWD/benchmarks"
+        dirs=$(grep -rl --include='*_test.go' '^func Benchmark' . | xargs -n1 dirname | sort -u)
+        if [ -z "$dirs" ]; then echo "No benchmarks found"; exit 0; fi
+        failed=""
+        for dir in $dirs; do
+          name=$(echo "${dir#./}" | tr / _); [ "$dir" = . ] && name=root
+          (cd "$dir" && go test -run='^$' -bench=. -benchmem \
+            -o "$out/$name.test" -memprofile "$out/$name.mem.prof" -cpuprofile "$out/$name.cpu.prof" .) || failed="$failed $dir"
+        done
+        if [ -n "$failed" ]; then echo "Benchmarks failed in:$failed"; exit 1; fi
 
   lint:
-    desc: Lint
+    desc: Lint (Go and Flutter)
     cmds:
       - golangci-lint run
       - dart fix --dry-run
@@ -59,6 +74,18 @@ tasks:
     # Generated protobuf code is excluded: it is not hand maintained, so its
     # findings are not actionable here.
     cmd: gosec -exclude-generated ./...
+
+  tidy:
+    desc: Tidy up Go modules
+    cmd: go mod tidy
+
+  clean:
+    desc: Remove build and test artefacts
+    cmd: rm -rf coverage.out coverage.html benchmarks mobile/coverage
+
+  completion-mac:
+    desc: Generate bash completion and save to homebrew
+    cmd: todo completion bash > /opt/homebrew/etc/bash_completion.d/todo
 
   completion-linux:
     desc: Generate bash completion and save to configuration directory
