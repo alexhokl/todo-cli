@@ -75,6 +75,10 @@ tasks:
     # findings are not actionable here.
     cmd: gosec -exclude-generated ./...
 
+  vuln:
+    desc: Check dependencies for known vulnerabilities
+    cmd: govulncheck ./...
+
   tidy:
     desc: Tidy up Go modules
     cmd: go mod tidy
