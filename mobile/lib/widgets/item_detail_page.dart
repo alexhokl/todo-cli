@@ -1420,10 +1420,17 @@ class _MarkdownBlock extends StatelessWidget {
                 ),
             ],
           ),
-        GptMarkdown(
-          data,
-          style: theme.textTheme.bodyMedium,
-          onLinkTap: (url, _) => onTapLink(url),
+        // The theme gpt_markdown derives from the app theme, without its
+        // divider line under top-level headings.
+        GptMarkdownTheme(
+          gptThemeData: GptMarkdownTheme.of(
+            context,
+          ).copyWith(autoAddDividerLineAfterH1: false),
+          child: GptMarkdown(
+            data,
+            style: theme.textTheme.bodyMedium,
+            onLinkTap: (url, _) => onTapLink(url),
+          ),
         ),
       ],
     );
