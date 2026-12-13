@@ -89,6 +89,14 @@ grpcurl -plaintext -d '{"id":7,"calendar_event_url":"https://calendar.app.google
 grpcurl -plaintext -d '{"id":7}' localhost:8080 item.ItemService/UpdateItemCalendarEvent  # clear
 ```
 
+*GitHub issue link (`https://github.com/<owner>/<repo>/issues/<number>`; empty string clears it):*
+
+```sh
+grpcurl -plaintext -d '{"title":"fix crash","github_issue_url":"https://github.com/alexhokl/todo-cli/issues/12"}' localhost:8080 item.ItemService/CreateItem
+grpcurl -plaintext -d '{"id":7,"github_issue_url":"https://github.com/alexhokl/todo-cli/issues/13"}' localhost:8080 item.ItemService/UpdateItemGithubIssue
+grpcurl -plaintext -d '{"id":7}' localhost:8080 item.ItemService/UpdateItemGithubIssue  # clear
+```
+
 *Scalar id:*
 
 ```sh

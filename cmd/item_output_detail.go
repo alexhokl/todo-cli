@@ -38,6 +38,11 @@ func writeItemDetail(out io.Writer, item *proto.Item) error {
 			return err
 		}
 	}
+	if issueURL := item.GetGithubIssueUrl(); issueURL != "" {
+		if err := writeDetailRow(writer, "GitHub:", issueURL); err != nil {
+			return err
+		}
+	}
 	if item.ListId != nil {
 		if err := writeDetailRow(writer, "List:", fmt.Sprintf("%d", item.GetListId())); err != nil {
 			return err

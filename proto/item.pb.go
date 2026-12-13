@@ -353,8 +353,11 @@ type Item struct {
 	// calendar_event_url links to the Google Calendar event of the item. It is
 	// empty when the item has no event.
 	CalendarEventUrl string `protobuf:"bytes,13,opt,name=calendar_event_url,json=calendarEventUrl,proto3" json:"calendar_event_url,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// github_issue_url links to the GitHub issue of the item. It is empty when
+	// the item has no issue.
+	GithubIssueUrl string `protobuf:"bytes,14,opt,name=github_issue_url,json=githubIssueUrl,proto3" json:"github_issue_url,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *Item) Reset() {
@@ -474,6 +477,13 @@ func (x *Item) GetComments() []*Comment {
 func (x *Item) GetCalendarEventUrl() string {
 	if x != nil {
 		return x.CalendarEventUrl
+	}
+	return ""
+}
+
+func (x *Item) GetGithubIssueUrl() string {
+	if x != nil {
+		return x.GithubIssueUrl
 	}
 	return ""
 }
@@ -618,8 +628,12 @@ type CreateItemRequest struct {
 	// calendar.google.com, google.com/calendar or calendar.app.google). An
 	// empty string leaves the item without an event.
 	CalendarEventUrl string `protobuf:"bytes,8,opt,name=calendar_event_url,json=calendarEventUrl,proto3" json:"calendar_event_url,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// github_issue_url links to a GitHub issue
+	// (https://github.com/<owner>/<repo>/issues/<number>). An empty string
+	// leaves the item without an issue.
+	GithubIssueUrl string `protobuf:"bytes,9,opt,name=github_issue_url,json=githubIssueUrl,proto3" json:"github_issue_url,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *CreateItemRequest) Reset() {
@@ -704,6 +718,13 @@ func (x *CreateItemRequest) GetLinkItemIds() []uint32 {
 func (x *CreateItemRequest) GetCalendarEventUrl() string {
 	if x != nil {
 		return x.CalendarEventUrl
+	}
+	return ""
+}
+
+func (x *CreateItemRequest) GetGithubIssueUrl() string {
+	if x != nil {
+		return x.GithubIssueUrl
 	}
 	return ""
 }
@@ -1237,6 +1258,61 @@ func (x *UpdateItemCalendarEventRequest) GetCalendarEventUrl() string {
 	return ""
 }
 
+type UpdateItemGithubIssueRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Id    uint32                 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	// github_issue_url sets the link to a GitHub issue
+	// (https://github.com/<owner>/<repo>/issues/<number>); an empty string
+	// clears it.
+	GithubIssueUrl string `protobuf:"bytes,2,opt,name=github_issue_url,json=githubIssueUrl,proto3" json:"github_issue_url,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *UpdateItemGithubIssueRequest) Reset() {
+	*x = UpdateItemGithubIssueRequest{}
+	mi := &file_proto_item_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateItemGithubIssueRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateItemGithubIssueRequest) ProtoMessage() {}
+
+func (x *UpdateItemGithubIssueRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_item_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateItemGithubIssueRequest.ProtoReflect.Descriptor instead.
+func (*UpdateItemGithubIssueRequest) Descriptor() ([]byte, []int) {
+	return file_proto_item_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *UpdateItemGithubIssueRequest) GetId() uint32 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *UpdateItemGithubIssueRequest) GetGithubIssueUrl() string {
+	if x != nil {
+		return x.GithubIssueUrl
+	}
+	return ""
+}
+
 // UpdateItemRequest changes the editable text fields of an item. The title
 // must be non-empty; an empty description clears the field.
 type UpdateItemRequest struct {
@@ -1250,7 +1326,7 @@ type UpdateItemRequest struct {
 
 func (x *UpdateItemRequest) Reset() {
 	*x = UpdateItemRequest{}
-	mi := &file_proto_item_proto_msgTypes[16]
+	mi := &file_proto_item_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1262,7 +1338,7 @@ func (x *UpdateItemRequest) String() string {
 func (*UpdateItemRequest) ProtoMessage() {}
 
 func (x *UpdateItemRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_item_proto_msgTypes[16]
+	mi := &file_proto_item_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1275,7 +1351,7 @@ func (x *UpdateItemRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateItemRequest.ProtoReflect.Descriptor instead.
 func (*UpdateItemRequest) Descriptor() ([]byte, []int) {
-	return file_proto_item_proto_rawDescGZIP(), []int{16}
+	return file_proto_item_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *UpdateItemRequest) GetId() uint32 {
@@ -1307,7 +1383,7 @@ type ListLabelsRequest struct {
 
 func (x *ListLabelsRequest) Reset() {
 	*x = ListLabelsRequest{}
-	mi := &file_proto_item_proto_msgTypes[17]
+	mi := &file_proto_item_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1319,7 +1395,7 @@ func (x *ListLabelsRequest) String() string {
 func (*ListLabelsRequest) ProtoMessage() {}
 
 func (x *ListLabelsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_item_proto_msgTypes[17]
+	mi := &file_proto_item_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1332,7 +1408,7 @@ func (x *ListLabelsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListLabelsRequest.ProtoReflect.Descriptor instead.
 func (*ListLabelsRequest) Descriptor() ([]byte, []int) {
-	return file_proto_item_proto_rawDescGZIP(), []int{17}
+	return file_proto_item_proto_rawDescGZIP(), []int{18}
 }
 
 type ListLabelsResponse struct {
@@ -1344,7 +1420,7 @@ type ListLabelsResponse struct {
 
 func (x *ListLabelsResponse) Reset() {
 	*x = ListLabelsResponse{}
-	mi := &file_proto_item_proto_msgTypes[18]
+	mi := &file_proto_item_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1356,7 +1432,7 @@ func (x *ListLabelsResponse) String() string {
 func (*ListLabelsResponse) ProtoMessage() {}
 
 func (x *ListLabelsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_item_proto_msgTypes[18]
+	mi := &file_proto_item_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1369,7 +1445,7 @@ func (x *ListLabelsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListLabelsResponse.ProtoReflect.Descriptor instead.
 func (*ListLabelsResponse) Descriptor() ([]byte, []int) {
-	return file_proto_item_proto_rawDescGZIP(), []int{18}
+	return file_proto_item_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *ListLabelsResponse) GetLabels() []*Label {
@@ -1389,7 +1465,7 @@ type CreateLabelRequest struct {
 
 func (x *CreateLabelRequest) Reset() {
 	*x = CreateLabelRequest{}
-	mi := &file_proto_item_proto_msgTypes[19]
+	mi := &file_proto_item_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1401,7 +1477,7 @@ func (x *CreateLabelRequest) String() string {
 func (*CreateLabelRequest) ProtoMessage() {}
 
 func (x *CreateLabelRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_item_proto_msgTypes[19]
+	mi := &file_proto_item_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1414,7 +1490,7 @@ func (x *CreateLabelRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateLabelRequest.ProtoReflect.Descriptor instead.
 func (*CreateLabelRequest) Descriptor() ([]byte, []int) {
-	return file_proto_item_proto_rawDescGZIP(), []int{19}
+	return file_proto_item_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *CreateLabelRequest) GetName() string {
@@ -1442,7 +1518,7 @@ type RenameLabelRequest struct {
 
 func (x *RenameLabelRequest) Reset() {
 	*x = RenameLabelRequest{}
-	mi := &file_proto_item_proto_msgTypes[20]
+	mi := &file_proto_item_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1454,7 +1530,7 @@ func (x *RenameLabelRequest) String() string {
 func (*RenameLabelRequest) ProtoMessage() {}
 
 func (x *RenameLabelRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_item_proto_msgTypes[20]
+	mi := &file_proto_item_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1467,7 +1543,7 @@ func (x *RenameLabelRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RenameLabelRequest.ProtoReflect.Descriptor instead.
 func (*RenameLabelRequest) Descriptor() ([]byte, []int) {
-	return file_proto_item_proto_rawDescGZIP(), []int{20}
+	return file_proto_item_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *RenameLabelRequest) GetId() uint32 {
@@ -1500,7 +1576,7 @@ type DeleteLabelRequest struct {
 
 func (x *DeleteLabelRequest) Reset() {
 	*x = DeleteLabelRequest{}
-	mi := &file_proto_item_proto_msgTypes[21]
+	mi := &file_proto_item_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1512,7 +1588,7 @@ func (x *DeleteLabelRequest) String() string {
 func (*DeleteLabelRequest) ProtoMessage() {}
 
 func (x *DeleteLabelRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_item_proto_msgTypes[21]
+	mi := &file_proto_item_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1525,7 +1601,7 @@ func (x *DeleteLabelRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteLabelRequest.ProtoReflect.Descriptor instead.
 func (*DeleteLabelRequest) Descriptor() ([]byte, []int) {
-	return file_proto_item_proto_rawDescGZIP(), []int{21}
+	return file_proto_item_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *DeleteLabelRequest) GetId() uint32 {
@@ -1547,7 +1623,7 @@ type SetItemEffortRequest struct {
 
 func (x *SetItemEffortRequest) Reset() {
 	*x = SetItemEffortRequest{}
-	mi := &file_proto_item_proto_msgTypes[22]
+	mi := &file_proto_item_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1559,7 +1635,7 @@ func (x *SetItemEffortRequest) String() string {
 func (*SetItemEffortRequest) ProtoMessage() {}
 
 func (x *SetItemEffortRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_item_proto_msgTypes[22]
+	mi := &file_proto_item_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1572,7 +1648,7 @@ func (x *SetItemEffortRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetItemEffortRequest.ProtoReflect.Descriptor instead.
 func (*SetItemEffortRequest) Descriptor() ([]byte, []int) {
-	return file_proto_item_proto_rawDescGZIP(), []int{22}
+	return file_proto_item_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *SetItemEffortRequest) GetId() uint32 {
@@ -1597,7 +1673,7 @@ type ListEffortsRequest struct {
 
 func (x *ListEffortsRequest) Reset() {
 	*x = ListEffortsRequest{}
-	mi := &file_proto_item_proto_msgTypes[23]
+	mi := &file_proto_item_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1609,7 +1685,7 @@ func (x *ListEffortsRequest) String() string {
 func (*ListEffortsRequest) ProtoMessage() {}
 
 func (x *ListEffortsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_item_proto_msgTypes[23]
+	mi := &file_proto_item_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1622,7 +1698,7 @@ func (x *ListEffortsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListEffortsRequest.ProtoReflect.Descriptor instead.
 func (*ListEffortsRequest) Descriptor() ([]byte, []int) {
-	return file_proto_item_proto_rawDescGZIP(), []int{23}
+	return file_proto_item_proto_rawDescGZIP(), []int{24}
 }
 
 type ListEffortsResponse struct {
@@ -1634,7 +1710,7 @@ type ListEffortsResponse struct {
 
 func (x *ListEffortsResponse) Reset() {
 	*x = ListEffortsResponse{}
-	mi := &file_proto_item_proto_msgTypes[24]
+	mi := &file_proto_item_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1646,7 +1722,7 @@ func (x *ListEffortsResponse) String() string {
 func (*ListEffortsResponse) ProtoMessage() {}
 
 func (x *ListEffortsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_item_proto_msgTypes[24]
+	mi := &file_proto_item_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1659,7 +1735,7 @@ func (x *ListEffortsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListEffortsResponse.ProtoReflect.Descriptor instead.
 func (*ListEffortsResponse) Descriptor() ([]byte, []int) {
-	return file_proto_item_proto_rawDescGZIP(), []int{24}
+	return file_proto_item_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *ListEffortsResponse) GetEfforts() []*Effort {
@@ -1678,7 +1754,7 @@ type CreateEffortRequest struct {
 
 func (x *CreateEffortRequest) Reset() {
 	*x = CreateEffortRequest{}
-	mi := &file_proto_item_proto_msgTypes[25]
+	mi := &file_proto_item_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1690,7 +1766,7 @@ func (x *CreateEffortRequest) String() string {
 func (*CreateEffortRequest) ProtoMessage() {}
 
 func (x *CreateEffortRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_item_proto_msgTypes[25]
+	mi := &file_proto_item_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1703,7 +1779,7 @@ func (x *CreateEffortRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateEffortRequest.ProtoReflect.Descriptor instead.
 func (*CreateEffortRequest) Descriptor() ([]byte, []int) {
-	return file_proto_item_proto_rawDescGZIP(), []int{25}
+	return file_proto_item_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *CreateEffortRequest) GetName() string {
@@ -1723,7 +1799,7 @@ type RenameEffortRequest struct {
 
 func (x *RenameEffortRequest) Reset() {
 	*x = RenameEffortRequest{}
-	mi := &file_proto_item_proto_msgTypes[26]
+	mi := &file_proto_item_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1735,7 +1811,7 @@ func (x *RenameEffortRequest) String() string {
 func (*RenameEffortRequest) ProtoMessage() {}
 
 func (x *RenameEffortRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_item_proto_msgTypes[26]
+	mi := &file_proto_item_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1748,7 +1824,7 @@ func (x *RenameEffortRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RenameEffortRequest.ProtoReflect.Descriptor instead.
 func (*RenameEffortRequest) Descriptor() ([]byte, []int) {
-	return file_proto_item_proto_rawDescGZIP(), []int{26}
+	return file_proto_item_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *RenameEffortRequest) GetId() uint32 {
@@ -1774,7 +1850,7 @@ type DeleteEffortRequest struct {
 
 func (x *DeleteEffortRequest) Reset() {
 	*x = DeleteEffortRequest{}
-	mi := &file_proto_item_proto_msgTypes[27]
+	mi := &file_proto_item_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1786,7 +1862,7 @@ func (x *DeleteEffortRequest) String() string {
 func (*DeleteEffortRequest) ProtoMessage() {}
 
 func (x *DeleteEffortRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_item_proto_msgTypes[27]
+	mi := &file_proto_item_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1799,7 +1875,7 @@ func (x *DeleteEffortRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteEffortRequest.ProtoReflect.Descriptor instead.
 func (*DeleteEffortRequest) Descriptor() ([]byte, []int) {
-	return file_proto_item_proto_rawDescGZIP(), []int{27}
+	return file_proto_item_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *DeleteEffortRequest) GetId() uint32 {
@@ -1818,7 +1894,7 @@ type ListBlockersRequest struct {
 
 func (x *ListBlockersRequest) Reset() {
 	*x = ListBlockersRequest{}
-	mi := &file_proto_item_proto_msgTypes[28]
+	mi := &file_proto_item_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1830,7 +1906,7 @@ func (x *ListBlockersRequest) String() string {
 func (*ListBlockersRequest) ProtoMessage() {}
 
 func (x *ListBlockersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_item_proto_msgTypes[28]
+	mi := &file_proto_item_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1843,7 +1919,7 @@ func (x *ListBlockersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListBlockersRequest.ProtoReflect.Descriptor instead.
 func (*ListBlockersRequest) Descriptor() ([]byte, []int) {
-	return file_proto_item_proto_rawDescGZIP(), []int{28}
+	return file_proto_item_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *ListBlockersRequest) GetItemId() uint32 {
@@ -1862,7 +1938,7 @@ type ListBlockersResponse struct {
 
 func (x *ListBlockersResponse) Reset() {
 	*x = ListBlockersResponse{}
-	mi := &file_proto_item_proto_msgTypes[29]
+	mi := &file_proto_item_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1874,7 +1950,7 @@ func (x *ListBlockersResponse) String() string {
 func (*ListBlockersResponse) ProtoMessage() {}
 
 func (x *ListBlockersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_item_proto_msgTypes[29]
+	mi := &file_proto_item_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1887,7 +1963,7 @@ func (x *ListBlockersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListBlockersResponse.ProtoReflect.Descriptor instead.
 func (*ListBlockersResponse) Descriptor() ([]byte, []int) {
-	return file_proto_item_proto_rawDescGZIP(), []int{29}
+	return file_proto_item_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *ListBlockersResponse) GetBlockers() []*Blocker {
@@ -1907,7 +1983,7 @@ type CreateBlockerRequest struct {
 
 func (x *CreateBlockerRequest) Reset() {
 	*x = CreateBlockerRequest{}
-	mi := &file_proto_item_proto_msgTypes[30]
+	mi := &file_proto_item_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1919,7 +1995,7 @@ func (x *CreateBlockerRequest) String() string {
 func (*CreateBlockerRequest) ProtoMessage() {}
 
 func (x *CreateBlockerRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_item_proto_msgTypes[30]
+	mi := &file_proto_item_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1932,7 +2008,7 @@ func (x *CreateBlockerRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateBlockerRequest.ProtoReflect.Descriptor instead.
 func (*CreateBlockerRequest) Descriptor() ([]byte, []int) {
-	return file_proto_item_proto_rawDescGZIP(), []int{30}
+	return file_proto_item_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *CreateBlockerRequest) GetItemId() uint32 {
@@ -1959,7 +2035,7 @@ type UpdateBlockerRequest struct {
 
 func (x *UpdateBlockerRequest) Reset() {
 	*x = UpdateBlockerRequest{}
-	mi := &file_proto_item_proto_msgTypes[31]
+	mi := &file_proto_item_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1971,7 +2047,7 @@ func (x *UpdateBlockerRequest) String() string {
 func (*UpdateBlockerRequest) ProtoMessage() {}
 
 func (x *UpdateBlockerRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_item_proto_msgTypes[31]
+	mi := &file_proto_item_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1984,7 +2060,7 @@ func (x *UpdateBlockerRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateBlockerRequest.ProtoReflect.Descriptor instead.
 func (*UpdateBlockerRequest) Descriptor() ([]byte, []int) {
-	return file_proto_item_proto_rawDescGZIP(), []int{31}
+	return file_proto_item_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *UpdateBlockerRequest) GetId() uint32 {
@@ -2010,7 +2086,7 @@ type DeleteBlockerRequest struct {
 
 func (x *DeleteBlockerRequest) Reset() {
 	*x = DeleteBlockerRequest{}
-	mi := &file_proto_item_proto_msgTypes[32]
+	mi := &file_proto_item_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2022,7 +2098,7 @@ func (x *DeleteBlockerRequest) String() string {
 func (*DeleteBlockerRequest) ProtoMessage() {}
 
 func (x *DeleteBlockerRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_item_proto_msgTypes[32]
+	mi := &file_proto_item_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2035,7 +2111,7 @@ func (x *DeleteBlockerRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteBlockerRequest.ProtoReflect.Descriptor instead.
 func (*DeleteBlockerRequest) Descriptor() ([]byte, []int) {
-	return file_proto_item_proto_rawDescGZIP(), []int{32}
+	return file_proto_item_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *DeleteBlockerRequest) GetId() uint32 {
@@ -2054,7 +2130,7 @@ type ListCommentsRequest struct {
 
 func (x *ListCommentsRequest) Reset() {
 	*x = ListCommentsRequest{}
-	mi := &file_proto_item_proto_msgTypes[33]
+	mi := &file_proto_item_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2066,7 +2142,7 @@ func (x *ListCommentsRequest) String() string {
 func (*ListCommentsRequest) ProtoMessage() {}
 
 func (x *ListCommentsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_item_proto_msgTypes[33]
+	mi := &file_proto_item_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2079,7 +2155,7 @@ func (x *ListCommentsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListCommentsRequest.ProtoReflect.Descriptor instead.
 func (*ListCommentsRequest) Descriptor() ([]byte, []int) {
-	return file_proto_item_proto_rawDescGZIP(), []int{33}
+	return file_proto_item_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *ListCommentsRequest) GetItemId() uint32 {
@@ -2098,7 +2174,7 @@ type ListCommentsResponse struct {
 
 func (x *ListCommentsResponse) Reset() {
 	*x = ListCommentsResponse{}
-	mi := &file_proto_item_proto_msgTypes[34]
+	mi := &file_proto_item_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2110,7 +2186,7 @@ func (x *ListCommentsResponse) String() string {
 func (*ListCommentsResponse) ProtoMessage() {}
 
 func (x *ListCommentsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_item_proto_msgTypes[34]
+	mi := &file_proto_item_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2123,7 +2199,7 @@ func (x *ListCommentsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListCommentsResponse.ProtoReflect.Descriptor instead.
 func (*ListCommentsResponse) Descriptor() ([]byte, []int) {
-	return file_proto_item_proto_rawDescGZIP(), []int{34}
+	return file_proto_item_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *ListCommentsResponse) GetComments() []*Comment {
@@ -2143,7 +2219,7 @@ type CreateCommentRequest struct {
 
 func (x *CreateCommentRequest) Reset() {
 	*x = CreateCommentRequest{}
-	mi := &file_proto_item_proto_msgTypes[35]
+	mi := &file_proto_item_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2155,7 +2231,7 @@ func (x *CreateCommentRequest) String() string {
 func (*CreateCommentRequest) ProtoMessage() {}
 
 func (x *CreateCommentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_item_proto_msgTypes[35]
+	mi := &file_proto_item_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2168,7 +2244,7 @@ func (x *CreateCommentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateCommentRequest.ProtoReflect.Descriptor instead.
 func (*CreateCommentRequest) Descriptor() ([]byte, []int) {
-	return file_proto_item_proto_rawDescGZIP(), []int{35}
+	return file_proto_item_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *CreateCommentRequest) GetItemId() uint32 {
@@ -2195,7 +2271,7 @@ type UpdateCommentRequest struct {
 
 func (x *UpdateCommentRequest) Reset() {
 	*x = UpdateCommentRequest{}
-	mi := &file_proto_item_proto_msgTypes[36]
+	mi := &file_proto_item_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2207,7 +2283,7 @@ func (x *UpdateCommentRequest) String() string {
 func (*UpdateCommentRequest) ProtoMessage() {}
 
 func (x *UpdateCommentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_item_proto_msgTypes[36]
+	mi := &file_proto_item_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2220,7 +2296,7 @@ func (x *UpdateCommentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateCommentRequest.ProtoReflect.Descriptor instead.
 func (*UpdateCommentRequest) Descriptor() ([]byte, []int) {
-	return file_proto_item_proto_rawDescGZIP(), []int{36}
+	return file_proto_item_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *UpdateCommentRequest) GetId() uint32 {
@@ -2246,7 +2322,7 @@ type DeleteCommentRequest struct {
 
 func (x *DeleteCommentRequest) Reset() {
 	*x = DeleteCommentRequest{}
-	mi := &file_proto_item_proto_msgTypes[37]
+	mi := &file_proto_item_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2258,7 +2334,7 @@ func (x *DeleteCommentRequest) String() string {
 func (*DeleteCommentRequest) ProtoMessage() {}
 
 func (x *DeleteCommentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_item_proto_msgTypes[37]
+	mi := &file_proto_item_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2271,7 +2347,7 @@ func (x *DeleteCommentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteCommentRequest.ProtoReflect.Descriptor instead.
 func (*DeleteCommentRequest) Descriptor() ([]byte, []int) {
-	return file_proto_item_proto_rawDescGZIP(), []int{37}
+	return file_proto_item_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *DeleteCommentRequest) GetId() uint32 {
@@ -2301,7 +2377,7 @@ const file_proto_item_proto_rawDesc = "" +
 	"\x04body\x18\x02 \x01(\tR\x04body\x129\n" +
 	"\n" +
 	"created_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12\x16\n" +
-	"\x06author\x18\x04 \x01(\tR\x06author\"\x81\x04\n" +
+	"\x06author\x18\x04 \x01(\tR\x06author\"\xab\x04\n" +
 	"\x04Item\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\rR\x02id\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12 \n" +
@@ -2317,7 +2393,8 @@ const file_proto_item_proto_rawDesc = "" +
 	"\flinked_items\x18\v \x03(\v2\n" +
 	".item.ItemR\vlinkedItems\x12)\n" +
 	"\bcomments\x18\f \x03(\v2\r.item.CommentR\bcomments\x12,\n" +
-	"\x12calendar_event_url\x18\r \x01(\tR\x10calendarEventUrlB\v\n" +
+	"\x12calendar_event_url\x18\r \x01(\tR\x10calendarEventUrl\x12(\n" +
+	"\x10github_issue_url\x18\x0e \x01(\tR\x0egithubIssueUrlB\v\n" +
 	"\t_due_dateB\n" +
 	"\n" +
 	"\b_list_idB\v\n" +
@@ -2330,7 +2407,7 @@ const file_proto_item_proto_rawDesc = "" +
 	"\x06active\x18\x01 \x03(\v2\n" +
 	".item.ItemR\x06active\x12(\n" +
 	"\tcompleted\x18\x02 \x03(\v2\n" +
-	".item.ItemR\tcompleted\"\xd0\x02\n" +
+	".item.ItemR\tcompleted\"\xfa\x02\n" +
 	"\x11CreateItemRequest\x12\x14\n" +
 	"\x05title\x18\x01 \x01(\tR\x05title\x12 \n" +
 	"\vdescription\x18\x02 \x01(\tR\vdescription\x12:\n" +
@@ -2339,7 +2416,8 @@ const file_proto_item_proto_rawDesc = "" +
 	"\x06labels\x18\x05 \x03(\tR\x06labels\x12\x1b\n" +
 	"\x06effort\x18\x06 \x01(\tH\x02R\x06effort\x88\x01\x01\x12\"\n" +
 	"\rlink_item_ids\x18\a \x03(\rR\vlinkItemIds\x12,\n" +
-	"\x12calendar_event_url\x18\b \x01(\tR\x10calendarEventUrlB\v\n" +
+	"\x12calendar_event_url\x18\b \x01(\tR\x10calendarEventUrl\x12(\n" +
+	"\x10github_issue_url\x18\t \x01(\tR\x0egithubIssueUrlB\v\n" +
 	"\t_due_dateB\n" +
 	"\n" +
 	"\b_list_idB\t\n" +
@@ -2377,7 +2455,10 @@ const file_proto_item_proto_rawDesc = "" +
 	"\t_due_date\"^\n" +
 	"\x1eUpdateItemCalendarEventRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\rR\x02id\x12,\n" +
-	"\x12calendar_event_url\x18\x02 \x01(\tR\x10calendarEventUrl\"[\n" +
+	"\x12calendar_event_url\x18\x02 \x01(\tR\x10calendarEventUrl\"X\n" +
+	"\x1cUpdateItemGithubIssueRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\rR\x02id\x12(\n" +
+	"\x10github_issue_url\x18\x02 \x01(\tR\x0egithubIssueUrl\"[\n" +
 	"\x11UpdateItemRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\rR\x02id\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12 \n" +
@@ -2437,7 +2518,7 @@ const file_proto_item_proto_rawDesc = "" +
 	"\x13ITEM_VIEW_UNTRIAGED\x10\x01\x12\x15\n" +
 	"\x11ITEM_VIEW_TRIAGED\x10\x02\x12\x1c\n" +
 	"\x18ITEM_VIEW_TIME_SENSITIVE\x10\x03\x12\x12\n" +
-	"\x0eITEM_VIEW_DONE\x10\x042\xb3\r\n" +
+	"\x0eITEM_VIEW_DONE\x10\x042\xfc\r\n" +
 	"\vItemService\x12<\n" +
 	"\tListItems\x12\x16.item.ListItemsRequest\x1a\x17.item.ListItemsResponse\x121\n" +
 	"\n" +
@@ -2458,6 +2539,8 @@ const file_proto_item_proto_rawDesc = "" +
 	"\x11UpdateItemDueDate\x12\x1e.item.UpdateItemDueDateRequest\x1a\n" +
 	".item.Item\x12K\n" +
 	"\x17UpdateItemCalendarEvent\x12$.item.UpdateItemCalendarEventRequest\x1a\n" +
+	".item.Item\x12G\n" +
+	"\x15UpdateItemGithubIssue\x12\".item.UpdateItemGithubIssueRequest\x1a\n" +
 	".item.Item\x121\n" +
 	"\n" +
 	"UpdateItem\x12\x17.item.UpdateItemRequest\x1a\n" +
@@ -2495,7 +2578,7 @@ func file_proto_item_proto_rawDescGZIP() []byte {
 }
 
 var file_proto_item_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_proto_item_proto_msgTypes = make([]protoimpl.MessageInfo, 38)
+var file_proto_item_proto_msgTypes = make([]protoimpl.MessageInfo, 39)
 var file_proto_item_proto_goTypes = []any{
 	(ItemView)(0),                          // 0: item.ItemView
 	(*Label)(nil),                          // 1: item.Label
@@ -2514,34 +2597,35 @@ var file_proto_item_proto_goTypes = []any{
 	(*UpdateItemLinksRequest)(nil),         // 14: item.UpdateItemLinksRequest
 	(*UpdateItemDueDateRequest)(nil),       // 15: item.UpdateItemDueDateRequest
 	(*UpdateItemCalendarEventRequest)(nil), // 16: item.UpdateItemCalendarEventRequest
-	(*UpdateItemRequest)(nil),              // 17: item.UpdateItemRequest
-	(*ListLabelsRequest)(nil),              // 18: item.ListLabelsRequest
-	(*ListLabelsResponse)(nil),             // 19: item.ListLabelsResponse
-	(*CreateLabelRequest)(nil),             // 20: item.CreateLabelRequest
-	(*RenameLabelRequest)(nil),             // 21: item.RenameLabelRequest
-	(*DeleteLabelRequest)(nil),             // 22: item.DeleteLabelRequest
-	(*SetItemEffortRequest)(nil),           // 23: item.SetItemEffortRequest
-	(*ListEffortsRequest)(nil),             // 24: item.ListEffortsRequest
-	(*ListEffortsResponse)(nil),            // 25: item.ListEffortsResponse
-	(*CreateEffortRequest)(nil),            // 26: item.CreateEffortRequest
-	(*RenameEffortRequest)(nil),            // 27: item.RenameEffortRequest
-	(*DeleteEffortRequest)(nil),            // 28: item.DeleteEffortRequest
-	(*ListBlockersRequest)(nil),            // 29: item.ListBlockersRequest
-	(*ListBlockersResponse)(nil),           // 30: item.ListBlockersResponse
-	(*CreateBlockerRequest)(nil),           // 31: item.CreateBlockerRequest
-	(*UpdateBlockerRequest)(nil),           // 32: item.UpdateBlockerRequest
-	(*DeleteBlockerRequest)(nil),           // 33: item.DeleteBlockerRequest
-	(*ListCommentsRequest)(nil),            // 34: item.ListCommentsRequest
-	(*ListCommentsResponse)(nil),           // 35: item.ListCommentsResponse
-	(*CreateCommentRequest)(nil),           // 36: item.CreateCommentRequest
-	(*UpdateCommentRequest)(nil),           // 37: item.UpdateCommentRequest
-	(*DeleteCommentRequest)(nil),           // 38: item.DeleteCommentRequest
-	(*timestamppb.Timestamp)(nil),          // 39: google.protobuf.Timestamp
-	(*emptypb.Empty)(nil),                  // 40: google.protobuf.Empty
+	(*UpdateItemGithubIssueRequest)(nil),   // 17: item.UpdateItemGithubIssueRequest
+	(*UpdateItemRequest)(nil),              // 18: item.UpdateItemRequest
+	(*ListLabelsRequest)(nil),              // 19: item.ListLabelsRequest
+	(*ListLabelsResponse)(nil),             // 20: item.ListLabelsResponse
+	(*CreateLabelRequest)(nil),             // 21: item.CreateLabelRequest
+	(*RenameLabelRequest)(nil),             // 22: item.RenameLabelRequest
+	(*DeleteLabelRequest)(nil),             // 23: item.DeleteLabelRequest
+	(*SetItemEffortRequest)(nil),           // 24: item.SetItemEffortRequest
+	(*ListEffortsRequest)(nil),             // 25: item.ListEffortsRequest
+	(*ListEffortsResponse)(nil),            // 26: item.ListEffortsResponse
+	(*CreateEffortRequest)(nil),            // 27: item.CreateEffortRequest
+	(*RenameEffortRequest)(nil),            // 28: item.RenameEffortRequest
+	(*DeleteEffortRequest)(nil),            // 29: item.DeleteEffortRequest
+	(*ListBlockersRequest)(nil),            // 30: item.ListBlockersRequest
+	(*ListBlockersResponse)(nil),           // 31: item.ListBlockersResponse
+	(*CreateBlockerRequest)(nil),           // 32: item.CreateBlockerRequest
+	(*UpdateBlockerRequest)(nil),           // 33: item.UpdateBlockerRequest
+	(*DeleteBlockerRequest)(nil),           // 34: item.DeleteBlockerRequest
+	(*ListCommentsRequest)(nil),            // 35: item.ListCommentsRequest
+	(*ListCommentsResponse)(nil),           // 36: item.ListCommentsResponse
+	(*CreateCommentRequest)(nil),           // 37: item.CreateCommentRequest
+	(*UpdateCommentRequest)(nil),           // 38: item.UpdateCommentRequest
+	(*DeleteCommentRequest)(nil),           // 39: item.DeleteCommentRequest
+	(*timestamppb.Timestamp)(nil),          // 40: google.protobuf.Timestamp
+	(*emptypb.Empty)(nil),                  // 41: google.protobuf.Empty
 }
 var file_proto_item_proto_depIdxs = []int32{
-	39, // 0: item.Comment.created_at:type_name -> google.protobuf.Timestamp
-	39, // 1: item.Item.due_date:type_name -> google.protobuf.Timestamp
+	40, // 0: item.Comment.created_at:type_name -> google.protobuf.Timestamp
+	40, // 1: item.Item.due_date:type_name -> google.protobuf.Timestamp
 	1,  // 2: item.Item.labels:type_name -> item.Label
 	2,  // 3: item.Item.effort:type_name -> item.Effort
 	3,  // 4: item.Item.blockers:type_name -> item.Blocker
@@ -2550,8 +2634,8 @@ var file_proto_item_proto_depIdxs = []int32{
 	0,  // 7: item.ListItemsRequest.view:type_name -> item.ItemView
 	5,  // 8: item.ListItemsResponse.active:type_name -> item.Item
 	5,  // 9: item.ListItemsResponse.completed:type_name -> item.Item
-	39, // 10: item.CreateItemRequest.due_date:type_name -> google.protobuf.Timestamp
-	39, // 11: item.UpdateItemDueDateRequest.due_date:type_name -> google.protobuf.Timestamp
+	40, // 10: item.CreateItemRequest.due_date:type_name -> google.protobuf.Timestamp
+	40, // 11: item.UpdateItemDueDateRequest.due_date:type_name -> google.protobuf.Timestamp
 	1,  // 12: item.ListLabelsResponse.labels:type_name -> item.Label
 	2,  // 13: item.ListEffortsResponse.efforts:type_name -> item.Effort
 	3,  // 14: item.ListBlockersResponse.blockers:type_name -> item.Blocker
@@ -2566,54 +2650,56 @@ var file_proto_item_proto_depIdxs = []int32{
 	14, // 23: item.ItemService.UpdateItemLinks:input_type -> item.UpdateItemLinksRequest
 	15, // 24: item.ItemService.UpdateItemDueDate:input_type -> item.UpdateItemDueDateRequest
 	16, // 25: item.ItemService.UpdateItemCalendarEvent:input_type -> item.UpdateItemCalendarEventRequest
-	17, // 26: item.ItemService.UpdateItem:input_type -> item.UpdateItemRequest
-	23, // 27: item.ItemService.SetItemEffort:input_type -> item.SetItemEffortRequest
-	18, // 28: item.ItemService.ListLabels:input_type -> item.ListLabelsRequest
-	20, // 29: item.ItemService.CreateLabel:input_type -> item.CreateLabelRequest
-	21, // 30: item.ItemService.RenameLabel:input_type -> item.RenameLabelRequest
-	22, // 31: item.ItemService.DeleteLabel:input_type -> item.DeleteLabelRequest
-	24, // 32: item.ItemService.ListEfforts:input_type -> item.ListEffortsRequest
-	26, // 33: item.ItemService.CreateEffort:input_type -> item.CreateEffortRequest
-	27, // 34: item.ItemService.RenameEffort:input_type -> item.RenameEffortRequest
-	28, // 35: item.ItemService.DeleteEffort:input_type -> item.DeleteEffortRequest
-	29, // 36: item.ItemService.ListBlockers:input_type -> item.ListBlockersRequest
-	31, // 37: item.ItemService.CreateBlocker:input_type -> item.CreateBlockerRequest
-	32, // 38: item.ItemService.UpdateBlocker:input_type -> item.UpdateBlockerRequest
-	33, // 39: item.ItemService.DeleteBlocker:input_type -> item.DeleteBlockerRequest
-	34, // 40: item.ItemService.ListComments:input_type -> item.ListCommentsRequest
-	36, // 41: item.ItemService.CreateComment:input_type -> item.CreateCommentRequest
-	37, // 42: item.ItemService.UpdateComment:input_type -> item.UpdateCommentRequest
-	38, // 43: item.ItemService.DeleteComment:input_type -> item.DeleteCommentRequest
-	7,  // 44: item.ItemService.ListItems:output_type -> item.ListItemsResponse
-	5,  // 45: item.ItemService.CreateItem:output_type -> item.Item
-	5,  // 46: item.ItemService.GetItem:output_type -> item.Item
-	40, // 47: item.ItemService.DeleteItem:output_type -> google.protobuf.Empty
-	5,  // 48: item.ItemService.MoveItem:output_type -> item.Item
-	5,  // 49: item.ItemService.SetItemDone:output_type -> item.Item
-	5,  // 50: item.ItemService.UpdateItemLabels:output_type -> item.Item
-	5,  // 51: item.ItemService.UpdateItemLinks:output_type -> item.Item
-	5,  // 52: item.ItemService.UpdateItemDueDate:output_type -> item.Item
-	5,  // 53: item.ItemService.UpdateItemCalendarEvent:output_type -> item.Item
-	5,  // 54: item.ItemService.UpdateItem:output_type -> item.Item
-	5,  // 55: item.ItemService.SetItemEffort:output_type -> item.Item
-	19, // 56: item.ItemService.ListLabels:output_type -> item.ListLabelsResponse
-	1,  // 57: item.ItemService.CreateLabel:output_type -> item.Label
-	1,  // 58: item.ItemService.RenameLabel:output_type -> item.Label
-	40, // 59: item.ItemService.DeleteLabel:output_type -> google.protobuf.Empty
-	25, // 60: item.ItemService.ListEfforts:output_type -> item.ListEffortsResponse
-	2,  // 61: item.ItemService.CreateEffort:output_type -> item.Effort
-	2,  // 62: item.ItemService.RenameEffort:output_type -> item.Effort
-	40, // 63: item.ItemService.DeleteEffort:output_type -> google.protobuf.Empty
-	30, // 64: item.ItemService.ListBlockers:output_type -> item.ListBlockersResponse
-	3,  // 65: item.ItemService.CreateBlocker:output_type -> item.Blocker
-	3,  // 66: item.ItemService.UpdateBlocker:output_type -> item.Blocker
-	40, // 67: item.ItemService.DeleteBlocker:output_type -> google.protobuf.Empty
-	35, // 68: item.ItemService.ListComments:output_type -> item.ListCommentsResponse
-	4,  // 69: item.ItemService.CreateComment:output_type -> item.Comment
-	4,  // 70: item.ItemService.UpdateComment:output_type -> item.Comment
-	40, // 71: item.ItemService.DeleteComment:output_type -> google.protobuf.Empty
-	44, // [44:72] is the sub-list for method output_type
-	16, // [16:44] is the sub-list for method input_type
+	17, // 26: item.ItemService.UpdateItemGithubIssue:input_type -> item.UpdateItemGithubIssueRequest
+	18, // 27: item.ItemService.UpdateItem:input_type -> item.UpdateItemRequest
+	24, // 28: item.ItemService.SetItemEffort:input_type -> item.SetItemEffortRequest
+	19, // 29: item.ItemService.ListLabels:input_type -> item.ListLabelsRequest
+	21, // 30: item.ItemService.CreateLabel:input_type -> item.CreateLabelRequest
+	22, // 31: item.ItemService.RenameLabel:input_type -> item.RenameLabelRequest
+	23, // 32: item.ItemService.DeleteLabel:input_type -> item.DeleteLabelRequest
+	25, // 33: item.ItemService.ListEfforts:input_type -> item.ListEffortsRequest
+	27, // 34: item.ItemService.CreateEffort:input_type -> item.CreateEffortRequest
+	28, // 35: item.ItemService.RenameEffort:input_type -> item.RenameEffortRequest
+	29, // 36: item.ItemService.DeleteEffort:input_type -> item.DeleteEffortRequest
+	30, // 37: item.ItemService.ListBlockers:input_type -> item.ListBlockersRequest
+	32, // 38: item.ItemService.CreateBlocker:input_type -> item.CreateBlockerRequest
+	33, // 39: item.ItemService.UpdateBlocker:input_type -> item.UpdateBlockerRequest
+	34, // 40: item.ItemService.DeleteBlocker:input_type -> item.DeleteBlockerRequest
+	35, // 41: item.ItemService.ListComments:input_type -> item.ListCommentsRequest
+	37, // 42: item.ItemService.CreateComment:input_type -> item.CreateCommentRequest
+	38, // 43: item.ItemService.UpdateComment:input_type -> item.UpdateCommentRequest
+	39, // 44: item.ItemService.DeleteComment:input_type -> item.DeleteCommentRequest
+	7,  // 45: item.ItemService.ListItems:output_type -> item.ListItemsResponse
+	5,  // 46: item.ItemService.CreateItem:output_type -> item.Item
+	5,  // 47: item.ItemService.GetItem:output_type -> item.Item
+	41, // 48: item.ItemService.DeleteItem:output_type -> google.protobuf.Empty
+	5,  // 49: item.ItemService.MoveItem:output_type -> item.Item
+	5,  // 50: item.ItemService.SetItemDone:output_type -> item.Item
+	5,  // 51: item.ItemService.UpdateItemLabels:output_type -> item.Item
+	5,  // 52: item.ItemService.UpdateItemLinks:output_type -> item.Item
+	5,  // 53: item.ItemService.UpdateItemDueDate:output_type -> item.Item
+	5,  // 54: item.ItemService.UpdateItemCalendarEvent:output_type -> item.Item
+	5,  // 55: item.ItemService.UpdateItemGithubIssue:output_type -> item.Item
+	5,  // 56: item.ItemService.UpdateItem:output_type -> item.Item
+	5,  // 57: item.ItemService.SetItemEffort:output_type -> item.Item
+	20, // 58: item.ItemService.ListLabels:output_type -> item.ListLabelsResponse
+	1,  // 59: item.ItemService.CreateLabel:output_type -> item.Label
+	1,  // 60: item.ItemService.RenameLabel:output_type -> item.Label
+	41, // 61: item.ItemService.DeleteLabel:output_type -> google.protobuf.Empty
+	26, // 62: item.ItemService.ListEfforts:output_type -> item.ListEffortsResponse
+	2,  // 63: item.ItemService.CreateEffort:output_type -> item.Effort
+	2,  // 64: item.ItemService.RenameEffort:output_type -> item.Effort
+	41, // 65: item.ItemService.DeleteEffort:output_type -> google.protobuf.Empty
+	31, // 66: item.ItemService.ListBlockers:output_type -> item.ListBlockersResponse
+	3,  // 67: item.ItemService.CreateBlocker:output_type -> item.Blocker
+	3,  // 68: item.ItemService.UpdateBlocker:output_type -> item.Blocker
+	41, // 69: item.ItemService.DeleteBlocker:output_type -> google.protobuf.Empty
+	36, // 70: item.ItemService.ListComments:output_type -> item.ListCommentsResponse
+	4,  // 71: item.ItemService.CreateComment:output_type -> item.Comment
+	4,  // 72: item.ItemService.UpdateComment:output_type -> item.Comment
+	41, // 73: item.ItemService.DeleteComment:output_type -> google.protobuf.Empty
+	45, // [45:74] is the sub-list for method output_type
+	16, // [16:45] is the sub-list for method input_type
 	16, // [16:16] is the sub-list for extension type_name
 	16, // [16:16] is the sub-list for extension extendee
 	0,  // [0:16] is the sub-list for field type_name
@@ -2633,14 +2719,14 @@ func file_proto_item_proto_init() {
 		(*MoveItemRequest_Bottom)(nil),
 	}
 	file_proto_item_proto_msgTypes[14].OneofWrappers = []any{}
-	file_proto_item_proto_msgTypes[20].OneofWrappers = []any{}
+	file_proto_item_proto_msgTypes[21].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_item_proto_rawDesc), len(file_proto_item_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   38,
+			NumMessages:   39,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

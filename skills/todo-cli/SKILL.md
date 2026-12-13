@@ -43,8 +43,8 @@ The server is per-user: every record is scoped to the caller. Dates use
 ## Concepts
 
 - **Item**: has a title, optional description, optional due date, optional
-  link to a Google Calendar event, labels, at most one effort, blockers,
-  comments and linked items.
+  link to a Google Calendar event, optional link to a GitHub issue, labels,
+  at most one effort, blockers, comments and linked items.
 - **Triaged**: an item with a place in the manual ordering. A new item is
   *untriaged* until prioritised with `update priority`.
 - **Done**: completed items leave the manual ordering.
@@ -75,7 +75,7 @@ The server is per-user: every record is scoped to the caller. Dates use
 
 | Command                          | Flags                                                                                                       |
 | -------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `create item [title]`            | `-d/--description`, `--due YYYY-MM-DD`, `--label` (repeatable, auto-created), `--effort NAME` (must exist), `--link ID` (repeatable), `--calendar-event URL` (Google Calendar https link) |
+| `create item [title]`            | `-d/--description`, `--due YYYY-MM-DD`, `--label` (repeatable, auto-created), `--effort NAME` (must exist), `--link ID` (repeatable), `--calendar-event URL` (Google Calendar https link), `--github-issue URL` (`https://github.com/<owner>/<repo>/issues/<number>`) |
 | `create label [name]`            | `--colour #RRGGBB`                                                                                          |
 | `create effort [name]`           |                                                                                                             |
 | `create blocker [item-id]`       | `--description`                                                                                             |
@@ -85,7 +85,7 @@ The server is per-user: every record is scoped to the caller. Dates use
 
 | Command                        | Flags                                                                                                                          |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
-| `update item [id]`             | `--title` and `--description` (empty description clears it), `-e/--edit-description` (opens `$EDITOR`; interactive, so agents should use `--description` instead), `--add-label`, `--remove-label`, `--add-link ID`, `--remove-link ID`, `--due-date`, `--clear-due-date`, `--calendar-event URL` (https link on `calendar.google.com`, `google.com/calendar` or `calendar.app.google`), `--clear-calendar-event` |
+| `update item [id]`             | `--title` and `--description` (empty description clears it), `-e/--edit-description` (opens `$EDITOR`; interactive, so agents should use `--description` instead), `--add-label`, `--remove-label`, `--add-link ID`, `--remove-link ID`, `--due-date`, `--clear-due-date`, `--calendar-event URL` (https link on `calendar.google.com`, `google.com/calendar` or `calendar.app.google`), `--clear-calendar-event`, `--github-issue URL` (`https://github.com/<owner>/<repo>/issues/<number>`), `--clear-github-issue` |
 | `update done [id]`             | `--undo` reopens (appended to end of the order)                                                                                |
 | `update priority [id]`         | One of `--before ID`, `--after ID`, `--top`, `--bottom` (mutually exclusive); optional `--list ID` or `--clear-list`           |
 | `update todo [id]`             | `--effort NAME` or `--clear-effort`                                                                                            |

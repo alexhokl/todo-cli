@@ -67,6 +67,9 @@ type Item struct {
 	// empty when the item has no event; see NormaliseCalendarEventURL for the
 	// accepted forms.
 	CalendarEventURL string `gorm:"column:calendar_event_url"`
+	// GithubIssueURL links to the GitHub issue of the item. It is empty when
+	// the item has no issue; see NormaliseGithubIssueURL for the accepted form.
+	GithubIssueURL string `gorm:"column:github_issue_url"`
 	// Priority is the sparse fractional rank used for manual ordering of
 	// active, triaged items. It is non-nil exactly when Done is false and the
 	// item has been triaged. Larger values sort first. Gaps between adjacent

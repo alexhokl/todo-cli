@@ -299,6 +299,20 @@ class ItemService {
     }
   }
 
+  /// Set or clear the link to an item's GitHub issue. An empty [url] clears
+  /// it. The server trims the value and rejects anything other than an https
+  /// link of the form `https://github.com/<owner>/<repo>/issues/<number>` with
+  /// `INVALID_ARGUMENT`.
+  Future<Item> updateItemGithubIssue({required int id, String url = ''}) async {
+    final request = UpdateItemGithubIssueRequest(id: id, githubIssueUrl: url);
+
+    try {
+      return await _client.updateItemGithubIssue(request);
+    } on GrpcError catch (e) {
+      throw ItemException('gRPC error: ${e.message}', grpcError: e);
+    }
+  }
+
   /// List every known label ordered by name.
   Future<List<Label>> listLabels() async {
     final request = ListLabelsRequest();

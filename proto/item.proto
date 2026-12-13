@@ -38,6 +38,9 @@ service ItemService {
   // UpdateItemCalendarEvent sets or clears the link to the Google Calendar
   // event of an item. An empty URL clears it.
   rpc UpdateItemCalendarEvent(UpdateItemCalendarEventRequest) returns (Item);
+  // UpdateItemGithubIssue sets or clears the link to the GitHub issue of an
+  // item. An empty URL clears it.
+  rpc UpdateItemGithubIssue(UpdateItemGithubIssueRequest) returns (Item);
   // UpdateItem changes an item's title and description.
   rpc UpdateItem(UpdateItemRequest) returns (Item);
   // SetItemEffort attaches an effort to an item by name, or clears it when the
@@ -144,6 +147,9 @@ message Item {
   // calendar_event_url links to the Google Calendar event of the item. It is
   // empty when the item has no event.
   string calendar_event_url = 13;
+  // github_issue_url links to the GitHub issue of the item. It is empty when
+  // the item has no issue.
+  string github_issue_url = 14;
 }
 
 // ItemView narrows ListItems to a single bucket. ITEM_VIEW_UNSPECIFIED keeps
@@ -198,6 +204,10 @@ message CreateItemRequest {
   // calendar.google.com, google.com/calendar or calendar.app.google). An
   // empty string leaves the item without an event.
   string calendar_event_url = 8;
+  // github_issue_url links to a GitHub issue
+  // (https://github.com/<owner>/<repo>/issues/<number>). An empty string
+  // leaves the item without an issue.
+  string github_issue_url = 9;
 }
 
 // GetItemRequest identifies a single item by id.
@@ -271,6 +281,14 @@ message UpdateItemCalendarEventRequest {
   // calendar_event_url sets the link to a Google Calendar event; an empty
   // string clears it.
   string calendar_event_url = 2;
+}
+
+message UpdateItemGithubIssueRequest {
+  uint32 id = 1;
+  // github_issue_url sets the link to a GitHub issue
+  // (https://github.com/<owner>/<repo>/issues/<number>); an empty string
+  // clears it.
+  string github_issue_url = 2;
 }
 
 // UpdateItemRequest changes the editable text fields of an item. The title

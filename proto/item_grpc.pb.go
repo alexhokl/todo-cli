@@ -30,6 +30,7 @@ const (
 	ItemService_UpdateItemLinks_FullMethodName         = "/item.ItemService/UpdateItemLinks"
 	ItemService_UpdateItemDueDate_FullMethodName       = "/item.ItemService/UpdateItemDueDate"
 	ItemService_UpdateItemCalendarEvent_FullMethodName = "/item.ItemService/UpdateItemCalendarEvent"
+	ItemService_UpdateItemGithubIssue_FullMethodName   = "/item.ItemService/UpdateItemGithubIssue"
 	ItemService_UpdateItem_FullMethodName              = "/item.ItemService/UpdateItem"
 	ItemService_SetItemEffort_FullMethodName           = "/item.ItemService/SetItemEffort"
 	ItemService_ListLabels_FullMethodName              = "/item.ItemService/ListLabels"
@@ -85,6 +86,9 @@ type ItemServiceClient interface {
 	// UpdateItemCalendarEvent sets or clears the link to the Google Calendar
 	// event of an item. An empty URL clears it.
 	UpdateItemCalendarEvent(ctx context.Context, in *UpdateItemCalendarEventRequest, opts ...grpc.CallOption) (*Item, error)
+	// UpdateItemGithubIssue sets or clears the link to the GitHub issue of an
+	// item. An empty URL clears it.
+	UpdateItemGithubIssue(ctx context.Context, in *UpdateItemGithubIssueRequest, opts ...grpc.CallOption) (*Item, error)
 	// UpdateItem changes an item's title and description.
 	UpdateItem(ctx context.Context, in *UpdateItemRequest, opts ...grpc.CallOption) (*Item, error)
 	// SetItemEffort attaches an effort to an item by name, or clears it when the
@@ -230,6 +234,16 @@ func (c *itemServiceClient) UpdateItemCalendarEvent(ctx context.Context, in *Upd
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Item)
 	err := c.cc.Invoke(ctx, ItemService_UpdateItemCalendarEvent_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *itemServiceClient) UpdateItemGithubIssue(ctx context.Context, in *UpdateItemGithubIssueRequest, opts ...grpc.CallOption) (*Item, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Item)
+	err := c.cc.Invoke(ctx, ItemService_UpdateItemGithubIssue_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -451,6 +465,9 @@ type ItemServiceServer interface {
 	// UpdateItemCalendarEvent sets or clears the link to the Google Calendar
 	// event of an item. An empty URL clears it.
 	UpdateItemCalendarEvent(context.Context, *UpdateItemCalendarEventRequest) (*Item, error)
+	// UpdateItemGithubIssue sets or clears the link to the GitHub issue of an
+	// item. An empty URL clears it.
+	UpdateItemGithubIssue(context.Context, *UpdateItemGithubIssueRequest) (*Item, error)
 	// UpdateItem changes an item's title and description.
 	UpdateItem(context.Context, *UpdateItemRequest) (*Item, error)
 	// SetItemEffort attaches an effort to an item by name, or clears it when the
@@ -531,6 +548,9 @@ func (UnimplementedItemServiceServer) UpdateItemDueDate(context.Context, *Update
 }
 func (UnimplementedItemServiceServer) UpdateItemCalendarEvent(context.Context, *UpdateItemCalendarEventRequest) (*Item, error) {
 	return nil, status.Error(codes.Unimplemented, "method UpdateItemCalendarEvent not implemented")
+}
+func (UnimplementedItemServiceServer) UpdateItemGithubIssue(context.Context, *UpdateItemGithubIssueRequest) (*Item, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateItemGithubIssue not implemented")
 }
 func (UnimplementedItemServiceServer) UpdateItem(context.Context, *UpdateItemRequest) (*Item, error) {
 	return nil, status.Error(codes.Unimplemented, "method UpdateItem not implemented")
@@ -783,6 +803,24 @@ func _ItemService_UpdateItemCalendarEvent_Handler(srv interface{}, ctx context.C
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(ItemServiceServer).UpdateItemCalendarEvent(ctx, req.(*UpdateItemCalendarEventRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ItemService_UpdateItemGithubIssue_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateItemGithubIssueRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ItemServiceServer).UpdateItemGithubIssue(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ItemService_UpdateItemGithubIssue_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ItemServiceServer).UpdateItemGithubIssue(ctx, req.(*UpdateItemGithubIssueRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -1157,6 +1195,10 @@ var ItemService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "UpdateItemCalendarEvent",
 			Handler:    _ItemService_UpdateItemCalendarEvent_Handler,
+		},
+		{
+			MethodName: "UpdateItemGithubIssue",
+			Handler:    _ItemService_UpdateItemGithubIssue_Handler,
 		},
 		{
 			MethodName: "UpdateItem",

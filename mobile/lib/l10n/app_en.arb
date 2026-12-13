@@ -494,6 +494,48 @@
       }
     }
   },
+  "githubIssue": "GitHub issue",
+  "@githubIssue": {
+    "description": "Section label on the item details page for the link to the item's GitHub issue"
+  },
+  "editGithubIssue": "Edit GitHub issue",
+  "@editGithubIssue": {
+    "description": "Tooltip and dialog title for setting the link to an item's GitHub issue"
+  },
+  "clearGithubIssue": "Clear GitHub issue",
+  "@clearGithubIssue": {
+    "description": "Tooltip on the button that removes the link to an item's GitHub issue"
+  },
+  "noGithubIssue": "No GitHub issue",
+  "@noGithubIssue": {
+    "description": "Muted hint shown when an item has no GitHub issue link"
+  },
+  "githubIssueUrl": "GitHub issue link",
+  "@githubIssueUrl": {
+    "description": "Label of the text field for the link to a GitHub issue"
+  },
+  "githubIssueUrlHint": "https://github.com/owner/repo/issues/1",
+  "@githubIssueUrlHint": {
+    "description": "Hint text of the text field for the link to a GitHub issue"
+  },
+  "githubIssueUpdated": "GitHub issue updated",
+  "@githubIssueUpdated": {
+    "description": "Snackbar confirmation after an item's GitHub issue link is set"
+  },
+  "githubIssueCleared": "GitHub issue cleared",
+  "@githubIssueCleared": {
+    "description": "Snackbar confirmation after an item's GitHub issue link is cleared"
+  },
+  "failedToUpdateGithubIssue": "Failed to update GitHub issue: {error}",
+  "@failedToUpdateGithubIssue": {
+    "description": "SnackBar message shown when setting or clearing an item's GitHub issue link fails",
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "description": "The underlying error message"
+      }
+    }
+  },
   "priority": "Priority",
   "@priority": {
     "description": "Section label on the item details page for the priority"

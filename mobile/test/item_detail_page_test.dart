@@ -219,6 +219,22 @@ class _FakeItemService extends ItemService {
     return _item ?? Item(id: id, calendarEventUrl: url);
   }
 
+  final List<({int id, String url})> updateItemGithubIssueCalls = [];
+  Object? updateItemGithubIssueError;
+
+  @override
+  Future<Item> updateItemGithubIssue({required int id, String url = ''}) async {
+    updateItemGithubIssueCalls.add((id: id, url: url));
+    if (updateItemGithubIssueError != null) {
+      throw updateItemGithubIssueError!;
+    }
+    // Reflect the change so a reload shows the new GitHub issue state.
+    if (_item != null) {
+      _item = _item!.deepCopy()..githubIssueUrl = url;
+    }
+    return _item ?? Item(id: id, githubIssueUrl: url);
+  }
+
   final List<({int id, List<int> add, List<int> remove})> updateItemLinksCalls =
       [];
   Object? updateItemLinksError;
@@ -435,7 +451,7 @@ void main() {
   setUp(() {
     final view =
         TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
-    view.physicalSize = const Size(800, 3200);
+    view.physicalSize = const Size(800, 4000);
     addTearDown(view.resetPhysicalSize);
   });
 
@@ -1620,6 +1636,156 @@ void main() {
           findsOneWidget,
         );
         expect(find.text(eventUrl), findsOneWidget);
+        expect(service.getItemCalls, [1, 1]);
+      },
+    );
+  });
+
+  group('ItemDetailPage GitHub issue', () {
+    const issueUrl = 'https://github.com/alexhokl/todo-cli/issues/12';
+
+    testWidgets('shows the no-github-issue hint when the item has no link', (
+      tester,
+    ) async {
+      final service = _FakeItemService(item: Item(id: 1, title: 'Alpha'));
+
+      await tester.pumpWidget(_harness(service: service, itemId: 1));
+      await tester.pumpAndSettle();
+
+      expect(find.text('No GitHub issue'), findsOneWidget);
+      expect(find.byTooltip('Edit GitHub issue'), findsOneWidget);
+      expect(find.byTooltip('Clear GitHub issue'), findsNothing);
+    });
+
+    testWidgets('shows the link when the item has one', (tester) async {
+      final service = _FakeItemService(
+        item: Item(id: 1, title: 'Alpha', githubIssueUrl: issueUrl),
+      );
+
+      await tester.pumpWidget(_harness(service: service, itemId: 1));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('github-issue-link')), findsOneWidget);
+      expect(find.text(issueUrl), findsOneWidget);
+      expect(find.text('No GitHub issue'), findsNothing);
+      expect(find.byTooltip('Clear GitHub issue'), findsOneWidget);
+    });
+
+    testWidgets('saving the dialog calls updateItemGithubIssue', (
+      tester,
+    ) async {
+      final service = _FakeItemService(item: Item(id: 1, title: 'Alpha'));
+
+      await tester.pumpWidget(_harness(service: service, itemId: 1));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Edit GitHub issue'));
+      await tester.pumpAndSettle();
+
+      // Surrounding whitespace from a paste is trimmed before saving.
+      await tester.enterText(
+        find.byKey(const Key('github-issue-field')),
+        '  $issueUrl  ',
+      );
+      await tester.tap(find.byKey(const Key('save-github-issue')));
+      await tester.pumpAndSettle();
+
+      expect(service.updateItemGithubIssueCalls, hasLength(1));
+      expect(service.updateItemGithubIssueCalls.single.id, 1);
+      expect(service.updateItemGithubIssueCalls.single.url, issueUrl);
+      expect(find.text('GitHub issue updated'), findsOneWidget);
+      expect(find.text(issueUrl), findsOneWidget);
+      expect(find.byTooltip('Clear GitHub issue'), findsOneWidget);
+    });
+
+    testWidgets('cancelling the dialog makes no call', (tester) async {
+      final service = _FakeItemService(item: Item(id: 1, title: 'Alpha'));
+
+      await tester.pumpWidget(_harness(service: service, itemId: 1));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Edit GitHub issue'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('github-issue-field')),
+        issueUrl,
+      );
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+
+      expect(service.updateItemGithubIssueCalls, isEmpty);
+      expect(find.text('No GitHub issue'), findsOneWidget);
+    });
+
+    testWidgets('a rejected link shows an error SnackBar and keeps the hint', (
+      tester,
+    ) async {
+      final service = _FakeItemService(item: Item(id: 1, title: 'Alpha'))
+        ..updateItemGithubIssueError = ItemException(
+          'github issue url must be an https link of the form https://github.com/<owner>/<repo>/issues/<number>',
+        );
+
+      await tester.pumpWidget(_harness(service: service, itemId: 1));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Edit GitHub issue'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('github-issue-field')),
+        'https://github.com/alexhokl/todo-cli/pull/12',
+      );
+      await tester.tap(find.byKey(const Key('save-github-issue')));
+      await tester.pumpAndSettle();
+
+      expect(service.updateItemGithubIssueCalls, hasLength(1));
+      expect(
+        find.textContaining('Failed to update GitHub issue'),
+        findsOneWidget,
+      );
+      expect(find.text('No GitHub issue'), findsOneWidget);
+      expect(
+        find.text('https://github.com/alexhokl/todo-cli/pull/12'),
+        findsNothing,
+      );
+    });
+
+    testWidgets('tapping the clear button calls updateItemGithubIssue with an '
+        'empty url', (tester) async {
+      final service = _FakeItemService(
+        item: Item(id: 1, title: 'Alpha', githubIssueUrl: issueUrl),
+      );
+
+      await tester.pumpWidget(_harness(service: service, itemId: 1));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Clear GitHub issue'));
+      await tester.pumpAndSettle();
+
+      expect(service.updateItemGithubIssueCalls, hasLength(1));
+      expect(service.updateItemGithubIssueCalls.single.url, isEmpty);
+      expect(find.text('GitHub issue cleared'), findsOneWidget);
+      expect(find.text('No GitHub issue'), findsOneWidget);
+      expect(find.text(issueUrl), findsNothing);
+    });
+
+    testWidgets(
+      'a failed clear shows an error SnackBar and reverts the change',
+      (tester) async {
+        final service = _FakeItemService(
+          item: Item(id: 1, title: 'Alpha', githubIssueUrl: issueUrl),
+        )..updateItemGithubIssueError = ItemException('server says no');
+
+        await tester.pumpWidget(_harness(service: service, itemId: 1));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byTooltip('Clear GitHub issue'));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.textContaining('Failed to update GitHub issue'),
+          findsOneWidget,
+        );
+        expect(find.text(issueUrl), findsOneWidget);
         expect(service.getItemCalls, [1, 1]);
       },
     );
@@ -3260,6 +3426,22 @@ void main() {
       await tapCalendarLink(tester, eventUrl);
 
       expect(launched, [eventUrl]);
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets('tapping the GitHub issue opens it', (tester) async {
+      mockLauncher((_) async => true);
+      const issueUrl = 'https://github.com/alexhokl/todo-cli/issues/12';
+      final service = _FakeItemService(
+        item: Item(id: 1, title: 'Alpha', githubIssueUrl: issueUrl),
+      );
+      await tester.pumpWidget(_harness(service: service, itemId: 1));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('github-issue-link')));
+      await tester.pumpAndSettle();
+
+      expect(launched, [issueUrl]);
       expect(find.byType(SnackBar), findsNothing);
     });
 

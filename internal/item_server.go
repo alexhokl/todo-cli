@@ -137,11 +137,16 @@ func (s *ItemServer) CreateItem(ctx context.Context, req *proto.CreateItemReques
 	if err != nil {
 		return nil, mapDatabaseError(err)
 	}
+	githubIssueURL, err := database.NormaliseGithubIssueURL(req.GetGithubIssueUrl())
+	if err != nil {
+		return nil, mapDatabaseError(err)
+	}
 
 	item := database.Item{
 		Title:            req.GetTitle(),
 		Description:      req.GetDescription(),
 		CalendarEventURL: calendarEventURL,
+		GithubIssueURL:   githubIssueURL,
 		ListID:           optionalID(req.ListId),
 		UserID:           userID,
 	}
@@ -402,6 +407,41 @@ func (s *ItemServer) UpdateItemCalendarEvent(ctx context.Context, req *proto.Upd
 	return result, nil
 }
 
+// UpdateItemGithubIssue sets or clears the link to an item's GitHub issue. An
+// empty URL clears it; anything other than an https link of the form
+// https://github.com/<owner>/<repo>/issues/<number> is rejected.
+func (s *ItemServer) UpdateItemGithubIssue(ctx context.Context, req *proto.UpdateItemGithubIssueRequest) (*proto.Item, error) {
+	ctx, span := startSpan(ctx, "UpdateItemGithubIssue")
+	defer span.End()
+
+	if req.GetId() == 0 {
+		return nil, status.Error(codes.InvalidArgument, "id is required")
+	}
+
+	userID, err := userIDFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	item, err := database.UpdateItemGithubIssue(s.DB.WithContext(ctx), userID, uint(req.GetId()), req.GetGithubIssueUrl())
+	if err != nil {
+		return nil, mapDatabaseError(err)
+	}
+
+	result, err := toProtoItem(*item)
+	if err != nil {
+		return nil, err
+	}
+
+	slog.InfoContext(ctx, "item github issue updated",
+		slog.Uint64("item_id", uint64(item.ID)),
+		slog.String("item_title", item.Title),
+	)
+
+	endSpanOk(span)
+	return result, nil
+}
+
 // UpdateItem changes an item's title and description. The title must be
 // non-empty after trimming; an empty description clears the field.
 func (s *ItemServer) UpdateItem(ctx context.Context, req *proto.UpdateItemRequest) (*proto.Item, error) {
@@ -495,7 +535,8 @@ func mapDatabaseError(err error) error {
 		errors.Is(err, database.ErrCommentBodyEmpty),
 		errors.Is(err, database.ErrItemTitleEmpty),
 		errors.Is(err, database.ErrItemLinkToSelf),
-		errors.Is(err, database.ErrCalendarEventURLInvalid):
+		errors.Is(err, database.ErrCalendarEventURLInvalid),
+		errors.Is(err, database.ErrGithubIssueURLInvalid):
 		return status.Error(codes.InvalidArgument, err.Error())
 	case errors.Is(err, database.ErrItemCompleted),
 		errors.Is(err, database.ErrAnchorCompleted),
@@ -537,6 +578,7 @@ func toProtoItem(item database.Item) (*proto.Item, error) {
 		Done:             item.Done,
 		Priority:         item.Priority,
 		CalendarEventUrl: item.CalendarEventURL,
+		GithubIssueUrl:   item.GithubIssueURL,
 	}
 	if item.DueDate != nil {
 		result.DueDate = timestamppb.New(*item.DueDate)

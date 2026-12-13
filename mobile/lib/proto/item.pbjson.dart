@@ -182,6 +182,7 @@ const Item$json = {
       '5': 9,
       '10': 'calendarEventUrl'
     },
+    {'1': 'github_issue_url', '3': 14, '4': 1, '5': 9, '10': 'githubIssueUrl'},
   ],
   '8': [
     {'1': '_due_date'},
@@ -200,8 +201,8 @@ final $typed_data.Uint8List itemDescriptor = $convert.base64Decode(
     'l0ZW0uRWZmb3J0UgZlZmZvcnQSKQoIYmxvY2tlcnMYCiADKAsyDS5pdGVtLkJsb2NrZXJSCGJs'
     'b2NrZXJzEi0KDGxpbmtlZF9pdGVtcxgLIAMoCzIKLml0ZW0uSXRlbVILbGlua2VkSXRlbXMSKQ'
     'oIY29tbWVudHMYDCADKAsyDS5pdGVtLkNvbW1lbnRSCGNvbW1lbnRzEiwKEmNhbGVuZGFyX2V2'
-    'ZW50X3VybBgNIAEoCVIQY2FsZW5kYXJFdmVudFVybEILCglfZHVlX2RhdGVCCgoIX2xpc3RfaW'
-    'RCCwoJX3ByaW9yaXR5');
+    'ZW50X3VybBgNIAEoCVIQY2FsZW5kYXJFdmVudFVybBIoChBnaXRodWJfaXNzdWVfdXJsGA4gAS'
+    'gJUg5naXRodWJJc3N1ZVVybEILCglfZHVlX2RhdGVCCgoIX2xpc3RfaWRCCwoJX3ByaW9yaXR5');
 
 @$core.Deprecated('Use listItemsRequestDescriptor instead')
 const ListItemsRequest$json = {
@@ -274,6 +275,7 @@ const CreateItemRequest$json = {
       '5': 9,
       '10': 'calendarEventUrl'
     },
+    {'1': 'github_issue_url', '3': 9, '4': 1, '5': 9, '10': 'githubIssueUrl'},
   ],
   '8': [
     {'1': '_due_date'},
@@ -289,8 +291,8 @@ final $typed_data.Uint8List createItemRequestDescriptor = $convert.base64Decode(
     'LlRpbWVzdGFtcEgAUgdkdWVEYXRliAEBEhwKB2xpc3RfaWQYBCABKA1IAVIGbGlzdElkiAEBEh'
     'YKBmxhYmVscxgFIAMoCVIGbGFiZWxzEhsKBmVmZm9ydBgGIAEoCUgCUgZlZmZvcnSIAQESIgoN'
     'bGlua19pdGVtX2lkcxgHIAMoDVILbGlua0l0ZW1JZHMSLAoSY2FsZW5kYXJfZXZlbnRfdXJsGA'
-    'ggASgJUhBjYWxlbmRhckV2ZW50VXJsQgsKCV9kdWVfZGF0ZUIKCghfbGlzdF9pZEIJCgdfZWZm'
-    'b3J0');
+    'ggASgJUhBjYWxlbmRhckV2ZW50VXJsEigKEGdpdGh1Yl9pc3N1ZV91cmwYCSABKAlSDmdpdGh1'
+    'Yklzc3VlVXJsQgsKCV9kdWVfZGF0ZUIKCghfbGlzdF9pZEIJCgdfZWZmb3J0');
 
 @$core.Deprecated('Use getItemRequestDescriptor instead')
 const GetItemRequest$json = {
@@ -443,6 +445,21 @@ final $typed_data.Uint8List updateItemCalendarEventRequestDescriptor =
     $convert.base64Decode(
         'Ch5VcGRhdGVJdGVtQ2FsZW5kYXJFdmVudFJlcXVlc3QSDgoCaWQYASABKA1SAmlkEiwKEmNhbG'
         'VuZGFyX2V2ZW50X3VybBgCIAEoCVIQY2FsZW5kYXJFdmVudFVybA==');
+
+@$core.Deprecated('Use updateItemGithubIssueRequestDescriptor instead')
+const UpdateItemGithubIssueRequest$json = {
+  '1': 'UpdateItemGithubIssueRequest',
+  '2': [
+    {'1': 'id', '3': 1, '4': 1, '5': 13, '10': 'id'},
+    {'1': 'github_issue_url', '3': 2, '4': 1, '5': 9, '10': 'githubIssueUrl'},
+  ],
+};
+
+/// Descriptor for `UpdateItemGithubIssueRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List updateItemGithubIssueRequestDescriptor =
+    $convert.base64Decode(
+        'ChxVcGRhdGVJdGVtR2l0aHViSXNzdWVSZXF1ZXN0Eg4KAmlkGAEgASgNUgJpZBIoChBnaXRodW'
+        'JfaXNzdWVfdXJsGAIgASgJUg5naXRodWJJc3N1ZVVybA==');
 
 @$core.Deprecated('Use updateItemRequestDescriptor instead')
 const UpdateItemRequest$json = {

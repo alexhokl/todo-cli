@@ -91,6 +91,15 @@ class _FakeItemServer extends ItemServiceBase {
   );
 
   @override
+  Future<Item> updateItemGithubIssue(
+    ServiceCall call,
+    UpdateItemGithubIssueRequest request,
+  ) => _handle(
+    request,
+    Item(id: request.id, githubIssueUrl: request.githubIssueUrl),
+  );
+
+  @override
   Future<Item> updateItem(ServiceCall call, UpdateItemRequest request) =>
       _handle(
         request,
@@ -575,6 +584,28 @@ void main() {
         });
       });
 
+      group('updateItemGithubIssue', () {
+        test('sends the url', () async {
+          const url = 'https://github.com/alexhokl/todo-cli/issues/12';
+          final item = await service.updateItemGithubIssue(id: 1, url: url);
+
+          expect(item.githubIssueUrl, equals(url));
+          expect(
+            fake.last<UpdateItemGithubIssueRequest>().githubIssueUrl,
+            equals(url),
+          );
+        });
+
+        test('sends an empty url by default', () async {
+          await service.updateItemGithubIssue(id: 1);
+
+          expect(
+            fake.last<UpdateItemGithubIssueRequest>().githubIssueUrl,
+            isEmpty,
+          );
+        });
+      });
+
       test('listLabels returns the labels', () async {
         final labels = await service.listLabels();
 
@@ -717,6 +748,7 @@ void main() {
           'setEffort': (s) => s.setEffort(id: 1, effort: ''),
           'updateItemDueDate': (s) => s.updateItemDueDate(id: 1),
           'updateItemCalendarEvent': (s) => s.updateItemCalendarEvent(id: 1),
+          'updateItemGithubIssue': (s) => s.updateItemGithubIssue(id: 1),
           'listLabels': (s) => s.listLabels(),
           'createLabel': (s) => s.createLabel('l'),
           'renameLabel': (s) => s.renameLabel(1, name: 'l'),

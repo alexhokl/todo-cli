@@ -124,6 +124,15 @@ class ItemServiceClient extends $grpc.Client {
         options: options);
   }
 
+  /// UpdateItemGithubIssue sets or clears the link to the GitHub issue of an
+  /// item. An empty URL clears it.
+  $grpc.ResponseFuture<$0.Item> updateItemGithubIssue(
+    $0.UpdateItemGithubIssueRequest request, {
+    $grpc.CallOptions? options,
+  }) {
+    return $createUnaryCall(_$updateItemGithubIssue, request, options: options);
+  }
+
   /// UpdateItem changes an item's title and description.
   $grpc.ResponseFuture<$0.Item> updateItem(
     $0.UpdateItemRequest request, {
@@ -322,6 +331,11 @@ class ItemServiceClient extends $grpc.Client {
           '/item.ItemService/UpdateItemCalendarEvent',
           ($0.UpdateItemCalendarEventRequest value) => value.writeToBuffer(),
           $0.Item.fromBuffer);
+  static final _$updateItemGithubIssue =
+      $grpc.ClientMethod<$0.UpdateItemGithubIssueRequest, $0.Item>(
+          '/item.ItemService/UpdateItemGithubIssue',
+          ($0.UpdateItemGithubIssueRequest value) => value.writeToBuffer(),
+          $0.Item.fromBuffer);
   static final _$updateItem = $grpc.ClientMethod<$0.UpdateItemRequest, $0.Item>(
       '/item.ItemService/UpdateItem',
       ($0.UpdateItemRequest value) => value.writeToBuffer(),
@@ -492,6 +506,14 @@ abstract class ItemServiceBase extends $grpc.Service {
         false,
         ($core.List<$core.int> value) =>
             $0.UpdateItemCalendarEventRequest.fromBuffer(value),
+        ($0.Item value) => value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$0.UpdateItemGithubIssueRequest, $0.Item>(
+        'UpdateItemGithubIssue',
+        updateItemGithubIssue_Pre,
+        false,
+        false,
+        ($core.List<$core.int> value) =>
+            $0.UpdateItemGithubIssueRequest.fromBuffer(value),
         ($0.Item value) => value.writeToBuffer()));
     $addMethod($grpc.ServiceMethod<$0.UpdateItemRequest, $0.Item>(
         'UpdateItem',
@@ -719,6 +741,14 @@ abstract class ItemServiceBase extends $grpc.Service {
 
   $async.Future<$0.Item> updateItemCalendarEvent(
       $grpc.ServiceCall call, $0.UpdateItemCalendarEventRequest request);
+
+  $async.Future<$0.Item> updateItemGithubIssue_Pre($grpc.ServiceCall $call,
+      $async.Future<$0.UpdateItemGithubIssueRequest> $request) async {
+    return updateItemGithubIssue($call, await $request);
+  }
+
+  $async.Future<$0.Item> updateItemGithubIssue(
+      $grpc.ServiceCall call, $0.UpdateItemGithubIssueRequest request);
 
   $async.Future<$0.Item> updateItem_Pre($grpc.ServiceCall $call,
       $async.Future<$0.UpdateItemRequest> $request) async {

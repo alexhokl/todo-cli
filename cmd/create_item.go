@@ -18,6 +18,7 @@ type createItemOptions struct {
 	LinkItemIDs []uint
 
 	CalendarEvent string
+	GithubIssue   string
 }
 
 var createItemOpts createItemOptions
@@ -30,7 +31,8 @@ var createItemCmd = &cobra.Command{
   todo create item "ship it" --label urgent --label work
   todo create item "release" --effort high
   todo create item "follow up" --link 3 --link 5
-  todo create item "team sync" --calendar-event "https://calendar.google.com/calendar/event?eid=abc"`,
+  todo create item "team sync" --calendar-event "https://calendar.google.com/calendar/event?eid=abc"
+  todo create item "fix crash" --github-issue "https://github.com/alexhokl/todo-cli/issues/12"`,
 	Args:        cobra.ExactArgs(1),
 	Annotations: map[string]string{annotationRequiresService: "true"},
 	RunE:        runCreateItem,
@@ -47,6 +49,7 @@ func init() {
 	flags.StringVar(&createItemOpts.Effort, "effort", "", "Name of an existing effort to attach (empty leaves the item without an effort)")
 	flags.UintSliceVar(&createItemOpts.LinkItemIDs, "link", nil, "ID of an existing item to link to (repeatable, symmetric)")
 	flags.StringVar(&createItemOpts.CalendarEvent, "calendar-event", "", "Link to the Google Calendar event of the item (https URL)")
+	flags.StringVar(&createItemOpts.GithubIssue, "github-issue", "", "Link to the GitHub issue of the item (https://github.com/<owner>/<repo>/issues/<number>)")
 }
 
 func runCreateItem(cmd *cobra.Command, args []string) error {
@@ -79,6 +82,7 @@ func buildCreateItemRequest(args []string, opts createItemOptions, listChanged b
 		Description:      opts.Description,
 		Labels:           opts.Labels,
 		CalendarEventUrl: opts.CalendarEvent,
+		GithubIssueUrl:   opts.GithubIssue,
 	}
 
 	if opts.DueDate != "" {

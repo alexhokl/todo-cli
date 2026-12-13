@@ -356,6 +356,7 @@ class Item extends $pb.GeneratedMessage {
     $core.Iterable<Item>? linkedItems,
     $core.Iterable<Comment>? comments,
     $core.String? calendarEventUrl,
+    $core.String? githubIssueUrl,
   }) {
     final result = Item._();
     if (id != null) result.id = id;
@@ -371,6 +372,7 @@ class Item extends $pb.GeneratedMessage {
     if (linkedItems != null) result.linkedItems.addAll(linkedItems);
     if (comments != null) result.comments.addAll(comments);
     if (calendarEventUrl != null) result.calendarEventUrl = calendarEventUrl;
+    if (githubIssueUrl != null) result.githubIssueUrl = githubIssueUrl;
     return result;
   }
 
@@ -406,6 +408,7 @@ class Item extends $pb.GeneratedMessage {
     ..pPM<Comment>(12, _omitFieldNames ? '' : 'comments',
         subBuilder: Comment.$_createMessage)
     ..aOS(13, _omitFieldNames ? '' : 'calendarEventUrl')
+    ..aOS(14, _omitFieldNames ? '' : 'githubIssueUrl')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -534,6 +537,17 @@ class Item extends $pb.GeneratedMessage {
   $core.bool hasCalendarEventUrl() => $_has(12);
   @$pb.TagNumber(13)
   void clearCalendarEventUrl() => $_clearField(13);
+
+  /// github_issue_url links to the GitHub issue of the item. It is empty when
+  /// the item has no issue.
+  @$pb.TagNumber(14)
+  $core.String get githubIssueUrl => $_getSZ(13);
+  @$pb.TagNumber(14)
+  set githubIssueUrl($core.String value) => $_setString(13, value);
+  @$pb.TagNumber(14)
+  $core.bool hasGithubIssueUrl() => $_has(13);
+  @$pb.TagNumber(14)
+  void clearGithubIssueUrl() => $_clearField(14);
 }
 
 class ListItemsRequest extends $pb.GeneratedMessage {
@@ -690,6 +704,7 @@ class CreateItemRequest extends $pb.GeneratedMessage {
     $core.String? effort,
     $core.Iterable<$core.int>? linkItemIds,
     $core.String? calendarEventUrl,
+    $core.String? githubIssueUrl,
   }) {
     final result = CreateItemRequest._();
     if (title != null) result.title = title;
@@ -700,6 +715,7 @@ class CreateItemRequest extends $pb.GeneratedMessage {
     if (effort != null) result.effort = effort;
     if (linkItemIds != null) result.linkItemIds.addAll(linkItemIds);
     if (calendarEventUrl != null) result.calendarEventUrl = calendarEventUrl;
+    if (githubIssueUrl != null) result.githubIssueUrl = githubIssueUrl;
     return result;
   }
 
@@ -725,6 +741,7 @@ class CreateItemRequest extends $pb.GeneratedMessage {
     ..aOS(6, _omitFieldNames ? '' : 'effort')
     ..p<$core.int>(7, _omitFieldNames ? '' : 'linkItemIds', $pb.PbFieldType.KU3)
     ..aOS(8, _omitFieldNames ? '' : 'calendarEventUrl')
+    ..aOS(9, _omitFieldNames ? '' : 'githubIssueUrl')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -819,6 +836,18 @@ class CreateItemRequest extends $pb.GeneratedMessage {
   $core.bool hasCalendarEventUrl() => $_has(7);
   @$pb.TagNumber(8)
   void clearCalendarEventUrl() => $_clearField(8);
+
+  /// github_issue_url links to a GitHub issue
+  /// (https://github.com/<owner>/<repo>/issues/<number>). An empty string
+  /// leaves the item without an issue.
+  @$pb.TagNumber(9)
+  $core.String get githubIssueUrl => $_getSZ(8);
+  @$pb.TagNumber(9)
+  set githubIssueUrl($core.String value) => $_setString(8, value);
+  @$pb.TagNumber(9)
+  $core.bool hasGithubIssueUrl() => $_has(8);
+  @$pb.TagNumber(9)
+  void clearGithubIssueUrl() => $_clearField(9);
 }
 
 /// GetItemRequest identifies a single item by id.
@@ -1471,6 +1500,84 @@ class UpdateItemCalendarEventRequest extends $pb.GeneratedMessage {
   $core.bool hasCalendarEventUrl() => $_has(1);
   @$pb.TagNumber(2)
   void clearCalendarEventUrl() => $_clearField(2);
+}
+
+class UpdateItemGithubIssueRequest extends $pb.GeneratedMessage {
+  factory UpdateItemGithubIssueRequest({
+    $core.int? id,
+    $core.String? githubIssueUrl,
+  }) {
+    final result = UpdateItemGithubIssueRequest._();
+    if (id != null) result.id = id;
+    if (githubIssueUrl != null) result.githubIssueUrl = githubIssueUrl;
+    return result;
+  }
+
+  UpdateItemGithubIssueRequest._();
+
+  factory UpdateItemGithubIssueRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      UpdateItemGithubIssueRequest()..mergeFromBuffer(data, registry);
+  factory UpdateItemGithubIssueRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      UpdateItemGithubIssueRequest()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'UpdateItemGithubIssueRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'item'),
+      createEmptyInstance: UpdateItemGithubIssueRequest.$_createMessage)
+    ..aI(1, _omitFieldNames ? '' : 'id', fieldType: $pb.PbFieldType.OU3)
+    ..aOS(2, _omitFieldNames ? '' : 'githubIssueUrl')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  UpdateItemGithubIssueRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  UpdateItemGithubIssueRequest copyWith(
+          void Function(UpdateItemGithubIssueRequest) updates) =>
+      super.copyWith(
+              (message) => updates(message as UpdateItemGithubIssueRequest))
+          as UpdateItemGithubIssueRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use UpdateItemGithubIssueRequest() / UpdateItemGithubIssueRequest.new instead')
+  static UpdateItemGithubIssueRequest create() =>
+      UpdateItemGithubIssueRequest._();
+  static $pb.GeneratedMessage $_createMessage() =>
+      UpdateItemGithubIssueRequest._();
+  @$core.override
+  UpdateItemGithubIssueRequest createEmptyInstance() =>
+      UpdateItemGithubIssueRequest._();
+  @$core.pragma('dart2js:noInline')
+  static UpdateItemGithubIssueRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<UpdateItemGithubIssueRequest>(
+          UpdateItemGithubIssueRequest.$_createMessage);
+  static UpdateItemGithubIssueRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.int get id => $_getIZ(0);
+  @$pb.TagNumber(1)
+  set id($core.int value) => $_setUnsignedInt32(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearId() => $_clearField(1);
+
+  /// github_issue_url sets the link to a GitHub issue
+  /// (https://github.com/<owner>/<repo>/issues/<number>); an empty string
+  /// clears it.
+  @$pb.TagNumber(2)
+  $core.String get githubIssueUrl => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set githubIssueUrl($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasGithubIssueUrl() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearGithubIssueUrl() => $_clearField(2);
 }
 
 /// UpdateItemRequest changes the editable text fields of an item. The title

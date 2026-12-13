@@ -75,6 +75,7 @@ class _ItemDetailPageState extends State<ItemDetailPage> {
   bool _isDeleting = false;
   bool _updatingDueDate = false;
   bool _updatingCalendarEvent = false;
+  bool _updatingGithubIssue = false;
 
   /// All known labels (for the add-label picker), loaded alongside the item.
   List<Label>? _allLabels;
@@ -686,6 +687,42 @@ class _ItemDetailPageState extends State<ItemDetailPage> {
           const SizedBox(height: 16),
           _sectionLabelWithAction(
             context,
+            text: l10n.githubIssue,
+            icon: Icons.edit,
+            tooltip: l10n.editGithubIssue,
+            buttonKey: const Key('edit-github-issue'),
+            onPressed: _updatingGithubIssue ? null : _editGithubIssue,
+          ),
+          if (item.githubIssueUrl.isNotEmpty)
+            Row(
+              children: [
+                Expanded(
+                  child: InkWell(
+                    key: const Key('github-issue-link'),
+                    onTap: () => _onTapLink(item.githubIssueUrl),
+                    child: Text(
+                      item.githubIssueUrl,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.primary,
+                        decoration: TextDecoration.underline,
+                      ),
+                    ),
+                  ),
+                ),
+                _removeButton(
+                  key: const ValueKey('clear-github-issue'),
+                  tooltip: l10n.clearGithubIssue,
+                  onPressed: _updatingGithubIssue ? null : _clearGithubIssue,
+                ),
+              ],
+            )
+          else
+            _mutedHint(context, l10n.noGithubIssue),
+          const SizedBox(height: 16),
+          _sectionLabelWithAction(
+            context,
             text: l10n.effort,
             icon: Icons.edit,
             tooltip: l10n.editEffort,
@@ -1270,7 +1307,14 @@ class _ItemDetailPageState extends State<ItemDetailPage> {
     if (item == null) return;
     final entered = await showDialog<String>(
       context: context,
-      builder: (_) => _CalendarEventDialog(initialUrl: item.calendarEventUrl),
+      builder: (_) => _UrlDialog(
+        initialUrl: item.calendarEventUrl,
+        title: l10n.editCalendarEvent,
+        label: l10n.calendarEventUrl,
+        hint: l10n.calendarEventUrlHint,
+        fieldKey: const Key('calendar-event-field'),
+        saveKey: const Key('save-calendar-event'),
+      ),
     );
     if (entered == null || !mounted) return;
     if (entered == item.calendarEventUrl) return;
@@ -1319,6 +1363,75 @@ class _ItemDetailPageState extends State<ItemDetailPage> {
       await _load();
     } finally {
       if (mounted) setState(() => _updatingCalendarEvent = false);
+    }
+  }
+
+  /// Opens a dialog to enter the link to the item's GitHub issue and saves it
+  /// via [ItemService.updateItemGithubIssue]. The page is not updated
+  /// optimistically because the server may reject the link; an empty entry
+  /// clears it. Failures are shown in a SnackBar.
+  Future<void> _editGithubIssue() async {
+    final l10n = AppLocalizations.of(context)!;
+    final item = _item;
+    if (item == null) return;
+    final entered = await showDialog<String>(
+      context: context,
+      builder: (_) => _UrlDialog(
+        initialUrl: item.githubIssueUrl,
+        title: l10n.editGithubIssue,
+        label: l10n.githubIssueUrl,
+        hint: l10n.githubIssueUrlHint,
+        fieldKey: const Key('github-issue-field'),
+        saveKey: const Key('save-github-issue'),
+      ),
+    );
+    if (entered == null || !mounted) return;
+    if (entered == item.githubIssueUrl) return;
+    setState(() => _updatingGithubIssue = true);
+    try {
+      final updated = await _service!.updateItemGithubIssue(
+        id: widget.itemId,
+        url: entered,
+      );
+      if (mounted) setState(() => _item = updated);
+      _showSnackbar(
+        entered.isEmpty ? l10n.githubIssueCleared : l10n.githubIssueUpdated,
+      );
+      widget.onItemChanged?.call();
+      unawaited(_load());
+    } on ItemException catch (e) {
+      _showSnackbar(l10n.failedToUpdateGithubIssue(e.message));
+    } catch (e) {
+      _showSnackbar(l10n.failedToUpdateGithubIssue(e.toString()));
+    } finally {
+      if (mounted) setState(() => _updatingGithubIssue = false);
+    }
+  }
+
+  /// Clears the link to the item's GitHub issue via
+  /// [ItemService.updateItemGithubIssue]. On failure a SnackBar is shown and
+  /// the item is reloaded to revert the optimistic change.
+  Future<void> _clearGithubIssue() async {
+    final l10n = AppLocalizations.of(context)!;
+    final item = _item;
+    if (item == null) return;
+    setState(() {
+      _updatingGithubIssue = true;
+      _item = item.deepCopy()..githubIssueUrl = '';
+    });
+    try {
+      await _service!.updateItemGithubIssue(id: widget.itemId);
+      _showSnackbar(l10n.githubIssueCleared);
+      widget.onItemChanged?.call();
+      unawaited(_load());
+    } on ItemException catch (e) {
+      _showSnackbar(l10n.failedToUpdateGithubIssue(e.message));
+      await _load();
+    } catch (e) {
+      _showSnackbar(l10n.failedToUpdateGithubIssue(e.toString()));
+      await _load();
+    } finally {
+      if (mounted) setState(() => _updatingGithubIssue = false);
     }
   }
 
@@ -1437,19 +1550,32 @@ class _MarkdownBlock extends StatelessWidget {
   }
 }
 
-/// Dialog with a single text field for the link to a Google Calendar event.
-/// Pops with the trimmed text on save (empty clears the link) or null on
-/// cancel. The server validates the link, so no client-side check is made.
-class _CalendarEventDialog extends StatefulWidget {
-  const _CalendarEventDialog({required this.initialUrl});
+/// Dialog with a single text field for a link, such as a Google Calendar
+/// event or a GitHub issue. Pops with the trimmed text on save (empty clears
+/// the link) or null on cancel. The server validates the link, so no
+/// client-side check is made.
+class _UrlDialog extends StatefulWidget {
+  const _UrlDialog({
+    required this.initialUrl,
+    required this.title,
+    required this.label,
+    required this.hint,
+    required this.fieldKey,
+    required this.saveKey,
+  });
 
   final String initialUrl;
+  final String title;
+  final String label;
+  final String hint;
+  final Key fieldKey;
+  final Key saveKey;
 
   @override
-  State<_CalendarEventDialog> createState() => _CalendarEventDialogState();
+  State<_UrlDialog> createState() => _UrlDialogState();
 }
 
-class _CalendarEventDialogState extends State<_CalendarEventDialog> {
+class _UrlDialogState extends State<_UrlDialog> {
   late final TextEditingController _controller = TextEditingController(
     text: widget.initialUrl,
   );
@@ -1466,13 +1592,13 @@ class _CalendarEventDialogState extends State<_CalendarEventDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return AlertDialog(
-      title: Text(l10n.editCalendarEvent),
+      title: Text(widget.title),
       content: TextField(
-        key: const Key('calendar-event-field'),
+        key: widget.fieldKey,
         controller: _controller,
         decoration: InputDecoration(
-          labelText: l10n.calendarEventUrl,
-          hintText: l10n.calendarEventUrlHint,
+          labelText: widget.label,
+          hintText: widget.hint,
           border: const OutlineInputBorder(),
         ),
         keyboardType: TextInputType.url,
@@ -1486,7 +1612,7 @@ class _CalendarEventDialogState extends State<_CalendarEventDialog> {
           child: Text(l10n.cancel),
         ),
         FilledButton(
-          key: const Key('save-calendar-event'),
+          key: widget.saveKey,
           onPressed: _submit,
           child: Text(l10n.save),
         ),

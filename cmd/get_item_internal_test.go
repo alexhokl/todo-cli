@@ -42,7 +42,7 @@ func TestWriteItemDetailOmitsEmptyOptionalFields(t *testing.T) {
 	if !strings.HasPrefix(out, "Item 1: bare\n\n") {
 		t.Errorf("expected the header line first but got %q", out)
 	}
-	for _, field := range []string{"Description", "Due", "Calendar", "List", "Effort", "Labels", "Linked", "Blockers", "Comments"} {
+	for _, field := range []string{"Description", "Due", "Calendar", "GitHub", "List", "Effort", "Labels", "Linked", "Blockers", "Comments"} {
 		if strings.Contains(out, field) {
 			t.Errorf("expected %q to be omitted for a bare item but it appears in %q", field, out)
 		}
@@ -192,6 +192,21 @@ func TestWriteItemDetailRendersCalendarEvent(t *testing.T) {
 	}
 	if !strings.Contains(out, eventURL) {
 		t.Errorf("expected the calendar event url in %q", out)
+	}
+}
+
+func TestWriteItemDetailRendersGithubIssue(t *testing.T) {
+	var buf bytes.Buffer
+	const issueURL = "https://github.com/alexhokl/todo-cli/issues/12"
+	if err := writeItemDetail(&buf, &proto.Item{Id: 1, Title: "bug", GithubIssueUrl: issueURL, Priority: floatPtr(1.0)}); err != nil {
+		t.Fatalf("expected no error but got %v", err)
+	}
+	out := buf.String()
+	if !strings.Contains(out, "GitHub:") {
+		t.Errorf("expected a GitHub: row in %q", out)
+	}
+	if !strings.Contains(out, issueURL) {
+		t.Errorf("expected the github issue url in %q", out)
 	}
 }
 
