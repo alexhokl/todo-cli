@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_helper/format.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
@@ -1426,7 +1426,6 @@ class _MarkdownBlock extends StatelessWidget {
           ),
         MarkdownBody(
           data: data,
-          styleSheet: MarkdownStyleSheet.fromTheme(theme),
           onTapLink: onTapLink,
         ),
       ],

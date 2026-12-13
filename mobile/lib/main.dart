@@ -1,7 +1,7 @@
 import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_helper/ui.dart';
 import 'package:todo/l10n/app_localizations.dart';
 import 'package:todo/proto/item.pb.dart';
@@ -28,6 +28,11 @@ class TodoApp extends StatelessWidget {
       theme: themesFromSeed(Colors.cyan).light,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
+      // flutter_markdown_plus still reads the legacy flutter/material Theme;
+      // remove the bridge once it depends on material_ui.
+      builder: (context, child) =>
+          // ignore: deprecated_member_use
+          MaterialUiCompatibilityBridge(child: child!),
       home: HomePage(title: 'Todo'),
     );
   }
