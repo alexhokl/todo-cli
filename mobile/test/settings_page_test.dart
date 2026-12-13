@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_helper/config.dart';
 import 'package:flutter_helper/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -65,6 +66,34 @@ void main() {
       await prefs.setBool(SettingsPage.showLabelsKey, false);
 
       expect(await SettingsPage.loadShowLabels(), isFalse);
+    });
+  });
+
+  group('SettingsPage backend URL', () {
+    testWidgets('shows the default backend URL when none is saved', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_harness());
+      await tester.pumpAndSettle();
+
+      expect(find.text(SettingsPage.defaultBackendUrl), findsOneWidget);
+    });
+
+    testWidgets('typing a URL saves it', (tester) async {
+      await tester.pumpWidget(_harness());
+      await tester.pumpAndSettle();
+
+      // The first text field is the backend URL; the git commit is below.
+      await tester.enterText(
+        find.byType(TextField).first,
+        'https://todo.example.com',
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        await BackendConfig.loadUrl(defaultUrl: SettingsPage.defaultBackendUrl),
+        equals('https://todo.example.com'),
+      );
     });
   });
 }

@@ -2,11 +2,13 @@ import 'package:fixnum/fixnum.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_helper/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:todo/l10n/app_localizations.dart';
 import 'package:todo/proto/item.pb.dart';
 import 'package:todo/services/item_service.dart';
 import 'package:todo/widgets/item_detail_page.dart';
 import 'package:todo/widgets/item_list.dart';
+import 'package:todo/widgets/settings_page.dart';
 import 'package:protobuf/well_known_types/google/protobuf/timestamp.pb.dart';
 
 /// Minimal in-memory stand-in for [ItemService] that records the [listItems]
@@ -22,6 +24,7 @@ class _FakeItemService extends ItemService {
     this.labels = const [],
     this.moveItemError,
     this.listLabelsError,
+    this.listItemsError,
   });
 
   final List<Item> triaged;
@@ -33,6 +36,9 @@ class _FakeItemService extends ItemService {
 
   /// When non-null, [listLabels] throws this.
   final Object? listLabelsError;
+
+  /// When non-null, [listItems] throws this. Tests clear it to recover.
+  Object? listItemsError;
 
   /// The views passed to each [listItems] call, in call order.
   final List<ItemView> viewsCalled = [];
@@ -50,6 +56,9 @@ class _FakeItemService extends ItemService {
   }) async {
     viewsCalled.add(view ?? ItemView.ITEM_VIEW_UNSPECIFIED);
     labelsCalled.add(labels ?? const []);
+    if (listItemsError != null) {
+      throw listItemsError!;
+    }
     switch (view) {
       case ItemView.ITEM_VIEW_DONE:
         return ListItemsResult(
@@ -103,12 +112,16 @@ class _FakeItemService extends ItemService {
   Future<void> dispose() async {}
 }
 
-Widget _harness({required _FakeItemService service, bool? showLabels}) {
+Widget _harness({
+  required _FakeItemService service,
+  bool? showLabels,
+  GlobalKey<ItemListState>? key,
+}) {
   return MaterialApp(
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(
-      body: ItemList(service: service, showLabels: showLabels),
+      body: ItemList(key: key, service: service, showLabels: showLabels),
     ),
   );
 }
@@ -1025,6 +1038,131 @@ void main() {
       // item title from getItem ('item 10'), not the stale list title.
       expect(find.byType(ItemDetailPage), findsOneWidget);
       expect(find.widgetWithText(AppBar, 'item 10'), findsOneWidget);
+    });
+
+    testWidgets('tapping a completed row pushes ItemDetailPage', (
+      tester,
+    ) async {
+      final service = _FakeItemService(
+        completed: [Item(id: 30, title: 'finished', done: true)],
+      );
+
+      await tester.pumpWidget(_harness(service: service));
+      await tester.pumpAndSettle();
+
+      // Switch to the Completed view, whose rows are not reorderable.
+      await tester.tap(find.byType(ActionChip));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilterChip, 'Completed'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('finished'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ItemDetailPage), findsOneWidget);
+      expect(find.widgetWithText(AppBar, 'item 30'), findsOneWidget);
+    });
+  });
+
+  group('ItemList load failure', () {
+    testWidgets('shows the error with a retry button that reloads', (
+      tester,
+    ) async {
+      final service = _FakeItemService(
+        triaged: [Item(id: 1, title: 'alpha')],
+        listItemsError: ItemException('server down'),
+      );
+
+      await tester.pumpWidget(_harness(service: service));
+      await tester.pumpAndSettle();
+
+      expect(find.text('server down'), findsOneWidget);
+      expect(find.text('alpha'), findsNothing);
+
+      service.listItemsError = null;
+      await tester.tap(find.widgetWithText(FilledButton, 'Retry'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('server down'), findsNothing);
+      expect(find.text('alpha'), findsOneWidget);
+    });
+
+    testWidgets('shows a non-gRPC failure', (tester) async {
+      final service = _FakeItemService(listItemsError: StateError('kaput'));
+
+      await tester.pumpWidget(_harness(service: service));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Failed to load items: Bad state: kaput'),
+        findsOneWidget,
+      );
+    });
+  });
+
+  group('ItemList state API', () {
+    testWidgets('refreshShowLabels applies the persisted setting', (
+      tester,
+    ) async {
+      final key = GlobalKey<ItemListState>();
+      final service = _FakeItemService(
+        triaged: [
+          Item(
+            id: 1,
+            title: 'labelled',
+            labels: [Label(id: 1, name: 'work')],
+          ),
+        ],
+      );
+
+      await tester.pumpWidget(_harness(service: service, key: key));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(InputChip, 'work'), findsOneWidget);
+
+      await SharedPreferencesAsync().setBool(SettingsPage.showLabelsKey, false);
+      await key.currentState!.refreshShowLabels();
+      await tester.pumpAndSettle();
+
+      expect(find.widgetWithText(InputChip, 'work'), findsNothing);
+    });
+
+    testWidgets('refreshShowLabels keeps an injected value', (tester) async {
+      final key = GlobalKey<ItemListState>();
+      final service = _FakeItemService(
+        triaged: [
+          Item(
+            id: 1,
+            title: 'labelled',
+            labels: [Label(id: 1, name: 'work')],
+          ),
+        ],
+      );
+
+      await tester.pumpWidget(
+        _harness(service: service, key: key, showLabels: true),
+      );
+      await tester.pumpAndSettle();
+
+      await SharedPreferencesAsync().setBool(SettingsPage.showLabelsKey, false);
+      await key.currentState!.refreshShowLabels();
+      await tester.pumpAndSettle();
+
+      expect(find.widgetWithText(InputChip, 'work'), findsOneWidget);
+    });
+
+    testWidgets('an unspecified view is labelled as triaged', (tester) async {
+      final key = GlobalKey<ItemListState>();
+      final service = _FakeItemService(triaged: [Item(id: 1, title: 'alpha')]);
+
+      await tester.pumpWidget(_harness(service: service, key: key));
+      await tester.pumpAndSettle();
+
+      key.currentState!.selectView(ItemView.ITEM_VIEW_UNSPECIFIED);
+      await tester.pumpAndSettle();
+
+      final chip = tester.widget<ActionChip>(find.byType(ActionChip));
+      expect((chip.label as Text).data, equals('Triaged'));
+      expect(service.viewsCalled.last, ItemView.ITEM_VIEW_UNSPECIFIED);
     });
   });
 }

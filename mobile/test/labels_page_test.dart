@@ -5,6 +5,8 @@ import 'package:todo/proto/item.pb.dart';
 import 'package:todo/services/item_service.dart';
 import 'package:todo/widgets/labels_page.dart';
 
+import 'unreachable_backend.dart';
+
 /// Minimal in-memory stand-in for [ItemService] that records the calls made
 /// by [LabelsPage] and lets each test script the responses. Extending the real
 /// service (rather than implementing an interface) keeps this test resilient
@@ -23,6 +25,9 @@ class _FakeItemService extends ItemService {
   Future<Label> Function(String name, {String? colour})? createLabelResult;
   Future<void> Function(int id)? deleteLabelResult;
   Object? listLabelsError;
+
+  /// When set, [renameLabel] throws this instead of renaming.
+  Object? renameError;
 
   int get createCallCount => _createCalls.length;
   final List<({String name, String? colour})> _createCalls = [];
@@ -63,6 +68,9 @@ class _FakeItemService extends ItemService {
   @override
   Future<Label> renameLabel(int id, {String? name, String? colour}) async {
     _renameCalls.add((id: id, name: name, colour: colour));
+    if (renameError != null) {
+      throw renameError!;
+    }
     final index = _labels.indexWhere((l) => l.id == id);
     if (index == -1) {
       throw ItemException('label not found');
@@ -343,6 +351,90 @@ void main() {
       expect(find.textContaining('label is in use'), findsOneWidget);
       // The label is still present because the delete failed.
       expect(find.text('urgent'), findsOneWidget);
+    });
+
+    testWidgets('shows a non-gRPC listing failure', (tester) async {
+      final service = _FakeItemService(listLabelsError: StateError('kaput'));
+      await tester.pumpWidget(_harness(service: service));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('kaput'), findsOneWidget);
+      expect(find.text('Retry'), findsOneWidget);
+    });
+
+    testWidgets('create reports a non-gRPC failure', (tester) async {
+      final service = _FakeItemService(
+        createLabelResult: (_, {colour}) async => throw StateError('kaput'),
+      );
+      await tester.pumpWidget(_harness(service: service));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byType(FloatingActionButton));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.widgetWithText(TextField, 'Name'), 'x');
+      await tester.tap(find.widgetWithText(FilledButton, 'Add label'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Failed to create label: Bad state: kaput'),
+        findsOneWidget,
+      );
+      expect(find.byType(AlertDialog), findsOneWidget);
+    });
+
+    testWidgets('edit reports a rename failure', (tester) async {
+      final service = _FakeItemService(labels: [Label(id: 5, name: 'old')])
+        ..renameError = ItemException('name already taken');
+      await tester.pumpWidget(_harness(service: service));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Edit label'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.widgetWithText(TextField, 'Name'), 'new');
+      await tester.tap(find.widgetWithText(FilledButton, 'Edit label'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Failed to rename label: name already taken'),
+        findsOneWidget,
+      );
+      expect(find.byType(AlertDialog), findsOneWidget);
+    });
+
+    testWidgets('delete reports a non-gRPC failure', (tester) async {
+      final service = _FakeItemService(
+        labels: [Label(id: 3, name: 'high')],
+        deleteLabelResult: (_) async => throw StateError('kaput'),
+      );
+      await tester.pumpWidget(_harness(service: service));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Delete'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Failed to delete label: Bad state: kaput'),
+        findsOneWidget,
+      );
+      expect(find.text('high'), findsOneWidget);
+    });
+
+    testWidgets('builds its own service from the settings', (tester) async {
+      setUpUnreachableBackend();
+      await tester.pumpWidget(
+        const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: LabelsPage(),
+        ),
+      );
+
+      await pumpUntilFound(tester, find.textContaining('gRPC error'));
+
+      expect(find.textContaining('gRPC error'), findsOneWidget);
+      await unmountPage(tester);
     });
   });
 }

@@ -5,6 +5,8 @@ import 'package:todo/proto/item.pb.dart';
 import 'package:todo/services/item_service.dart';
 import 'package:todo/widgets/edit_item_page.dart';
 
+import 'unreachable_backend.dart';
+
 /// Minimal stand-in for [ItemService] that records [updateItem] and
 /// [createItem] calls and lets each test script the responses. Extends the
 /// real service so the fake never touches the gRPC channel.
@@ -20,13 +22,13 @@ class _FakeItemService extends ItemService {
        _efforts = efforts;
 
   final List<({int id, String title, String description})> updateItemCalls = [];
-  final ItemException? updateItemError;
+  final Object? updateItemError;
 
   final List<
     ({String title, String description, List<String> labels, String effort})
   >
   createItemCalls = [];
-  final ItemException? createItemError;
+  final Object? createItemError;
 
   final List<Label> _labels;
   final Object? listLabelsError;
@@ -635,5 +637,112 @@ void main() {
         expect(find.textContaining('Failed to set effort'), findsOneWidget);
       },
     );
+  });
+
+  group('EditItemPage (non-gRPC failures)', () {
+    testWidgets('a failed listLabels reports the error when Add label tapped', (
+      tester,
+    ) async {
+      final service = _FakeItemService(listLabelsError: StateError('kaput'));
+
+      await tester.pumpWidget(_harness(service: service));
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.widgetWithText(TextButton, 'Add label'));
+      await tester.tap(find.widgetWithText(TextButton, 'Add label'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          'Failed to add label: Failed to load labels: Bad state: kaput',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets(
+      'a failed listEfforts reports the error when Edit effort tapped',
+      (tester) async {
+        final service = _FakeItemService(listEffortsError: StateError('kaput'));
+
+        await tester.pumpWidget(_harness(service: service));
+        await tester.pumpAndSettle();
+
+        await tester.ensureVisible(
+          find.widgetWithText(TextButton, 'Edit effort'),
+        );
+        await tester.tap(find.widgetWithText(TextButton, 'Edit effort'));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text(
+            'Failed to set effort: Failed to load efforts: Bad state: kaput',
+          ),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets('a failed create reports the error and stays open', (
+      tester,
+    ) async {
+      final service = _FakeItemService(createItemError: StateError('kaput'));
+
+      await tester.pumpWidget(_harness(service: service, initialTitle: 'x'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byType(FilledButton));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Failed to create item: Bad state: kaput'),
+        findsOneWidget,
+      );
+      expect(find.byType(EditItemPage), findsOneWidget);
+    });
+  });
+
+  group('EditItemPage (effort picker dismissed)', () {
+    testWidgets('dismissing the dialog keeps the effort unchanged', (
+      tester,
+    ) async {
+      final service = _FakeItemService(efforts: [Effort(id: 1, name: 'high')]);
+
+      await tester.pumpWidget(_harness(service: service));
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(
+        find.widgetWithText(TextButton, 'Edit effort'),
+      );
+      await tester.tap(find.widgetWithText(TextButton, 'Edit effort'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SimpleDialog), findsOneWidget);
+
+      // Tap the barrier outside the dialog.
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SimpleDialog), findsNothing);
+      expect(find.text('No effort'), findsOneWidget);
+    });
+  });
+
+  group('EditItemPage (own service)', () {
+    testWidgets('builds its own service from the settings', (tester) async {
+      setUpUnreachableBackend();
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: EditItemPage(initialTitle: 'x'),
+        ),
+      );
+      await tester.tap(find.byType(FilledButton));
+
+      await pumpUntilFound(tester, find.textContaining('gRPC error'));
+
+      expect(find.textContaining('Failed to create item'), findsOneWidget);
+      await unmountPage(tester);
+    });
   });
 }

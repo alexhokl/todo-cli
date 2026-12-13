@@ -5,6 +5,8 @@ import 'package:todo/proto/item.pb.dart';
 import 'package:todo/services/item_service.dart';
 import 'package:todo/widgets/select_linked_items_page.dart';
 
+import 'unreachable_backend.dart';
+
 /// Minimal stand-in for [ItemService] that records [listItems] and
 /// [updateItemLinks] calls and lets each test script the responses. Extends
 /// the real service so the fake never touches the gRPC channel.
@@ -16,8 +18,8 @@ class _FakeItemService extends ItemService {
 
   final List<({int id, List<int> add, List<int> remove})> updateItemLinksCalls =
       [];
-  ItemException? updateItemLinksError;
-  ItemException? listItemsError;
+  Object? updateItemLinksError;
+  Object? listItemsError;
 
   @override
   Future<ListItemsResult> listItems({
@@ -406,6 +408,55 @@ void main() {
         ),
       );
       expect(alphaCheckboxAfter.value, true);
+    });
+  });
+
+  group('SelectLinkedItemsPage failures', () {
+    testWidgets('a non-gRPC listItems failure shows an error', (tester) async {
+      final service = _FakeItemService()..listItemsError = StateError('kaput');
+
+      await tester.pumpWidget(_harness(service: service, itemId: 1));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Failed to load items: Bad state: kaput'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a non-gRPC save failure shows a SnackBar', (tester) async {
+      final service = _FakeItemService(active: [Item(id: 2, title: 'alpha')])
+        ..updateItemLinksError = StateError('kaput');
+
+      await tester.pumpWidget(_harness(service: service, itemId: 1));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('alpha'));
+      await tester.pump();
+      await tester.tap(find.byType(FilledButton));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Failed to add linked items: Bad state: kaput'),
+        findsOneWidget,
+      );
+      expect(find.byType(SelectLinkedItemsPage), findsOneWidget);
+    });
+
+    testWidgets('builds its own service from the settings', (tester) async {
+      setUpUnreachableBackend();
+      await tester.pumpWidget(
+        const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: SelectLinkedItemsPage(itemId: 1, alreadyLinked: []),
+        ),
+      );
+
+      await pumpUntilFound(tester, find.textContaining('gRPC error'));
+
+      expect(find.textContaining('gRPC error'), findsOneWidget);
+      await unmountPage(tester);
     });
   });
 }

@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:fixnum/fixnum.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:protobuf/well_known_types/google/protobuf/timestamp.pb.dart';
@@ -9,6 +12,8 @@ import 'package:todo/services/item_service.dart';
 import 'package:todo/widgets/edit_item_page.dart';
 import 'package:todo/widgets/item_detail_page.dart';
 import 'package:todo/widgets/select_linked_items_page.dart';
+
+import 'unreachable_backend.dart';
 
 /// Minimal stand-in for [ItemService] that records calls and lets each test
 /// script the responses. Extends the real service so the fake never touches
@@ -22,7 +27,7 @@ class _FakeItemService extends ItemService {
       allItems = const [];
 
   Item? _item;
-  ItemException? error;
+  Object? error;
 
   /// All known labels returned by [listLabels]. Tests may mutate this to
   /// script the add-label picker.
@@ -59,10 +64,10 @@ class _FakeItemService extends ItemService {
     return List<Label>.from(allLabels);
   }
 
-  ItemException? _listLabelsError;
+  Object? _listLabelsError;
 
   final List<({int id, String title, String description})> updateItemCalls = [];
-  ItemException? updateItemError;
+  Object? updateItemError;
 
   @override
   Future<Item> updateItem({
@@ -86,17 +91,21 @@ class _FakeItemService extends ItemService {
   @override
   Future<List<Comment>> listComments(int itemId) async {
     listCommentsCalls.add(itemId);
+    await listCommentsGate?.future;
     if (_commentsError != null) {
       throw _commentsError!;
     }
     return List<Comment>.from(comments);
   }
 
-  ItemException? _commentsError;
+  Object? _commentsError;
+
+  /// When set, [listComments] waits for it to complete before answering.
+  Completer<void>? listCommentsGate;
 
   final List<({int id, List<String> add, List<String> remove})>
   updateItemLabelsCalls = [];
-  ItemException? updateItemLabelsError;
+  Object? updateItemLabelsError;
 
   @override
   Future<Item> updateItemLabels({
@@ -135,8 +144,8 @@ class _FakeItemService extends ItemService {
   }
 
   final List<({int id, String effort})> setItemEffortCalls = [];
-  ItemException? setItemEffortError;
-  ItemException? _listEffortsError;
+  Object? setItemEffortError;
+  Object? _listEffortsError;
 
   @override
   Future<List<Effort>> listEfforts() async {
@@ -170,7 +179,7 @@ class _FakeItemService extends ItemService {
   }
 
   final List<({int id, DateTime? dueDate})> updateItemDueDateCalls = [];
-  ItemException? updateItemDueDateError;
+  Object? updateItemDueDateError;
 
   @override
   Future<Item> updateItemDueDate({required int id, DateTime? dueDate}) async {
@@ -192,7 +201,7 @@ class _FakeItemService extends ItemService {
   }
 
   final List<({int id, String url})> updateItemCalendarEventCalls = [];
-  ItemException? updateItemCalendarEventError;
+  Object? updateItemCalendarEventError;
 
   @override
   Future<Item> updateItemCalendarEvent({
@@ -212,7 +221,7 @@ class _FakeItemService extends ItemService {
 
   final List<({int id, List<int> add, List<int> remove})> updateItemLinksCalls =
       [];
-  ItemException? updateItemLinksError;
+  Object? updateItemLinksError;
 
   /// All known items returned by [listItems]. Tests may mutate this to
   /// script the linked-items selection page.
@@ -266,10 +275,10 @@ class _FakeItemService extends ItemService {
   }
 
   final List<int> deleteBlockerCalls = [];
-  ItemException? deleteBlockerError;
+  Object? deleteBlockerError;
 
   final List<({int itemId, String description})> createBlockerCalls = [];
-  ItemException? createBlockerError;
+  Object? createBlockerError;
 
   @override
   Future<void> deleteBlocker({required int id}) async {
@@ -304,12 +313,22 @@ class _FakeItemService extends ItemService {
     return created;
   }
 
+  /// When set, [createComment] waits for it to complete before answering.
+  Completer<void>? createCommentGate;
+
+  /// When set, [createComment] throws this instead of adding the comment.
+  Object? createCommentError;
+
   @override
   Future<Comment> createComment({
     required int itemId,
     required String body,
   }) async {
     createCommentCalls.add((itemId: itemId, body: body));
+    await createCommentGate?.future;
+    if (createCommentError != null) {
+      throw createCommentError!;
+    }
     final nextId = (comments.fold<int>(0, (m, c) => c.id > m ? c.id : m)) + 1;
     // Use a timestamp strictly greater than any existing comment's so the
     // newest-first sort places the freshly added comment at the top.
@@ -328,7 +347,7 @@ class _FakeItemService extends ItemService {
   }
 
   final List<({int id, bool done})> setItemDoneCalls = [];
-  ItemException? setItemDoneError;
+  Object? setItemDoneError;
 
   @override
   Future<Item> setItemDone(int id, bool done) async {
@@ -347,10 +366,10 @@ class _FakeItemService extends ItemService {
   }
 
   final List<({int id, bool top, bool bottom})> moveItemCalls = [];
-  ItemException? moveItemError;
+  Object? moveItemError;
 
   final List<int> deleteItemCalls = [];
-  ItemException? deleteItemError;
+  Object? deleteItemError;
 
   @override
   Future<void> deleteItem(int id) async {
@@ -2675,5 +2694,676 @@ void main() {
         expect(find.byType(ItemDetailPage), findsOneWidget);
       },
     );
+  });
+
+  group('ItemDetailPage non-gRPC failures', () {
+    testWidgets('a failed item load shows the error', (tester) async {
+      final service = _FakeItemService(error: StateError('kaput'));
+
+      await tester.pumpWidget(_harness(service: service, itemId: 1));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Failed to load item: Bad state: kaput'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a failed comment load shows the error', (tester) async {
+      final service = _FakeItemService(item: Item(id: 1, title: 'Talk'))
+        .._commentsError = StateError('kaput');
+
+      await tester.pumpWidget(_harness(service: service, itemId: 1));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Failed to load comments: Bad state: kaput'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a failed label catalogue load is reported on Add label', (
+      tester,
+    ) async {
+      final service = _FakeItemService(item: Item(id: 1, title: 'Tagged'))
+        .._listLabelsError = StateError('kaput');
+
+      await tester.pumpWidget(_harness(service: service, itemId: 1));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Add label'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          'Failed to add label: Failed to load labels: Bad state: kaput',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a failed effort catalogue load is reported on Edit effort', (
+      tester,
+    ) async {
+      final service = _FakeItemService(item: Item(id: 1, title: 'Alpha'))
+        .._listEffortsError = StateError('kaput');
+
+      await tester.pumpWidget(_harness(service: service, itemId: 1));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Edit effort'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          'Failed to set effort: Failed to load efforts: Bad state: kaput',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a failed blocker create is reported', (tester) async {
+      final service = _FakeItemService(item: Item(id: 1, title: 'Blocked'))
+        ..createBlockerError = StateError('kaput');
+
+      await tester.pumpWidget(_harness(service: service, itemId: 1));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.byKey(const Key('add-blocker-field')),
+        'missing spec',
+      );
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const Key('add-blocker-field')),
+          matching: find.byIcon(Icons.send),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.textContaining('Failed to create blocker: Bad state: kaput'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a failed label removal is reported', (tester) async {
+      final service = _FakeItemService(
+        item: Item(
+          id: 1,
+          title: 'Tagged',
+          labels: [Label(id: 1, name: 'work')],
+        ),
+      )..updateItemLabelsError = StateError('kaput');
+
+      await tester.pumpWidget(_harness(service: service, itemId: 1));
+      await tester.pumpAndSettle();
+
+      await tester.tap(
+        find.descendant(
+          of: find.widgetWithText(InputChip, 'work'),
+          matching: find.byIcon(Icons.close),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Failed to remove label: Bad state: kaput'),
+        findsOneWidget,
+      );
+      expect(find.widgetWithText(InputChip, 'work'), findsOneWidget);
+    });
+
+    testWidgets('a failed label add is reported', (tester) async {
+      final service = _FakeItemService(item: Item(id: 1, title: 'Tagged'))
+        ..allLabels = [Label(id: 2, name: 'urgent')]
+        ..updateItemLabelsError = StateError('kaput');
+
+      await tester.pumpWidget(_harness(service: service, itemId: 1));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Add label'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('urgent'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Failed to add label: Bad state: kaput'),
+        findsOneWidget,
+      );
+      expect(find.widgetWithText(InputChip, 'urgent'), findsNothing);
+    });
+
+    testWidgets('a failed effort change is reported', (tester) async {
+      final service = _FakeItemService(item: Item(id: 1, title: 'Alpha'))
+        ..allEfforts = [Effort(id: 2, name: 'low')]
+        ..setItemEffortError = StateError('kaput');
+
+      await tester.pumpWidget(_harness(service: service, itemId: 1));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Edit effort'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('low'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Failed to set effort: Bad state: kaput'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a failed blocker removal is reported', (tester) async {
+      final service = _FakeItemService(
+        item: Item(
+          id: 1,
+          title: 'Blocked',
+          blockers: [Blocker(id: 10, description: 'waiting on infra')],
+        ),
+      )..deleteBlockerError = StateError('kaput');
+
+      await tester.pumpWidget(_harness(service: service, itemId: 1));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const ValueKey('remove-blocker-10')));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Failed to remove blocker: Bad state: kaput'),
+        findsOneWidget,
+      );
+      expect(find.text('waiting on infra'), findsOneWidget);
+    });
+
+    testWidgets('a failed linked item removal is reported', (tester) async {
+      final service = _FakeItemService(
+        item: Item(
+          id: 1,
+          title: 'Alpha',
+          linkedItems: [Item(id: 2, title: 'Beta')],
+        ),
+      )..updateItemLinksError = StateError('kaput');
+
+      await tester.pumpWidget(_harness(service: service, itemId: 1));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const ValueKey('remove-link-2')));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Failed to remove linked item: Bad state: kaput'),
+        findsOneWidget,
+      );
+      expect(find.text('Beta'), findsOneWidget);
+    });
+
+    testWidgets('a failed due date clear is reported', (tester) async {
+      final service = _FakeItemService(
+        item: Item(id: 1, title: 'Alpha')
+          ..dueDate = Timestamp.fromDateTime(DateTime(2024, 3, 15)),
+      )..updateItemDueDateError = StateError('kaput');
+
+      await tester.pumpWidget(_harness(service: service, itemId: 1));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Clear due date'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Failed to update due date: Bad state: kaput'),
+        findsOneWidget,
+      );
+      expect(find.text('2024-03-15'), findsOneWidget);
+    });
+
+    testWidgets('a failed calendar event clear is reported', (tester) async {
+      const eventUrl = 'https://calendar.google.com/calendar/event?eid=abc';
+      final service = _FakeItemService(
+        item: Item(id: 1, title: 'Alpha', calendarEventUrl: eventUrl),
+      )..updateItemCalendarEventError = StateError('kaput');
+
+      await tester.pumpWidget(_harness(service: service, itemId: 1));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Clear calendar event'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Failed to update calendar event: Bad state: kaput'),
+        findsOneWidget,
+      );
+      expect(find.text(eventUrl), findsOneWidget);
+    });
+
+    testWidgets('a failed calendar event edit is reported', (tester) async {
+      final service = _FakeItemService(item: Item(id: 1, title: 'Alpha'))
+        ..updateItemCalendarEventError = StateError('kaput');
+
+      await tester.pumpWidget(_harness(service: service, itemId: 1));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Edit calendar event'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('calendar-event-field')),
+        'https://example.com',
+      );
+      await tester.tap(find.byKey(const Key('save-calendar-event')));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Failed to update calendar event: Bad state: kaput'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a failed completion is reported', (tester) async {
+      final service = _FakeItemService(
+        item: Item(id: 7, title: 'Triaged', priority: 5),
+      )..setItemDoneError = StateError('kaput');
+
+      await tester.pumpWidget(_harness(service: service, itemId: 7));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const ValueKey('complete-item-button')));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Failed to complete item: Bad state: kaput'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a failed top-priority triage is reported', (tester) async {
+      final service = _FakeItemService(item: Item(id: 7, title: 'Untriaged'))
+        ..moveItemError = StateError('kaput');
+
+      await tester.pumpWidget(_harness(service: service, itemId: 7));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const ValueKey('make-top-priority-button')));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Failed to make top priority: Bad state: kaput'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a failed delete is reported', (tester) async {
+      final service = _FakeItemService(item: Item(id: 7, title: 'Untriaged'))
+        ..deleteItemError = StateError('kaput');
+
+      await tester.pumpWidget(_harness(service: service, itemId: 7));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const ValueKey('delete-item-button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Delete').last);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Failed to delete item: Bad state: kaput'),
+        findsOneWidget,
+      );
+      expect(find.byType(ItemDetailPage), findsOneWidget);
+    });
+  });
+
+  group('ItemDetailPage more failures', () {
+    for (final (name, error, shown) in [
+      ('gRPC', ItemException('server says no') as Object, 'server says no'),
+      ('other', StateError('kaput'), 'Bad state: kaput'),
+    ]) {
+      testWidgets('a $name failure to add a comment is shown on the field', (
+        tester,
+      ) async {
+        final service = _FakeItemService(item: Item(id: 1, title: 'Talk'))
+          ..createCommentError = error;
+
+        await tester.pumpWidget(_harness(service: service, itemId: 1));
+        await tester.pumpAndSettle();
+
+        // The comments section is at the bottom of the page.
+        await tester.ensureVisible(find.byKey(const Key('add-comment-field')));
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(const Key('add-comment-field')),
+          'fresh',
+        );
+        await tester.tap(
+          find.descendant(
+            of: find.byKey(const Key('add-comment-field')),
+            matching: find.byIcon(Icons.send),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Failed to create comment: $shown'), findsOneWidget);
+      });
+
+      testWidgets('a $name failure to return to untriaged is reported', (
+        tester,
+      ) async {
+        final service = _FakeItemService(
+          item: Item(id: 7, title: 'Triaged', priority: 5),
+        )..setItemDoneError = error;
+
+        await tester.pumpWidget(_harness(service: service, itemId: 7));
+        await tester.pumpAndSettle();
+
+        await tester.tap(
+          find.byKey(const ValueKey('return-to-untriaged-button')),
+        );
+        await tester.pumpAndSettle();
+
+        expect(service.setItemDoneCalls, [(id: 7, done: false)]);
+        expect(
+          find.text('Failed to return to untriaged: $shown'),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('a $name failure to make low priority is reported', (
+        tester,
+      ) async {
+        final service = _FakeItemService(item: Item(id: 7, title: 'Untriaged'))
+          ..moveItemError = error;
+
+        await tester.pumpWidget(_harness(service: service, itemId: 7));
+        await tester.pumpAndSettle();
+
+        await tester.tap(
+          find.byKey(const ValueKey('make-low-priority-button')),
+        );
+        await tester.pumpAndSettle();
+
+        expect(service.moveItemCalls, [(id: 7, top: false, bottom: true)]);
+        expect(
+          find.text('Failed to make low priority: $shown'),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('a $name failure to change the due date is reported', (
+        tester,
+      ) async {
+        final service = _FakeItemService(
+          item: Item(id: 1, title: 'Alpha')
+            ..dueDate = Timestamp.fromDateTime(DateTime(2024, 3, 15)),
+        )..updateItemDueDateError = error;
+
+        await tester.pumpWidget(_harness(service: service, itemId: 1));
+        await tester.pumpAndSettle();
+
+        // The picker opens on the current due date; confirm it.
+        await tester.tap(find.byTooltip('Edit due date'));
+        await tester.pumpAndSettle();
+        expect(find.text('March 2024'), findsOneWidget);
+        await tester.tap(find.text('OK'));
+        await tester.pumpAndSettle();
+
+        expect(
+          service.updateItemDueDateCalls.single.dueDate,
+          (DateTime(2024, 3, 15)),
+        );
+        expect(find.text('Failed to update due date: $shown'), findsOneWidget);
+        expect(find.text('2024-03-15'), findsOneWidget);
+      });
+    }
+
+    testWidgets('a failed label catalogue load is retried on Add label', (
+      tester,
+    ) async {
+      final service = _FakeItemService(item: Item(id: 1, title: 'Tagged'))
+        .._listLabelsError = ItemException('labels down');
+
+      await tester.pumpWidget(_harness(service: service, itemId: 1));
+      await tester.pumpAndSettle();
+      expect(service.listLabelsCalls, hasLength(1));
+
+      await tester.tap(find.byTooltip('Add label'));
+      await tester.pumpAndSettle();
+
+      // The catalogue was reloaded, failed again and the picker was aborted.
+      expect(service.listLabelsCalls, hasLength(2));
+      expect(find.byType(SimpleDialog), findsNothing);
+      expect(find.text('Failed to add label: labels down'), findsOneWidget);
+    });
+  });
+
+  group('ItemDetailPage comments', () {
+    testWidgets('shows a spinner while the comments load', (tester) async {
+      final gate = Completer<void>();
+      final service = _FakeItemService(item: Item(id: 1, title: 'Talk'))
+        ..comments = [Comment(id: 1, body: 'remark')]
+        ..listCommentsGate = gate;
+
+      await tester.pumpWidget(_harness(service: service, itemId: 1));
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('Talk'), findsWidgets);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.text('remark'), findsNothing);
+
+      gate.complete();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.text('remark'), findsOneWidget);
+    });
+
+    testWidgets('disables the comment field while adding', (tester) async {
+      final gate = Completer<void>();
+      final service = _FakeItemService(item: Item(id: 1, title: 'Talk'))
+        ..createCommentGate = gate;
+
+      await tester.pumpWidget(_harness(service: service, itemId: 1));
+      await tester.pumpAndSettle();
+
+      final field = find.byKey(const Key('add-comment-field'));
+      await tester.ensureVisible(field);
+      await tester.pumpAndSettle();
+      await tester.enterText(field, 'fresh');
+      await tester.tap(
+        find.descendant(of: field, matching: find.byIcon(Icons.send)),
+      );
+      await tester.pump();
+
+      expect(tester.widget<TextField>(field).enabled, isFalse);
+
+      gate.complete();
+      await tester.pumpAndSettle();
+
+      expect(tester.widget<TextField>(field).enabled, isTrue);
+      expect(find.text('fresh'), findsOneWidget);
+    });
+
+    testWidgets('orders comments with the same second by nanos then id', (
+      tester,
+    ) async {
+      Timestamp at(int nanos) => Timestamp(seconds: Int64(100), nanos: nanos);
+      final service = _FakeItemService(item: Item(id: 1, title: 'Talk'))
+        ..comments = [
+          Comment(id: 1, body: 'early', createdAt: at(5)),
+          Comment(id: 2, body: 'late low id', createdAt: at(9)),
+          Comment(id: 3, body: 'late high id', createdAt: at(9)),
+        ];
+
+      await tester.pumpWidget(_harness(service: service, itemId: 1));
+      await tester.pumpAndSettle();
+
+      double top(String body) =>
+          tester.getRect(find.widgetWithText(Card, body)).top;
+      expect(top('late high id'), lessThan(top('late low id')));
+      expect(top('late low id'), lessThan(top('early')));
+    });
+
+    testWidgets('copies a comment body to the clipboard', (tester) async {
+      final service = _FakeItemService(item: Item(id: 1, title: 'Talk'))
+        ..comments = [Comment(id: 1, body: 'remark')];
+
+      await tester.pumpWidget(_harness(service: service, itemId: 1));
+      await tester.pumpAndSettle();
+
+      final copy = find.descendant(
+        of: find.widgetWithText(Card, 'remark'),
+        matching: find.byIcon(Icons.copy),
+      );
+      await tester.ensureVisible(copy);
+      await tester.pumpAndSettle();
+      await tester.tap(copy);
+      await tester.pump();
+
+      expect(find.text('Copied to clipboard'), findsOneWidget);
+    });
+  });
+
+  group('ItemDetailPage links', () {
+    const channel = MethodChannel('plugins.flutter.io/url_launcher');
+    final launched = <String>[];
+
+    /// Answers url_launcher's `launch` call with [handler].
+    void mockLauncher(Future<Object?> Function(MethodCall call) handler) {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (call) {
+            if (call.method == 'launch') {
+              launched.add((call.arguments as Map)['url'] as String);
+            }
+            return handler(call);
+          });
+    }
+
+    setUp(launched.clear);
+    tearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null);
+    });
+
+    Future<void> tapCalendarLink(WidgetTester tester, String url) async {
+      final service = _FakeItemService(
+        item: Item(id: 1, title: 'Alpha', calendarEventUrl: url),
+      );
+      await tester.pumpWidget(_harness(service: service, itemId: 1));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('calendar-event-link')));
+      await tester.pumpAndSettle();
+    }
+
+    const eventUrl = 'https://calendar.google.com/calendar/event?eid=abc';
+
+    testWidgets('tapping the calendar event opens it', (tester) async {
+      mockLauncher((_) async => true);
+
+      await tapCalendarLink(tester, eventUrl);
+
+      expect(launched, [eventUrl]);
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets('a link the platform does not open is reported', (
+      tester,
+    ) async {
+      mockLauncher((_) async => false);
+
+      await tapCalendarLink(tester, eventUrl);
+
+      expect(launched, [eventUrl]);
+      expect(find.text('Failed to open link: not launched'), findsOneWidget);
+    });
+
+    testWidgets('a launch error is reported', (tester) async {
+      mockLauncher((_) async => throw PlatformException(code: 'boom'));
+
+      await tapCalendarLink(tester, eventUrl);
+
+      expect(
+        find.textContaining('Failed to open link: PlatformException(boom'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('an invalid url is reported without launching', (tester) async {
+      mockLauncher((_) async => true);
+
+      await tapCalendarLink(tester, 'http://[');
+
+      expect(launched, isEmpty);
+      expect(find.text('Failed to open link: invalid url'), findsOneWidget);
+    });
+
+    testWidgets('an empty markdown link is reported without launching', (
+      tester,
+    ) async {
+      mockLauncher((_) async => true);
+      final service = _FakeItemService(
+        item: Item(id: 1, title: 'Alpha', description: '[nowhere]()'),
+      );
+
+      await tester.pumpWidget(_harness(service: service, itemId: 1));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('nowhere'));
+      await tester.pumpAndSettle();
+
+      expect(launched, isEmpty);
+      expect(find.text('Failed to open link: empty link'), findsOneWidget);
+    });
+  });
+
+  group('ItemDetailPage editing', () {
+    testWidgets('the description edit button opens the edit page', (
+      tester,
+    ) async {
+      final service = _FakeItemService(item: Item(id: 1, title: 'Bare'));
+
+      await tester.pumpWidget(_harness(service: service, itemId: 1));
+      await tester.pumpAndSettle();
+      expect(find.text('No description'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('edit-description-button')));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(EditItemPage), findsOneWidget);
+    });
+
+    testWidgets('submitting the calendar event field saves it', (tester) async {
+      const eventUrl = 'https://calendar.google.com/calendar/event?eid=abc';
+      final service = _FakeItemService(item: Item(id: 1, title: 'Alpha'));
+
+      await tester.pumpWidget(_harness(service: service, itemId: 1));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Edit calendar event'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('calendar-event-field')),
+        eventUrl,
+      );
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+
+      expect(service.updateItemCalendarEventCalls.single.url, eventUrl);
+      expect(find.text('Calendar event updated'), findsOneWidget);
+    });
+  });
+
+  group('ItemDetailPage own service', () {
+    testWidgets('builds its own service from the settings', (tester) async {
+      setUpUnreachableBackend();
+      await tester.pumpWidget(
+        const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: ItemDetailPage(itemId: 1),
+        ),
+      );
+
+      await pumpUntilFound(tester, find.textContaining('gRPC error'));
+
+      expect(find.textContaining('gRPC error'), findsOneWidget);
+      await unmountPage(tester);
+    });
   });
 }

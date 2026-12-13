@@ -43,9 +43,9 @@ class HomePage extends StatefulWidget {
 
   final String title;
 
-  /// Optional [ItemService] injected by tests. When null, [ItemList] and
-  /// [EditItemPage] each build one lazily from the persisted backend
-  /// configuration (production behaviour).
+  /// Optional [ItemService] injected by tests and passed on to every page
+  /// opened from here. When null, each page builds one lazily from the
+  /// persisted backend configuration (production behaviour).
   final ItemService? service;
 
   /// Optional [IntentService] injected by tests. When null, a real one
@@ -144,12 +144,16 @@ class _HomePageState extends State<HomePage> {
               if (value == 'labels') {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (_) => const LabelsPage()),
+                  MaterialPageRoute(
+                    builder: (_) => LabelsPage(service: widget.service),
+                  ),
                 );
               } else if (value == 'efforts') {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (_) => const EffortsPage()),
+                  MaterialPageRoute(
+                    builder: (_) => EffortsPage(service: widget.service),
+                  ),
                 );
               } else if (value == 'settings') {
                 await Navigator.push(

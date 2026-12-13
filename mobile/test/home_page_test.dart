@@ -2,15 +2,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter_helper/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:todo/l10n/app_localizations.dart';
+import 'package:todo/main.dart' as app;
 import 'package:todo/main.dart';
 import 'package:todo/proto/item.pb.dart';
 import 'package:todo/services/intent_service.dart';
 import 'package:todo/services/item_service.dart';
 import 'package:todo/widgets/edit_item_page.dart';
+import 'package:todo/widgets/efforts_page.dart';
+import 'package:todo/widgets/item_detail_page.dart';
+import 'package:todo/widgets/labels_page.dart';
+import 'package:todo/widgets/settings_page.dart';
 
-/// Minimal stand-in for [ItemService] shared by [ItemList] (via [HomePage]) and
-/// [EditItemPage] in create mode. Records [listItems] views and [createItem]
-/// calls. Extends the real service so the fake never touches the gRPC channel.
+import 'unreachable_backend.dart';
+
+/// Minimal stand-in for [ItemService] shared by [ItemList] (via [HomePage]),
+/// [EditItemPage] in create mode and the pages opened from the menu and by
+/// intents. Records [listItems] views and [createItem] calls. Extends the real
+/// service so the fake never touches the gRPC channel.
 class _FakeItemService extends ItemService {
   _FakeItemService({this.triaged = const [], this.untriaged = const []});
 
@@ -52,6 +60,29 @@ class _FakeItemService extends ItemService {
   }
 
   @override
+  Future<Item> getItem(int id) async => Item(id: id, title: 'item $id');
+
+  @override
+  Future<List<Comment>> listComments(int itemId) async => const [];
+
+  @override
+  Future<Item> moveItem({
+    required int id,
+    int? beforeId,
+    int? afterId,
+    bool top = false,
+    bool bottom = false,
+    bool changeList = false,
+    int? listId,
+  }) async => Item(id: id, title: 'item $id', priority: 1);
+
+  @override
+  Future<List<Label>> listLabels() async => [Label(id: 1, name: 'home')];
+
+  @override
+  Future<List<Effort>> listEfforts() async => [Effort(id: 1, name: 'small')];
+
+  @override
   Future<void> dispose() async {}
 }
 
@@ -79,8 +110,10 @@ class _FakeIntentService extends IntentService {
 Widget _harness({
   required _FakeItemService service,
   _FakeIntentService? intentService,
+  Locale? locale,
 }) {
   return MaterialApp(
+    locale: locale,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: HomePage(
@@ -247,6 +280,144 @@ void main() {
         ItemView.ITEM_VIEW_TRIAGED,
         ItemView.ITEM_VIEW_TRIAGED,
       ]);
+    });
+  });
+
+  group('HomePage menu', () {
+    Future<void> openMenuItem(WidgetTester tester, String text) async {
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(text));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('Labels opens the labels page', (tester) async {
+      final service = _FakeItemService();
+
+      await tester.pumpWidget(_harness(service: service));
+      await tester.pumpAndSettle();
+      await openMenuItem(tester, 'Labels');
+
+      expect(find.byType(LabelsPage), findsOneWidget);
+      expect(find.text('home'), findsOneWidget);
+    });
+
+    testWidgets('Efforts opens the efforts page', (tester) async {
+      final service = _FakeItemService();
+
+      await tester.pumpWidget(_harness(service: service));
+      await tester.pumpAndSettle();
+      await openMenuItem(tester, 'Efforts');
+
+      expect(find.byType(EffortsPage), findsOneWidget);
+      expect(find.text('small'), findsOneWidget);
+    });
+
+    testWidgets('returning from Settings applies the label setting', (
+      tester,
+    ) async {
+      final service = _FakeItemService(
+        triaged: [
+          Item(
+            id: 1,
+            title: 'alpha',
+            labels: [Label(id: 1, name: 'work')],
+          ),
+        ],
+      );
+
+      await tester.pumpWidget(_harness(service: service));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(InputChip, 'work'), findsOneWidget);
+
+      await openMenuItem(tester, 'Settings');
+      expect(find.byType(SettingsPage), findsOneWidget);
+
+      // Turn the label chips off, then go back.
+      await tester.tap(find.byType(SwitchListTile));
+      await tester.pumpAndSettle();
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      expect(find.text('alpha'), findsOneWidget);
+      expect(find.widgetWithText(InputChip, 'work'), findsNothing);
+    });
+  });
+
+  group('HomePage open-item intent', () {
+    testWidgets('opens the item detail page', (tester) async {
+      final service = _FakeItemService();
+      final intents = _FakeIntentService();
+
+      await tester.pumpWidget(
+        _harness(service: service, intentService: intents),
+      );
+      await tester.pumpAndSettle();
+
+      intents.deliver(const OpenItemIntent(42));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ItemDetailPage), findsOneWidget);
+      expect(find.widgetWithText(AppBar, 'item 42'), findsOneWidget);
+    });
+
+    testWidgets('a change on the detail page reloads the list', (tester) async {
+      final service = _FakeItemService();
+      final intents = _FakeIntentService();
+
+      await tester.pumpWidget(
+        _harness(service: service, intentService: intents),
+      );
+      await tester.pumpAndSettle();
+      expect(service.viewsCalled, [ItemView.ITEM_VIEW_TRIAGED]);
+
+      intents.deliver(const OpenItemIntent(42));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('make-top-priority-button')));
+      await tester.pumpAndSettle();
+
+      expect(service.viewsCalled, [
+        ItemView.ITEM_VIEW_TRIAGED,
+        ItemView.ITEM_VIEW_TRIAGED,
+      ]);
+    });
+  });
+
+  group('HomePage in Japanese', () {
+    testWidgets('shows Japanese strings', (tester) async {
+      final service = _FakeItemService(triaged: [Item(id: 1, title: 'alpha')]);
+
+      await tester.pumpWidget(
+        _harness(service: service, locale: const Locale('ja')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('トリアージ済み'), findsOneWidget);
+      expect(find.byTooltip('アイテムを追加'), findsOneWidget);
+
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.pumpAndSettle();
+      expect(find.text('ラベル'), findsOneWidget);
+      expect(find.text('工数'), findsOneWidget);
+      expect(find.text('設定'), findsOneWidget);
+    });
+  });
+
+  group('main', () {
+    testWidgets('runs the app against the saved backend', (tester) async {
+      setUpUnreachableBackend();
+
+      // runApp draws a warm-up frame stamped with the last frame time, which
+      // an earlier test may have left ahead of this test's clock. Pump a frame
+      // first so the progress indicator's ticker starts on this clock.
+      await tester.pumpWidget(const SizedBox());
+
+      app.main();
+      await pumpUntilFound(tester, find.textContaining('gRPC error'));
+
+      expect(find.byType(app.TodoApp), findsOneWidget);
+      expect(find.textContaining('gRPC error'), findsOneWidget);
+      await unmountPage(tester);
     });
   });
 }

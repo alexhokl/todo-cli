@@ -1,9 +1,13 @@
+import 'package:fixnum/fixnum.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:protobuf/well_known_types/google/protobuf/timestamp.pb.dart';
 import 'package:todo/l10n/app_localizations.dart';
 import 'package:todo/proto/item.pb.dart';
 import 'package:todo/services/item_service.dart';
 import 'package:todo/widgets/comments_page.dart';
+
+import 'unreachable_backend.dart';
 
 /// Minimal in-memory stand-in for [ItemService] that records the calls made
 /// by [CommentsPage] and lets each test script the responses. Mirrors the
@@ -14,6 +18,11 @@ class _FakeItemService extends ItemService {
 
   List<Comment> _comments;
   Object? listCommentsError;
+
+  /// When set, the matching call throws this instead of succeeding.
+  Object? createError;
+  Object? updateError;
+  Object? deleteError;
 
   final List<({int itemId, String body})> _createCalls = [];
   final List<({int id, String body})> _updateCalls = [];
@@ -39,6 +48,9 @@ class _FakeItemService extends ItemService {
     required String body,
   }) async {
     _createCalls.add((itemId: itemId, body: body));
+    if (createError != null) {
+      throw createError!;
+    }
     final created = Comment(
       id: _comments.length + 1,
       body: body,
@@ -51,6 +63,9 @@ class _FakeItemService extends ItemService {
   @override
   Future<Comment> updateComment({required int id, required String body}) async {
     _updateCalls.add((id: id, body: body));
+    if (updateError != null) {
+      throw updateError!;
+    }
     final index = _comments.indexWhere((c) => c.id == id);
     if (index == -1) {
       throw ItemException('comment not found');
@@ -67,6 +82,9 @@ class _FakeItemService extends ItemService {
   @override
   Future<void> deleteComment(int id) async {
     _deleteCalls.add(id);
+    if (deleteError != null) {
+      throw deleteError!;
+    }
     _comments = _comments.where((c) => c.id != id).toList();
   }
 
@@ -236,6 +254,112 @@ void main() {
 
       expect(service.deleteCalls, isEmpty);
       expect(find.text('remark'), findsOneWidget);
+    });
+
+    testWidgets('shows a non-gRPC listing failure', (tester) async {
+      final service = _FakeItemService(listCommentsError: StateError('kaput'));
+      await tester.pumpWidget(_harness(service: service));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('kaput'), findsOneWidget);
+      expect(find.text('Retry'), findsOneWidget);
+    });
+
+    testWidgets('shows the author and creation time of a comment', (
+      tester,
+    ) async {
+      final createdAt = DateTime(2026, 3, 4, 5, 6);
+      final service = _FakeItemService(
+        comments: [
+          Comment(
+            id: 1,
+            body: 'dated',
+            author: 'testuser',
+            createdAt: Timestamp(
+              seconds: Int64(createdAt.millisecondsSinceEpoch ~/ 1000),
+            ),
+          ),
+          Comment(id: 2, body: 'anonymous'),
+        ],
+      );
+      await tester.pumpWidget(_harness(service: service));
+      await tester.pumpAndSettle();
+
+      expect(find.text('testuser · 2026-03-04 05:06'), findsOneWidget);
+      expect(find.text('-'), findsOneWidget);
+    });
+
+    for (final (name, error, shown) in [
+      ('gRPC', ItemException('boom') as Object, 'boom'),
+      ('other', StateError('kaput'), 'Bad state: kaput'),
+    ]) {
+      testWidgets('reports a $name delete failure', (tester) async {
+        final service = _FakeItemService(
+          comments: [Comment(id: 3, body: 'remark', author: 'testuser')],
+        )..deleteError = error;
+        await tester.pumpWidget(_harness(service: service));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byTooltip('Delete'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Failed to delete comment: $shown'), findsOneWidget);
+        expect(find.text('remark'), findsOneWidget);
+      });
+
+      testWidgets('reports a $name create failure and keeps the dialog', (
+        tester,
+      ) async {
+        final service = _FakeItemService()..createError = error;
+        await tester.pumpWidget(_harness(service: service));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byType(FloatingActionButton));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.widgetWithText(TextField, 'Body'), 'x');
+        await tester.tap(find.widgetWithText(FilledButton, 'Add comment'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Failed to create comment: $shown'), findsOneWidget);
+        expect(find.byType(AlertDialog), findsOneWidget);
+      });
+
+      testWidgets('reports a $name update failure and keeps the dialog', (
+        tester,
+      ) async {
+        final service = _FakeItemService(
+          comments: [Comment(id: 5, body: 'old', author: 'testuser')],
+        )..updateError = error;
+        await tester.pumpWidget(_harness(service: service));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byTooltip('Edit comment'));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.widgetWithText(TextField, 'Body'), 'new');
+        await tester.tap(find.widgetWithText(FilledButton, 'Edit comment'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Failed to update comment: $shown'), findsOneWidget);
+        expect(find.byType(AlertDialog), findsOneWidget);
+      });
+    }
+
+    testWidgets('builds its own service from the settings', (tester) async {
+      setUpUnreachableBackend();
+      await tester.pumpWidget(
+        const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: CommentsPage(itemId: 7, itemTitle: 'task'),
+        ),
+      );
+
+      await pumpUntilFound(tester, find.textContaining('gRPC error'));
+
+      expect(find.textContaining('gRPC error'), findsOneWidget);
+      await unmountPage(tester);
     });
   });
 }
