@@ -28,11 +28,6 @@ class TodoApp extends StatelessWidget {
       theme: themesFromSeed(Colors.cyan).light,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      // flutter_markdown_plus still reads the legacy flutter/material Theme;
-      // remove the bridge once it depends on material_ui.
-      builder: (context, child) =>
-          // ignore: deprecated_member_use
-          MaterialUiCompatibilityBridge(child: child!),
       home: HomePage(title: 'Todo'),
     );
   }

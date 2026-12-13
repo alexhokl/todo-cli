@@ -49,7 +49,7 @@ dependencies:
   intl: ^0.20.0
 
   # For rendering GitHub-Flavored Markdown in item details and comments
-  flutter_markdown_plus: ^1.1.0
+  gpt_markdown: ^1.4.2
 
   # For opening markdown links in the system browser
   url_launcher: ^6.3.1

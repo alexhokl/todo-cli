@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_helper/format.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
+import 'package:gpt_markdown/gpt_markdown.dart';
 import 'package:protobuf/well_known_types/google/protobuf/timestamp.pb.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -660,11 +660,7 @@ class _ItemDetailPageState extends State<ItemDetailPage> {
                 Expanded(
                   child: InkWell(
                     key: const Key('calendar-event-link'),
-                    onTap: () => _onTapLink(
-                      l10n.calendarEvent,
-                      item.calendarEventUrl,
-                      '',
-                    ),
+                    onTap: () => _onTapLink(item.calendarEventUrl),
                     child: Text(
                       item.calendarEventUrl,
                       maxLines: 2,
@@ -1342,9 +1338,9 @@ class _ItemDetailPageState extends State<ItemDetailPage> {
 
   /// Opens a markdown link in the system browser. Failures (bad URI or a
   /// rejected launch) are surfaced as a SnackBar rather than crashing.
-  Future<void> _onTapLink(String text, String? href, String title) async {
+  Future<void> _onTapLink(String href) async {
     final l10n = AppLocalizations.of(context)!;
-    if (href == null || href.isEmpty) {
+    if (href.isEmpty) {
       _showSnackbar(l10n.failedToOpenLink('empty link'));
       return;
     }
@@ -1385,7 +1381,7 @@ class _MarkdownBlock extends StatelessWidget {
   final String? label;
   final VoidCallback? onCopied;
   final VoidCallback? onEdit;
-  final void Function(String text, String? href, String title) onTapLink;
+  final void Function(String href) onTapLink;
 
   @override
   Widget build(BuildContext context) {
@@ -1424,9 +1420,10 @@ class _MarkdownBlock extends StatelessWidget {
                 ),
             ],
           ),
-        MarkdownBody(
-          data: data,
-          onTapLink: onTapLink,
+        GptMarkdown(
+          data,
+          style: theme.textTheme.bodyMedium,
+          onLinkTap: (url, _) => onTapLink(url),
         ),
       ],
     );

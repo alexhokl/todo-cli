@@ -4,7 +4,7 @@ import 'package:fixnum/fixnum.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
+import 'package:gpt_markdown/gpt_markdown.dart';
 import 'package:protobuf/well_known_types/google/protobuf/timestamp.pb.dart';
 import 'package:todo/l10n/app_localizations.dart';
 import 'package:todo/proto/item.pb.dart';
@@ -796,9 +796,9 @@ void main() {
       await tester.pumpWidget(_harness(service: service, itemId: 1));
       await tester.pumpAndSettle();
 
-      // The description is rendered through a MarkdownBody widget, not a
+      // The description is rendered through a GptMarkdown widget, not a
       // plain Text. The bold text and heading both appear as rendered text.
-      expect(find.byType(MarkdownBody), findsWidgets);
+      expect(find.byType(GptMarkdown), findsWidgets);
       expect(find.text('bold'), findsOneWidget);
       expect(find.text('Heading'), findsOneWidget);
     });
@@ -819,9 +819,9 @@ void main() {
       await tester.pumpWidget(_harness(service: service, itemId: 1));
       await tester.pumpAndSettle();
 
-      // Both list items render as text inside a MarkdownBody within the
+      // Both list items render as text inside a GptMarkdown within the
       // comment card.
-      expect(find.byType(MarkdownBody), findsWidgets);
+      expect(find.byType(GptMarkdown), findsWidgets);
       expect(find.text('item one'), findsOneWidget);
       expect(find.text('item two'), findsOneWidget);
     });
@@ -877,10 +877,10 @@ void main() {
       await tester.pumpWidget(_harness(service: service, itemId: 1));
       await tester.pumpAndSettle();
 
-      // Tap the rendered link text. In MarkdownBody the link is a Text
+      // Tap the rendered link text. In GptMarkdown the link is a RichText
       // widget; find it by the link's display text. The tap should not throw.
-      expect(find.text('Flutter'), findsOneWidget);
-      await tester.tap(find.text('Flutter'));
+      expect(find.text('Flutter', findRichText: true), findsOneWidget);
+      await tester.tap(find.text('Flutter', findRichText: true));
       await tester.pumpAndSettle();
 
       // The page is still intact: the app bar title is visible.
@@ -3304,7 +3304,7 @@ void main() {
 
       await tester.pumpWidget(_harness(service: service, itemId: 1));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('nowhere'));
+      await tester.tap(find.text('nowhere', findRichText: true));
       await tester.pumpAndSettle();
 
       expect(launched, isEmpty);
