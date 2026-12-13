@@ -22,19 +22,23 @@ tasks:
 
   test:
     desc: Run unit tests
-    cmd: go test ./...
+    cmd: go test $(go list ./... | grep -vE '/proto(/|$)')
 
   coverage:
     desc: Run unit tests with coverage (Go and Flutter)
     cmds:
-      - go test --cover ./...
+      - go test --cover $(go list ./... | grep -vE '/proto(/|$)')
       - cd mobile && flutter test --no-pub --coverage
+      # Leave the generated gRPC code in lib/proto out of the coverage report.
+      - cd mobile && lcov --quiet --remove coverage/lcov.info 'lib/proto/*' -o coverage/lcov.info --ignore-errors empty,empty,unused,unused
 
   coverage-html:
     desc: Run unit tests with coverage in HTML (Go and Flutter)
     cmds:
-      - go test -coverprofile=coverage.out ./... && go tool cover -html=coverage.out -o coverage.html
+      - go test -coverprofile=coverage.out $(go list ./... | grep -vE '/proto(/|$)') && go tool cover -html=coverage.out -o coverage.html
       - cd mobile && flutter test --no-pub --coverage
+      # Leave the generated gRPC code in lib/proto out of the coverage report.
+      - cd mobile && lcov --quiet --remove coverage/lcov.info 'lib/proto/*' -o coverage/lcov.info --ignore-errors empty,empty,unused,unused
       - cd mobile && genhtml coverage/lcov.info -o coverage/html
 
   open-coverage-html:
