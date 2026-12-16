@@ -81,6 +81,11 @@ flutter:
   # material Icons class.
   uses-material-design: true
 
+  # Build release and profile macOS apps for Apple Silicon only, instead of
+  # universal binaries. Same as `flutter config --enable-macos-arm64-only`.
+  config:
+    enable-macos-arm64-only: true
+
   # Generate localisation files from lib/l10n/*.arb (see l10n.yaml).
   generate: true
 
