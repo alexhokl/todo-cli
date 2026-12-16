@@ -14,12 +14,11 @@ class _FakeItemService extends ItemService {
   _FakeItemService({
     this.updateItemError,
     this.createItemError,
-    List<Label> labels = const [],
+    this._labels = const [],
     this.listLabelsError,
-    List<Effort> efforts = const [],
+    this._efforts = const [],
     this.listEffortsError,
-  }) : _labels = labels,
-       _efforts = efforts;
+  });
 
   final List<({int id, String title, String description})> updateItemCalls = [];
   final Object? updateItemError;

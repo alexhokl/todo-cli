@@ -57,8 +57,8 @@ class EffortPickerResult {
 ///
 /// [ensureCatalogue] reloads the effort catalogue lazily (when it is missing
 /// or a previous load failed) and returns the current snapshot. The caller
-/// owns the catalogue state -- typically stored as `List<Effort>?
-/// _allEfforts` and `String? _effortsError` -- so the shared dialog stays
+/// owns the catalogue state -- typically stored as
+/// `List<Effort>? _allEfforts` and `String? _effortsError` -- so the shared dialog stays
 /// stateless.
 Future<EffortPickerResult> showEffortPickerDialog(
   BuildContext context, {

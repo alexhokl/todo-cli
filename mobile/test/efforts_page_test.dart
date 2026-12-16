@@ -15,11 +15,11 @@ import 'unreachable_backend.dart';
 /// channel lazily created by [ItemService._ensureInitialized].
 class _FakeItemService extends ItemService {
   _FakeItemService({
-    List<Effort> efforts = const [],
+    this._efforts = const [],
     this.createEffortResult,
     this.deleteEffortResult,
     this.listEffortsError,
-  }) : _efforts = efforts;
+  });
 
   List<Effort> _efforts;
   Future<Effort> Function(String name)? createEffortResult;

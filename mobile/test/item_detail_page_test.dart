@@ -19,9 +19,8 @@ import 'unreachable_backend.dart';
 /// script the responses. Extends the real service so the fake never touches
 /// the gRPC channel.
 class _FakeItemService extends ItemService {
-  _FakeItemService({Item? item, this.error})
-    : _item = item,
-      comments = const [],
+  _FakeItemService({this._item, this.error})
+    : comments = const [],
       allLabels = const [],
       allEfforts = const [],
       allItems = const [];

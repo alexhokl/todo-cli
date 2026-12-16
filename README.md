@@ -343,7 +343,7 @@ Symlink it into the agent's skills directory, e.g.
 task build      # build
 task test       # run tests
 task coverage   # run tests with coverage
-task lint       # golangci-lint
+task lint       # golangci-lint, dart fix --dry-run, flutter analyze
 task sec        # gosec
 task proto      # regenerate protobuf Go code
 ```

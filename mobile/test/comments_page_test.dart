@@ -13,8 +13,7 @@ import 'unreachable_backend.dart';
 /// by [CommentsPage] and lets each test script the responses. Mirrors the
 /// approach used by labels_page_test.dart.
 class _FakeItemService extends ItemService {
-  _FakeItemService({List<Comment> comments = const [], this.listCommentsError})
-    : _comments = comments;
+  _FakeItemService({this._comments = const [], this.listCommentsError});
 
   List<Comment> _comments;
   Object? listCommentsError;

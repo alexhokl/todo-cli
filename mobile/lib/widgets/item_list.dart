@@ -478,7 +478,7 @@ class ItemListState extends State<ItemList> {
                 effortIndicator,
                 const SizedBox(width: 4),
               ],
-              if (dueDateIcon != null) dueDateIcon,
+              ?dueDateIcon,
             ],
           )
         : null;
