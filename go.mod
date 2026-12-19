@@ -3,7 +3,7 @@ module github.com/alexhokl/todo-cli
 go 1.27.5
 
 require (
-	github.com/alexhokl/helper v0.0.103
+	github.com/alexhokl/helper v0.0.104
 	github.com/alexhokl/privateserver v1.0.6
 	github.com/samber/slog-multi v1.8.0
 	github.com/spf13/cobra v1.10.2
