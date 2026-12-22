@@ -500,6 +500,12 @@ class _ItemDetailPageState extends State<ItemDetailPage> {
         ),
         actions: [
           IconButton(
+            key: const Key('reload-item-button'),
+            icon: const Icon(Icons.refresh),
+            tooltip: l10n.refresh,
+            onPressed: _load,
+          ),
+          IconButton(
             key: const Key('edit-title-button'),
             icon: const Icon(Icons.edit),
             tooltip: l10n.editItem,

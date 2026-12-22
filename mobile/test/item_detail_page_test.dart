@@ -475,6 +475,25 @@ void main() {
       expect(service.getItemCalls, [5]);
     });
 
+    testWidgets('reload button refetches the item and its comments', (
+      tester,
+    ) async {
+      final service = _FakeItemService(item: Item(id: 5, title: 'Old title'));
+      await tester.pumpWidget(_harness(service: service, itemId: 5));
+      await tester.pumpAndSettle();
+      expect(find.text('Old title'), findsWidgets);
+
+      // Simulate a change made elsewhere (e.g. the CLI).
+      service._item = Item(id: 5, title: 'New title');
+      await tester.tap(find.byKey(const Key('reload-item-button')));
+      await tester.pumpAndSettle();
+
+      expect(service.getItemCalls, [5, 5]);
+      expect(service.listCommentsCalls, [5, 5]);
+      expect(find.text('New title'), findsWidgets);
+      expect(find.text('Old title'), findsNothing);
+    });
+
     testWidgets('shows a muted hint when the description is empty', (
       tester,
     ) async {

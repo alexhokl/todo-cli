@@ -808,7 +808,7 @@
   },
   "refresh": "Refresh",
   "@refresh": {
-    "description": "AppBar button tooltip to refresh the item list (desktop)"
+    "description": "AppBar button tooltip to reload the item list (desktop) or an item's details"
   },
   "display": "Display",
   "@display": {
