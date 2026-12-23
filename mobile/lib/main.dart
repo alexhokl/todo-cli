@@ -7,6 +7,9 @@ import 'package:todo/l10n/app_localizations.dart';
 import 'package:todo/proto/item.pb.dart';
 import 'package:todo/services/intent_service.dart';
 import 'package:todo/services/item_service.dart';
+import 'package:todo/services/wear_item_service.dart';
+import 'package:todo/services/wear_relay.dart';
+import 'package:todo/wear/wear_app.dart';
 import 'package:todo/widgets/efforts_page.dart';
 import 'package:todo/widgets/edit_item_page.dart';
 import 'package:todo/widgets/item_detail_page.dart';
@@ -14,8 +17,19 @@ import 'package:todo/widgets/item_list.dart';
 import 'package:todo/widgets/labels_page.dart';
 import 'package:todo/widgets/settings_page.dart';
 
-void main() {
-  runApp(const TodoApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // The same APK runs on the phone and on a Wear OS watch.
+  runApp(await isWatch() ? const WearApp() : const TodoApp());
+}
+
+/// Headless entrypoint started by the phone's TodoRelayService and
+/// PendingSyncWorker (Kotlin) to serve the watch. It must live in this
+/// library, where the engine looks up entrypoints by name.
+@pragma('vm:entry-point')
+Future<void> wearRelayMain() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await runWearRelay();
 }
 
 class TodoApp extends StatelessWidget {

@@ -118,6 +118,19 @@ tasks:
       - curl -o google/protobuf/empty.proto --create-dirs -sSL https://raw.githubusercontent.com/protocolbuffers/protobuf/refs/heads/main/src/google/protobuf/empty.proto
       - curl -o google/protobuf/timestamp.proto --create-dirs -sSL https://raw.githubusercontent.com/protocolbuffers/protobuf/refs/heads/main/src/google/protobuf/timestamp.proto
 
+  wear:
+    desc: Build the release APK for the Wear OS watch (the same APK as the phone's)
+    cmds:
+      - task: apk
+
+  wear-install:
+    desc: Build the release APK and install it on a watch over wireless debugging (WATCH=<ip>:<port>)
+    requires:
+      vars: [WATCH]
+    cmds:
+      - task: apk
+      - adb -s {{.WATCH}} install -r mobile/build/app/outputs/flutter-apk/app-release.apk
+
   install-skill:
     desc: Install the skill to the local system
     cmds:

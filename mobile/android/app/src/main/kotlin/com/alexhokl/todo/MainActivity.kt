@@ -1,6 +1,7 @@
 package com.alexhokl.todo
 
 import android.content.Intent
+import android.view.MotionEvent
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -8,9 +9,11 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     private var channel: MethodChannel? = null
     private var initialIntent: Map<String, String?>? = null
+    private var wearChannel: WearChannel? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        wearChannel = WearChannel(this, flutterEngine.dartExecutor.binaryMessenger)
         initialIntent = toMap(intent)
         channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL).apply {
             setMethodCallHandler { call, result ->
@@ -25,6 +28,17 @@ class MainActivity : FlutterActivity() {
             }
         }
     }
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        wearChannel?.dispose()
+        wearChannel = null
+        super.cleanUpFlutterEngine(flutterEngine)
+    }
+
+    // The crown sends rotary events, which FlutterView does not turn into
+    // scrolls; intercept them before the view sees them.
+    override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean =
+        wearChannel?.onGenericMotionEvent(event) == true || super.dispatchGenericMotionEvent(event)
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)

@@ -155,5 +155,9 @@
   "refresh": "更新",
   "display": "表示",
   "showLabelsInItemList": "アイテム一覧にラベルを表示",
-  "showLabelsInItemListDescription": "オフにすると、アイテム一覧のラベルチップが非表示になります。"
+  "showLabelsInItemListDescription": "オフにすると、アイテム一覧のラベルチップが非表示になります。",
+  "wearPending": "未送信",
+  "wearPhoneUnreachable": "スマートフォンに接続できません",
+  "wearRefreshFailed": "更新できませんでした",
+  "wearUpdatedAt": "{time} に更新"
 }

@@ -50,6 +50,10 @@ android {
 
     buildTypes {
         release {
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
             // Falls back to debug keys when key.properties is absent so that
             // `flutter run --release` keeps working locally.
             signingConfig = if (keystorePropertiesFile.exists()) {
@@ -69,4 +73,14 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    // Wearable Data Layer: the watch reaches the server through the phone
+    // (MessageClient.sendRequest needs 18 or later).
+    implementation("com.google.android.gms:play-services-wearable:19.0.0")
+    // Retries queued watch creates on the phone until the server accepts them.
+    implementation("androidx.work:work-runtime-ktx:2.10.5")
+    // Task.await() for the Play services calls.
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.10.2")
 }

@@ -169,6 +169,10 @@ Map<String, String> _allStrings(AppLocalizations l) => {
   'display': l.display,
   'showLabelsInItemList': l.showLabelsInItemList,
   'showLabelsInItemListDescription': l.showLabelsInItemListDescription,
+  'wearPending': l.wearPending,
+  'wearPhoneUnreachable': l.wearPhoneUnreachable,
+  'wearRefreshFailed': l.wearRefreshFailed,
+  'wearUpdatedAt': l.wearUpdatedAt('<time>'),
 };
 
 /// Placeholders of each parameterised message, from `app_en.arb`.
@@ -206,6 +210,7 @@ const Map<String, List<String>> _placeholders = {
   'failedToReturnToUntriaged': ['error'],
   'failedToMakeTopPriority': ['error'],
   'failedToMakeLowPriority': ['error'],
+  'wearUpdatedAt': ['time'],
 };
 
 /// The message keys of an ARB file, leaving out `@` metadata entries.

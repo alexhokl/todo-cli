@@ -51,6 +51,26 @@
                 android:name="android.app.shortcuts"
                 android:resource="@xml/shortcuts"/>
         </activity>
+        <!-- Phone side of the Wear OS app: answers the watch's list requests
+             and creates the items it queued (no-op on the watch, which runs
+             the same APK). -->
+        <service
+            android:name=".TodoRelayService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.REQUEST_RECEIVED"/>
+                <data android:scheme="wear" android:host="*" android:pathPrefix="/todo"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.DATA_CHANGED"/>
+                <data android:scheme="wear" android:host="*" android:pathPrefix="/todo"/>
+            </intent-filter>
+        </service>
+        <!-- On a watch the app needs the paired phone (it relays to the
+             server over the phone's Tailscale connection). -->
+        <meta-data
+            android:name="com.google.android.wearable.standalone"
+            android:value="false"/>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

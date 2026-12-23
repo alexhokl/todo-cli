@@ -76,6 +76,40 @@ copying code into this app. The `mac`, `apk`, signing key and `tag` tasks are
 included from `../flutter-helper/taskfiles/flutter.yml`, which needs a sibling
 checkout of flutter-helper.
 
+### Wear OS
+
+One APK serves the phone and the watch (no product flavors, since
+`default-flavor` would also apply to the macOS build). `main()` asks the
+`com.alexhokl.todo/wear` channel `isWatch` (`FEATURE_WATCH`) and runs `WearApp`
+(`lib/wear/`) on a watch, `TodoApp` otherwise. The watch only lists triaged
+item titles and creates items with a title.
+
+Tailscale has no Wear OS client and the server only listens on tsnet when
+`--hostname` is set, so the watch never calls the server. It goes through the
+phone over the Wearable Data Layer (Kotlin in
+`mobile/android/app/src/main/kotlin/com/alexhokl/todo/`):
+
+- List: the watch sends `MessageClient.sendRequest` on `/todo/list` (a
+  `ListItemsRequest`). The phone's `TodoRelayService` answers with a
+  `ListItemsResponse` trimmed to id and title (`trimForWatch`), as Data Layer
+  messages are limited to about 100 KB. The watch caches the last list and
+  shows it, with its age, when the phone cannot be reached.
+- Create: the watch stores a data item at `/todo/pending/<uuid>` (a
+  `CreateItemRequest`), so it works with the phone off. When it syncs, the
+  phone's `PendingSyncWorker` (WorkManager, retried with backoff) creates the
+  item and deletes the data item. The relay remembers created UUIDs for 30
+  days (`wear_created_uuids`), so a redelivered item is not created twice.
+- Both phone paths run Dart in a headless `FlutterEngine` (`DartRelay`, entry
+  point `wearRelayMain` in `lib/main.dart`, logic in `WearRelay`), reusing
+  `ItemService.fromSettings()`; no gRPC code is duplicated in Kotlin.
+
+The Data Layer only connects apps with the same package name and signing key,
+so install the same build on both devices. To sideload onto a watch, enable
+Developer options (tap Build number 7 times), turn on ADB debugging and
+Wireless debugging, then `adb pair <ip>:<pairing-port>`,
+`adb connect <ip>:<port>` and `task wear-install WATCH=<ip>:<port>`
+(`task wear` only builds). Turn Wireless debugging off afterwards.
+
 ## Configuration
 
 Configuration is resolved by Viper in this precedence order: command-line flag,

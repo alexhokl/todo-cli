@@ -821,5 +821,27 @@
   "showLabelsInItemListDescription": "When off, label chips are hidden in the item list.",
   "@showLabelsInItemListDescription": {
     "description": "Subtitle for the show labels in item list toggle"
+  },
+  "wearPending": "Pending",
+  "@wearPending": {
+    "description": "Watch: marker on an item queued on the watch and not yet created by the phone"
+  },
+  "wearPhoneUnreachable": "Phone unreachable",
+  "@wearPhoneUnreachable": {
+    "description": "Watch: the paired phone cannot be reached, so the list may be out of date"
+  },
+  "wearRefreshFailed": "Could not refresh",
+  "@wearRefreshFailed": {
+    "description": "Watch: the phone answered but could not fetch the items (e.g. server down)"
+  },
+  "wearUpdatedAt": "Updated {time}",
+  "@wearUpdatedAt": {
+    "description": "Watch: when the cached item list shown was fetched",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "14:05"
+      }
+    }
   }
 }
