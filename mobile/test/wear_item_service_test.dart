@@ -46,7 +46,7 @@ void main() {
     test('sends the triaged list request and returns the reply', () async {
       answer = (_) async => listReply(['one', 'two']);
 
-      final result = await service.listItems();
+      final result = await service.listItems(ItemView.ITEM_VIEW_TRIAGED);
 
       expect(calls.single.method, 'listItems');
       expect(
@@ -60,7 +60,7 @@ void main() {
 
     test('falls back to the last list when the phone is unreachable', () async {
       answer = (_) async => listReply(['cached']);
-      await service.listItems();
+      await service.listItems(ItemView.ITEM_VIEW_TRIAGED);
       final fetchedAt = now;
 
       now = now.add(const Duration(hours: 1));
@@ -68,7 +68,7 @@ void main() {
         code: WearErrorCode.phoneUnreachable,
         message: 'no phone is reachable',
       );
-      final result = await service.listItems();
+      final result = await service.listItems(ItemView.ITEM_VIEW_TRIAGED);
 
       expect(result.fromCache, isTrue);
       expect(result.error!.phoneUnreachable, isTrue);
@@ -79,11 +79,11 @@ void main() {
 
     test('other relay failures also fall back, flagged as such', () async {
       answer = (_) async => listReply(['cached']);
-      await service.listItems();
+      await service.listItems(ItemView.ITEM_VIEW_TRIAGED);
 
       answer = (_) async =>
           throw PlatformException(code: 'relay_failed', message: 'down');
-      final result = await service.listItems();
+      final result = await service.listItems(ItemView.ITEM_VIEW_TRIAGED);
 
       expect(result.fromCache, isTrue);
       expect(result.error!.phoneUnreachable, isFalse);
@@ -95,7 +95,7 @@ void main() {
           throw PlatformException(code: WearErrorCode.phoneUnreachable);
 
       expect(
-        service.listItems(),
+        service.listItems(ItemView.ITEM_VIEW_TRIAGED),
         throwsA(
           isA<WearException>().having(
             (e) => e.phoneUnreachable,
@@ -104,6 +104,67 @@ void main() {
           ),
         ),
       );
+    });
+  });
+
+  group('views', () {
+    test('the request carries the asked view', () async {
+      answer = (_) async => listReply(['u']);
+
+      await service.listItems(ItemView.ITEM_VIEW_UNTRIAGED);
+
+      expect(
+        ListItemsRequest.fromBuffer(calls.single.arguments as Uint8List).view,
+        ItemView.ITEM_VIEW_UNTRIAGED,
+      );
+    });
+
+    test('each view falls back to its own cached list', () async {
+      answer = (_) async => listReply(['triaged item']);
+      await service.listItems(ItemView.ITEM_VIEW_TRIAGED);
+      answer = (_) async => listReply(['untriaged item']);
+      await service.listItems(ItemView.ITEM_VIEW_UNTRIAGED);
+
+      answer = (_) async =>
+          throw PlatformException(code: WearErrorCode.phoneUnreachable);
+      final triaged = await service.listItems(ItemView.ITEM_VIEW_TRIAGED);
+      final untriaged = await service.listItems(ItemView.ITEM_VIEW_UNTRIAGED);
+
+      expect(triaged.items.single.title, 'triaged item');
+      expect(untriaged.items.single.title, 'untriaged item');
+      expect(triaged.fromCache && untriaged.fromCache, isTrue);
+    });
+
+    test('a view never fetched has no cache to fall back to', () async {
+      answer = (_) async => listReply(['triaged item']);
+      await service.listItems(ItemView.ITEM_VIEW_TRIAGED);
+
+      answer = (_) async =>
+          throw PlatformException(code: WearErrorCode.phoneUnreachable);
+
+      expect(
+        service.listItems(ItemView.ITEM_VIEW_UNTRIAGED),
+        throwsA(isA<WearException>()),
+      );
+    });
+
+    test('loadView defaults to triaged and returns the saved view', () async {
+      expect(await service.loadView(), ItemView.ITEM_VIEW_TRIAGED);
+
+      await service.saveView(ItemView.ITEM_VIEW_UNTRIAGED);
+      expect(await service.loadView(), ItemView.ITEM_VIEW_UNTRIAGED);
+
+      await service.saveView(ItemView.ITEM_VIEW_TRIAGED);
+      expect(await service.loadView(), ItemView.ITEM_VIEW_TRIAGED);
+    });
+
+    test('loadView ignores a saved view the watch cannot show', () async {
+      await SharedPreferencesAsync().setInt(
+        WearItemService.viewKey,
+        ItemView.ITEM_VIEW_DONE.value,
+      );
+
+      expect(await service.loadView(), ItemView.ITEM_VIEW_TRIAGED);
     });
   });
 

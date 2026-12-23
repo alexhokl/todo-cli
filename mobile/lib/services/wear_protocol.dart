@@ -6,10 +6,20 @@ library;
 
 import 'package:todo/proto/item.pb.dart';
 
-/// The request the watch sends for its list: triaged items only, since with
-/// no view the server returns the active and completed buckets.
-ListItemsRequest watchListRequest() =>
-    ListItemsRequest(view: ItemView.ITEM_VIEW_TRIAGED);
+/// The views the watch can show, in the order its toggle cycles through.
+const List<ItemView> watchViews = [
+  ItemView.ITEM_VIEW_TRIAGED,
+  ItemView.ITEM_VIEW_UNTRIAGED,
+];
+
+/// Whether the watch can show [view]; anything else is listed as triaged.
+bool isWatchView(ItemView view) => watchViews.contains(view);
+
+/// The request the watch sends for the list of [view]. A view is always set,
+/// since with none the server returns the active and completed buckets.
+ListItemsRequest watchListRequest(ItemView view) => ListItemsRequest(
+  view: isWatchView(view) ? view : ItemView.ITEM_VIEW_TRIAGED,
+);
 
 /// The request the watch queues for a new item; only a title is supported.
 CreateItemRequest watchCreateRequest(String title) =>

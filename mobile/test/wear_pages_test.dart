@@ -10,17 +10,31 @@ import 'package:todo/wear/wear_app.dart';
 import 'package:todo/wear/wear_create_page.dart';
 import 'package:todo/wear/wear_home_page.dart';
 
-/// Scripts the watch service: the list (or its error), the pending items,
-/// and records created titles. A create adds a pending item, as on a watch.
+/// Scripts the watch service: the lists (or their error), the pending items
+/// and the saved view, and records created titles and the views listed. A
+/// create adds a pending item, as on a watch.
 class _FakeWearItemService extends WearItemService {
   _FakeWearItemService({
     this.items = const [],
+    this.untriagedItems,
     List<PendingCreate>? pending,
     this.cachedError,
     this.listError,
+    this.view = ItemView.ITEM_VIEW_TRIAGED,
   }) : pending = pending ?? [];
 
+  /// The triaged list, and the untriaged one unless [untriagedItems] is set.
   List<Item> items;
+
+  /// The untriaged list, when it differs from [items].
+  List<Item>? untriagedItems;
+
+  /// The saved view: read by [loadView], written by [saveView].
+  ItemView view;
+
+  /// The views passed to [listItems], in call order.
+  final List<ItemView> viewsListed = [];
+
   final List<PendingCreate> pending;
 
   /// When set, [listItems] returns [items] as a cached list with this error.
@@ -38,11 +52,21 @@ class _FakeWearItemService extends WearItemService {
   static final DateTime fetchedAt = DateTime(2026, 12, 23, 14, 5);
 
   @override
-  Future<WatchItems> listItems() async {
+  Future<WatchItems> listItems(ItemView view) async {
     listCalls++;
+    viewsListed.add(view);
     if (listError != null) throw listError!;
-    return WatchItems(items: items, fetchedAt: fetchedAt, error: cachedError);
+    final list = view == ItemView.ITEM_VIEW_UNTRIAGED
+        ? (untriagedItems ?? items)
+        : items;
+    return WatchItems(items: list, fetchedAt: fetchedAt, error: cachedError);
   }
+
+  @override
+  Future<ItemView> loadView() async => view;
+
+  @override
+  Future<void> saveView(ItemView view) async => this.view = view;
 
   @override
   Future<void> createItem(String title) async {
@@ -59,6 +83,19 @@ class _FakeWearItemService extends WearItemService {
 
   @override
   Future<List<PendingCreate>> pendingCreates() async => List.of(pending);
+}
+
+/// Answers the triaged view only when [triaged] completes, and the
+/// untriaged view at once.
+class _SlowTriagedService extends _FakeWearItemService {
+  _SlowTriagedService(this.triaged)
+    : super(untriagedItems: [Item(id: 2, title: 'untriaged item')]);
+
+  final Future<WatchItems> triaged;
+
+  @override
+  Future<WatchItems> listItems(ItemView view) =>
+      view == ItemView.ITEM_VIEW_TRIAGED ? triaged : super.listItems(view);
 }
 
 Widget _wrap(Widget child) => MaterialApp(
@@ -83,6 +120,7 @@ void main() {
     ) async {
       useWatchScreen(tester);
       final service = _FakeWearItemService(
+        view: ItemView.ITEM_VIEW_UNTRIAGED,
         items: [
           Item(id: 1, title: 'first'),
           Item(id: 2, title: 'second'),
@@ -99,15 +137,17 @@ void main() {
       await tester.pumpWidget(_wrap(WearHomePage(service: service)));
       await tester.pumpAndSettle();
 
-      expect(find.text('first'), findsOneWidget);
-      expect(find.text('second'), findsOneWidget);
-      expect(find.text('queued'), findsOneWidget);
-      expect(find.text('Pending'), findsOneWidget);
+      // The last rows sit below the fold of the small round screen.
+      Finder text(String t) => find.text(t, skipOffstage: false);
+      expect(text('first'), findsOneWidget);
+      expect(text('second'), findsOneWidget);
+      expect(text('queued'), findsOneWidget);
+      expect(text('Pending'), findsOneWidget);
       expect(find.textContaining('Phone unreachable'), findsNothing);
       // Titles come before pending items.
       expect(
-        tester.getTopLeft(find.text('second')).dy,
-        lessThan(tester.getTopLeft(find.text('queued')).dy),
+        tester.getTopLeft(text('second')).dy,
+        lessThan(tester.getTopLeft(text('queued')).dy),
       );
     });
 
@@ -136,7 +176,7 @@ void main() {
       await tester.pumpWidget(_wrap(WearHomePage(service: service)));
       await tester.pumpAndSettle();
 
-      expect(find.text('cached'), findsOneWidget);
+      expect(find.text('cached', skipOffstage: false), findsOneWidget);
       expect(find.textContaining('Phone unreachable'), findsOneWidget);
       expect(find.textContaining('Updated'), findsOneWidget);
     });
@@ -160,6 +200,7 @@ void main() {
     ) async {
       useWatchScreen(tester);
       final service = _FakeWearItemService(
+        view: ItemView.ITEM_VIEW_UNTRIAGED,
         listError: WearException(WearErrorCode.phoneUnreachable, 'x'),
         pending: [
           PendingCreate(
@@ -229,6 +270,105 @@ void main() {
       expect(scrollable.position.pixels, 0);
     });
 
+    testWidgets('opens on the saved view, named on the chip', (tester) async {
+      useWatchScreen(tester);
+      final service = _FakeWearItemService(
+        items: [Item(id: 1, title: 'triaged item')],
+        untriagedItems: [Item(id: 2, title: 'untriaged item')],
+        view: ItemView.ITEM_VIEW_UNTRIAGED,
+      );
+
+      await tester.pumpWidget(_wrap(WearHomePage(service: service)));
+      await tester.pumpAndSettle();
+
+      expect(service.viewsListed, [ItemView.ITEM_VIEW_UNTRIAGED]);
+      expect(find.widgetWithText(ActionChip, 'Untriaged'), findsOneWidget);
+      expect(find.text('untriaged item'), findsOneWidget);
+      expect(find.text('triaged item'), findsNothing);
+    });
+
+    testWidgets('the chip switches views and remembers the choice', (
+      tester,
+    ) async {
+      useWatchScreen(tester);
+      final service = _FakeWearItemService(
+        items: [Item(id: 1, title: 'triaged item')],
+        untriagedItems: [Item(id: 2, title: 'untriaged item')],
+      );
+
+      await tester.pumpWidget(_wrap(WearHomePage(service: service)));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(ActionChip, 'Triaged'), findsOneWidget);
+      expect(find.text('triaged item'), findsOneWidget);
+
+      await tester.tap(find.byType(ActionChip));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(ActionChip, 'Untriaged'), findsOneWidget);
+      expect(find.text('untriaged item'), findsOneWidget);
+      expect(find.text('triaged item'), findsNothing);
+      expect(service.view, ItemView.ITEM_VIEW_UNTRIAGED);
+
+      await tester.tap(find.byType(ActionChip));
+      await tester.pumpAndSettle();
+      expect(find.text('triaged item'), findsOneWidget);
+      expect(service.view, ItemView.ITEM_VIEW_TRIAGED);
+      expect(service.viewsListed, [
+        ItemView.ITEM_VIEW_TRIAGED,
+        ItemView.ITEM_VIEW_UNTRIAGED,
+        ItemView.ITEM_VIEW_TRIAGED,
+      ]);
+    });
+
+    testWidgets('pending items show under Untriaged only', (tester) async {
+      useWatchScreen(tester);
+      final service = _FakeWearItemService(
+        pending: [
+          PendingCreate(
+            uuid: 'u',
+            title: 'queued',
+            queuedAt: DateTime(2026, 12, 23),
+          ),
+        ],
+      );
+
+      await tester.pumpWidget(_wrap(WearHomePage(service: service)));
+      await tester.pumpAndSettle();
+      expect(find.text('queued'), findsNothing);
+      // The triaged list is empty, and the queued item does not count.
+      expect(find.text('No items'), findsOneWidget);
+
+      await tester.tap(find.byType(ActionChip));
+      await tester.pumpAndSettle();
+      expect(find.text('queued'), findsOneWidget);
+      expect(find.text('Pending'), findsOneWidget);
+      expect(find.text('No items'), findsNothing);
+    });
+
+    testWidgets('a reply for a view no longer shown is dropped', (
+      tester,
+    ) async {
+      useWatchScreen(tester);
+      final slow = Completer<WatchItems>();
+      final service = _SlowTriagedService(slow.future);
+
+      await tester.pumpWidget(_wrap(WearHomePage(service: service)));
+      await tester.pump();
+      // Switch before the triaged reply arrives.
+      await tester.tap(find.byType(ActionChip));
+      await tester.pumpAndSettle();
+      expect(find.text('untriaged item'), findsOneWidget);
+
+      slow.complete(
+        WatchItems(
+          items: [Item(id: 1, title: 'late triaged item')],
+          fetchedAt: DateTime(2026, 12, 23),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('late triaged item'), findsNothing);
+      expect(find.text('untriaged item'), findsOneWidget);
+    });
+
     testWidgets('adding an item queues it and shows it as pending', (
       tester,
     ) async {
@@ -248,6 +388,9 @@ void main() {
 
       expect(service.created, ['buy milk']);
       expect(find.byType(WearCreatePage), findsNothing);
+      // New items land untriaged, so the watch switches there.
+      expect(service.view, ItemView.ITEM_VIEW_UNTRIAGED);
+      expect(find.widgetWithText(ActionChip, 'Untriaged'), findsOneWidget);
       expect(find.text('buy milk'), findsOneWidget);
       expect(find.text('Pending'), findsOneWidget);
     });

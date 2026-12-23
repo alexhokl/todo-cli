@@ -364,12 +364,18 @@ adb -s <ip>:<port> install -r mobile/build/app/outputs/flutter-apk/app-release.a
 
 Run each check with the watch app open:
 
-1. **List.** The watch shows the titles of the triaged items, in the same order
-   as `todo list items`. Turn the crown: the list scrolls.
+1. **List.** The chip under the buttons names the view shown, **Triaged** or
+   **Untriaged**; tap it to switch. The triaged list matches
+   `todo list items` and the untriaged one `todo list items --untriaged`
+   (oldest first). Close and reopen the app: it opens on the view used last.
+   Turn the crown: the list scrolls. If both views show the triaged items,
+   the phone still runs a build from before the untriaged view: install the
+   same build on it.
 2. **Create with the phone connected.** Tap **+**, then type a title or tap
-   the microphone, then tap ✓. The item shows as **Pending**. It disappears
-   after a refresh once the phone has created it. Check that it is on the
-   server, untriaged:
+   the microphone, then tap ✓. The watch switches to **Untriaged**, where
+   the item shows at the end as **Pending**. After a refresh, once the phone
+   has created it, it shows as a normal row. Check that it is on the server,
+   untriaged:
 
    ```sh
    todo list items --untriaged

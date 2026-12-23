@@ -81,8 +81,11 @@ checkout of flutter-helper.
 One APK serves the phone and the watch (no product flavors, since
 `default-flavor` would also apply to the macOS build). `main()` asks the
 `com.alexhokl.todo/wear` channel `isWatch` (`FEATURE_WATCH`) and runs `WearApp`
-(`lib/wear/`) on a watch, `TodoApp` otherwise. The watch only lists triaged
-item titles and creates items with a title.
+(`lib/wear/`) on a watch, `TodoApp` otherwise. The watch lists the titles of
+the triaged or the untriaged items (a chip switches them; the last view is
+saved under `wear_view`) and creates items with a title. Items queued on the
+watch show as pending at the end of the untriaged list only, and a create
+switches to that view.
 
 Tailscale has no Wear OS client and the server only listens on tsnet when
 `--hostname` is set, so the watch never calls the server. It goes through the
@@ -90,10 +93,11 @@ phone over the Wearable Data Layer (Kotlin in
 `mobile/android/app/src/main/kotlin/com/alexhokl/todo/`):
 
 - List: the watch sends `MessageClient.sendRequest` on `/todo/list` (a
-  `ListItemsRequest`). The phone's `TodoRelayService` answers with a
+  `ListItemsRequest` whose view is triaged or untriaged; the relay lists any
+  other view as triaged). The phone's `TodoRelayService` answers with a
   `ListItemsResponse` trimmed to id and title (`trimForWatch`), as Data Layer
-  messages are limited to about 100 KB. The watch caches the last list and
-  shows it, with its age, when the phone cannot be reached.
+  messages are limited to about 100 KB. The watch caches the last list of each
+  view and shows it, with its age, when the phone cannot be reached.
 - Create: the watch stores a data item at `/todo/pending/<uuid>` (a
   `CreateItemRequest`), so it works with the phone off. When it syncs, the
   phone's `PendingSyncWorker` (WorkManager, retried with backoff) creates the

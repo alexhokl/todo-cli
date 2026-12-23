@@ -3,8 +3,19 @@ import 'package:todo/proto/item.pb.dart';
 import 'package:todo/services/wear_protocol.dart';
 
 void main() {
-  test('watchListRequest asks for the triaged view', () {
-    expect(watchListRequest().view, ItemView.ITEM_VIEW_TRIAGED);
+  test('watchListRequest carries a watch view, triaged otherwise', () {
+    expect(
+      watchListRequest(ItemView.ITEM_VIEW_TRIAGED).view,
+      ItemView.ITEM_VIEW_TRIAGED,
+    );
+    expect(
+      watchListRequest(ItemView.ITEM_VIEW_UNTRIAGED).view,
+      ItemView.ITEM_VIEW_UNTRIAGED,
+    );
+    expect(
+      watchListRequest(ItemView.ITEM_VIEW_DONE).view,
+      ItemView.ITEM_VIEW_TRIAGED,
+    );
   });
 
   test('watchCreateRequest trims the title and sets nothing else', () {

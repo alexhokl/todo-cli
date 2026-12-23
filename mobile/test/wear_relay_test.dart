@@ -74,13 +74,36 @@ void main() {
 
   group('handleList', () {
     test('asks the server for the triaged view and trims the reply', () async {
-      final reply = await relay.handleList(watchListRequest().writeToBuffer());
+      final reply = await relay.handleList(
+        watchListRequest(ItemView.ITEM_VIEW_TRIAGED).writeToBuffer(),
+      );
 
       expect(service.viewsCalled, [ItemView.ITEM_VIEW_TRIAGED]);
       final response = ListItemsResponse.fromBuffer(reply);
       expect(response.active.single.title, 'one');
       expect(response.active.single.description, isEmpty);
       expect(response.completed, isEmpty);
+    });
+
+    test('asks the server for the untriaged view when requested', () async {
+      await relay.handleList(
+        watchListRequest(ItemView.ITEM_VIEW_UNTRIAGED).writeToBuffer(),
+      );
+
+      expect(service.viewsCalled, [ItemView.ITEM_VIEW_UNTRIAGED]);
+    });
+
+    test('lists any other view, or none, as triaged', () async {
+      // A watch build from before the untriaged view, or a stray request.
+      for (final view in [
+        ItemView.ITEM_VIEW_UNSPECIFIED,
+        ItemView.ITEM_VIEW_DONE,
+        ItemView.ITEM_VIEW_TIME_SENSITIVE,
+      ]) {
+        await relay.handleList(ListItemsRequest(view: view).writeToBuffer());
+      }
+
+      expect(service.viewsCalled, List.filled(3, ItemView.ITEM_VIEW_TRIAGED));
     });
   });
 
@@ -163,7 +186,7 @@ void main() {
 
       final listReply = await callDart(
         'list',
-        watchListRequest().writeToBuffer(),
+        watchListRequest(ItemView.ITEM_VIEW_TRIAGED).writeToBuffer(),
       );
       expect(
         ListItemsResponse.fromBuffer(listReply! as Uint8List).active.single.id,

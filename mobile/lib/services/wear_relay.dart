@@ -32,14 +32,15 @@ class WearRelay {
   final SharedPreferencesAsync _prefs;
   final DateTime Function() _clock;
 
-  /// Answers the watch's list request with its triaged items, trimmed to id
-  /// and title.
+  /// Answers the watch's list request with the items of the view it asks for
+  /// (triaged or untriaged), trimmed to id and title. Any other view, or none
+  /// (as from a build before the untriaged view), is listed as triaged.
   Future<Uint8List> handleList(Uint8List request) async {
-    // The request is decoded to reject garbage, but the watch only ever needs
-    // the triaged view.
-    ListItemsRequest.fromBuffer(request);
+    final view = ListItemsRequest.fromBuffer(request).view;
     final service = await _serviceFactory();
-    final result = await service.listItems(view: ItemView.ITEM_VIEW_TRIAGED);
+    final result = await service.listItems(
+      view: isWatchView(view) ? view : ItemView.ITEM_VIEW_TRIAGED,
+    );
     return trimForWatch(result.active).writeToBuffer();
   }
 

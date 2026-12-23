@@ -92,30 +92,35 @@ class WearItemService {
        _clock = clock ?? DateTime.now,
        _newUuid = newUuid ?? const Uuid().v4;
 
-  /// Preferences key of the last list received from the phone.
-  static const String cacheKey = 'wear_items_cache';
+  /// Preferences key of the last list of [view] received from the phone;
+  /// each view has its own, so the cached fallback shows the right list.
+  static String cacheKey(ItemView view) =>
+      'wear_items_cache_${view == ItemView.ITEM_VIEW_UNTRIAGED ? 'untriaged' : 'triaged'}';
+
+  /// Preferences key of the view shown last, as [ItemView.value].
+  static const String viewKey = 'wear_view';
 
   final MethodChannel _channel;
   final SharedPreferencesAsync _prefs;
   final DateTime Function() _clock;
   final String Function() _newUuid;
 
-  /// Fetches the triaged items through the phone. When that fails, returns
-  /// the last list received with [WatchItems.error] set, or throws a
-  /// [WearException] when there is none.
-  Future<WatchItems> listItems() async {
+  /// Fetches the items of [view] (triaged or untriaged) through the phone.
+  /// When that fails, returns the last list of [view] received with
+  /// [WatchItems.error] set, or throws a [WearException] when there is none.
+  Future<WatchItems> listItems(ItemView view) async {
     try {
       final reply = await _channel.invokeMethod<Uint8List>(
         'listItems',
-        watchListRequest().writeToBuffer(),
+        watchListRequest(view).writeToBuffer(),
       );
       final items = ListItemsResponse.fromBuffer(reply!).active.toList();
       final result = WatchItems(items: items, fetchedAt: _clock());
-      await _saveCache(result);
+      await _saveCache(view, result);
       return result;
     } on PlatformException catch (e) {
       final error = WearException(e.code, e.message ?? e.code);
-      final cached = await _loadCache();
+      final cached = await _loadCache(view);
       if (cached == null) throw error;
       return WatchItems(
         items: cached.items,
@@ -162,8 +167,19 @@ class WearItemService {
     return pending;
   }
 
-  Future<void> _saveCache(WatchItems result) => _prefs.setString(
-    cacheKey,
+  /// The view shown last; triaged the first time.
+  Future<ItemView> loadView() async {
+    final view = ItemView.valueOf(await _prefs.getInt(viewKey) ?? -1);
+    return view != null && isWatchView(view)
+        ? view
+        : ItemView.ITEM_VIEW_TRIAGED;
+  }
+
+  /// Remembers [view] as the one to open on next time.
+  Future<void> saveView(ItemView view) => _prefs.setInt(viewKey, view.value);
+
+  Future<void> _saveCache(ItemView view, WatchItems result) => _prefs.setString(
+    cacheKey(view),
     jsonEncode({
       'fetchedAt': result.fetchedAt.millisecondsSinceEpoch,
       'items': [
@@ -172,8 +188,8 @@ class WearItemService {
     }),
   );
 
-  Future<WatchItems?> _loadCache() async {
-    final raw = await _prefs.getString(cacheKey);
+  Future<WatchItems?> _loadCache(ItemView view) async {
+    final raw = await _prefs.getString(cacheKey(view));
     if (raw == null) return null;
     final json = jsonDecode(raw) as Map<String, dynamic>;
     return WatchItems(
