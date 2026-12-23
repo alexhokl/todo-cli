@@ -274,6 +274,153 @@ If upgrading an existing installation signed with the same key, use the `-r` fla
 adb install -r mobile/build/app/outputs/flutter-apk/app-release.apk
 ```
 
+## Deploying to a Pixel Watch for testing
+
+The same APK runs on the phone and the watch. The watch never calls the server
+itself: Tailscale has no Wear OS client, so it lists and creates items through
+the paired phone, which calls the server over its own Tailscale connection.
+The phone therefore needs the app installed and configured too.
+
+### Before you start
+
+- The watch is paired with the phone in the Pixel Watch app, and the watch app
+  shows it as connected.
+- The Mac and the watch are on the same Wi-Fi network. The watch must be on
+  Wi-Fi itself (`Settings` → `Connectivity` → `Wi-Fi`), not only connected to
+  the phone over Bluetooth.
+- `mobile/android/key.properties` points at the release signing key. Without
+  it the release APK is signed with the debug key. Either way, the phone and
+  the watch must get the **same** build: the Wearable Data Layer only connects
+  apps with the same package name and signing key.
+
+### 1. Build the APK
+
+```sh
+task apk
+```
+
+The APK is at `mobile/build/app/outputs/flutter-apk/app-release.apk`.
+
+### 2. Install and set up the app on the phone
+
+Install the APK on the phone as described in
+[Install the app on a connected Android device using adb](#install-the-app-on-a-connected-android-device-using-adb).
+If the install fails with `INSTALL_FAILED_UPDATE_INCOMPATIBLE`, the installed
+copy was signed with another key: uninstall it first.
+
+Then, on the phone:
+
+1. Open the app once. A freshly installed app stays in the "stopped" state
+   until it is launched, and in that state the phone does not start its
+   background relay for the watch.
+2. In `Settings`, set **Backend Service URL** to the server's Tailscale
+   address, and check that the item list loads.
+3. Keep Tailscale connected.
+
+### 3. Enable developer options on the watch
+
+1. On the watch, open `Settings` → `System` → `About` → `Versions`.
+2. Tap **Build number** 7 times until the watch says you are a developer.
+3. Open `Settings` → `Developer options`, then enable **ADB debugging** and
+   **Wireless debugging**.
+
+### 4. Connect adb to the watch over Wi-Fi
+
+1. On the watch, open `Developer options` → `Wireless debugging` →
+   **Pair new device**. It shows a pairing code and an `IP:port`.
+2. Pair from the Mac with that address and code:
+
+   ```sh
+   adb pair <ip>:<pairing-port> <pairing-code>
+   ```
+
+3. Back on the **Wireless debugging** screen, note the `IP:port` shown there.
+   It uses a different port from the pairing one. Connect to it:
+
+   ```sh
+   adb connect <ip>:<port>
+   adb devices
+   ```
+
+Pairing is only needed once per Mac. The connect port changes whenever
+Wireless debugging is turned off and on again or the watch restarts. If that
+happens, run `adb connect` again with the new port.
+
+### 5. Install the app on the watch
+
+```sh
+task wear-install WATCH=<ip>:<port>
+```
+
+This runs `task apk`, then `adb -s <ip>:<port> install -r` with the release
+APK. Updates use the same command. The watch then lists **todo** in its app
+list. To install an APK you have already built without rebuilding:
+
+```sh
+adb -s <ip>:<port> install -r mobile/build/app/outputs/flutter-apk/app-release.apk
+```
+
+### 6. Test
+
+Run each check with the watch app open:
+
+1. **List.** The watch shows the titles of the triaged items, in the same order
+   as `todo list items`. Turn the crown: the list scrolls.
+2. **Create with the phone connected.** Tap **+**, then type a title or tap
+   the microphone, then tap ✓. The item shows as **Pending**. It disappears
+   after a refresh once the phone has created it. Check that it is on the
+   server, untriaged:
+
+   ```sh
+   todo list items --untriaged
+   ```
+
+3. **Create with the phone away.** Turn on airplane mode on the phone (or turn
+   it off), then create an item on the watch. It shows as **Pending**, and the
+   list shows **Phone unreachable** with the time it was last updated. Turn
+   airplane mode off. Once the phone is back online, the item appears on
+   the server exactly once. Refresh the watch: the **Pending** marker is gone.
+4. **Server down.** Stop the server or disconnect Tailscale on the phone, then
+   create an item. It stays **Pending**. The phone retries with backoff until
+   the server is back, then the item appears once.
+
+### Logs
+
+```sh
+# watch
+adb -s <ip>:<port> logcat | grep -iE "flutter|todo"
+# phone: the relay and the queued creates
+adb -s <phone> logcat | grep -E "TodoRelayService|PendingSyncWorker|flutter"
+```
+
+### Troubleshooting
+
+- **Phone unreachable, but the phone is nearby.** Check, in order:
+  - The Pixel Watch app on the phone shows the watch as connected.
+  - The same build (same signing key) is on both devices.
+  - The phone app has been opened once since it was installed.
+- **Could not refresh.** The phone answered but could not reach the server.
+  Open the phone app and check that the item list loads there.
+- **Items stay Pending after the phone is back.** Look for `PendingSyncWorker`
+  in the phone's logcat. If the phone creates the item but cannot delete the
+  queued copy on the watch, the item reaches the server once but the watch
+  keeps showing it as pending. Report this, since the design then needs the
+  watch to delete its own copy.
+- **adb loses the watch.** The watch drops Wi-Fi debugging when its screen
+  turns off for a while. Wake it, then run `adb connect` again (check the
+  port on the **Wireless debugging** screen).
+
+### Clean up
+
+```sh
+adb disconnect <ip>:<port>
+# to remove the app from the watch
+adb -s <ip>:<port> uninstall com.alexhokl.todo
+```
+
+On the watch, turn **Wireless debugging** off afterwards: it drains the
+battery.
+
 ## Android Intents
 
 The Android app can be opened from other apps and the launcher to capture

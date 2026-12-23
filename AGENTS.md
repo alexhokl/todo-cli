@@ -104,11 +104,11 @@ phone over the Wearable Data Layer (Kotlin in
   `ItemService.fromSettings()`; no gRPC code is duplicated in Kotlin.
 
 The Data Layer only connects apps with the same package name and signing key,
-so install the same build on both devices. To sideload onto a watch, enable
-Developer options (tap Build number 7 times), turn on ADB debugging and
-Wireless debugging, then `adb pair <ip>:<pairing-port>`,
-`adb connect <ip>:<port>` and `task wear-install WATCH=<ip>:<port>`
-(`task wear` only builds). Turn Wireless debugging off afterwards.
+so install the same build on both devices. `task wear-install
+WATCH=<ip>:<port>` builds and installs on a watch (`task wear` only builds).
+The full steps for deploying to a Pixel Watch and testing are in `README.md`
+("Deploying to a Pixel Watch for testing"); update them when the watch app's
+behaviour changes.
 
 ## Configuration
 
